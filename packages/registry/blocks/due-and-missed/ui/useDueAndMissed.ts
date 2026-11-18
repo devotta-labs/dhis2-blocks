@@ -1,6 +1,7 @@
 import { useDataEngine } from '@dhis2/app-runtime'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import type { Dhis2Calendar } from '@/components/dhis2-value-display'
 import { todayIso } from '@/components/dhis2-value-types'
 import { createDueAndMissedClient } from '../api/client'
 import type { DataEngineLike } from '../api/client'
@@ -15,6 +16,8 @@ export interface UseDueAndMissed {
     items: DueItem[]
     unavailable: { programId: string; programName?: string }[]
     status: 'pending' | 'success' | 'error'
+    /** The system calendar the dates are in, `gregorian` until it is read. */
+    calendar: Dhis2Calendar
 }
 
 /** Her open bookings with programme names once read; the list is there in every status. */
@@ -100,5 +103,6 @@ export const useDueAndMissed = ({
             return { programId, ...(programName && { programName }) }
         }),
         status,
+        calendar: day,
     }
 }

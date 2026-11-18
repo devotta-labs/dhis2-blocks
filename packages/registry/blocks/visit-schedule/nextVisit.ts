@@ -57,7 +57,9 @@ const sequence = (
         facts.events.some(
             (e) => e.programStage === stage && e.status === 'SKIPPED'
         )
-    const lastReached = steps.findLastIndex((s) => reached(s.programStageId))
+    const lastReached = steps
+        .map((s) => reached(s.programStageId))
+        .lastIndexOf(true)
     const fromBirth = steps.findIndex(
         (s) =>
             s.anchor.from === 'event' &&
@@ -79,7 +81,8 @@ const sequence = (
         const before = steps
             .slice(0, i)
             .map((s) => latest(recordedDays(facts, s.programStageId)))
-            .findLast(Boolean)
+            .filter(Boolean)
+            .at(-1)
         const gap =
             before && step.minAfterPrevious
                 ? addToIsoDay(before, step.minAfterPrevious, facts.calendar)
@@ -96,7 +99,7 @@ const sequence = (
 
 const repeat = (step: RepeatStep, facts: ScheduleFacts): NextVisit => {
     const stage = step.programStageId
-    const form = facts.forms.findLast((f) => f.programStageId === stage)
+    const form = facts.forms.filter((f) => f.programStageId === stage).at(-1)
     const counted = form
         ? facts.events.find((e) => e.event === form.eventId)
         : facts.events

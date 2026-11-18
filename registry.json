@@ -1214,9 +1214,13 @@
                 "zod@^4.4.3"
             ],
             "registryDependencies": [
+                "devotta-labs/dhis2-blocks/badge",
+                "devotta-labs/dhis2-blocks/button",
+                "devotta-labs/dhis2-blocks/cn",
                 "devotta-labs/dhis2-blocks/dhis2-theme",
                 "devotta-labs/dhis2-blocks/dhis2-value-display",
                 "devotta-labs/dhis2-blocks/dhis2-value-types",
+                "devotta-labs/dhis2-blocks/skeleton",
                 "devotta-labs/dhis2-blocks/visit-schedule"
             ],
             "files": [
@@ -1249,6 +1253,51 @@
                     "path": "packages/registry/blocks/due-and-missed/lib/types.ts",
                     "type": "registry:file",
                     "target": "@components/due-and-missed/lib/types.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/lib/words.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/lib/words.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissed.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueAndMissed.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedAction.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueAndMissedAction.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedEmpty.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueAndMissedEmpty.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedHeading.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueAndMissedHeading.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedList.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueAndMissedList.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedNotice.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueAndMissedNotice.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/DueLateness.tsx",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/DueLateness.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/context.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/context.ts"
                 },
                 {
                     "path": "packages/registry/blocks/due-and-missed/ui/useDueAndMissed.ts",

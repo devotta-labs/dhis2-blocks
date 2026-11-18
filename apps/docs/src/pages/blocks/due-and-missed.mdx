@@ -1,0 +1,93 @@
+---
+title: Due and missed
+description: List a person's open bookings with how late each is, from her record and the page.
+---
+
+import { ExampleCard } from '../../components/ExampleCard'
+import { InstallCommand } from '../../components/InstallCommand'
+
+<ExampleCard slug="due-and-missed/chart-due" />
+
+This preview reads a woman's record in the Sierra Leone demo database and lists
+what is open for her, with a link to start each. The preview is live.
+
+## Installation
+
+<InstallCommand item="due-and-missed" />
+
+It installs `visit-schedule` (lateness), `dhis2-value-display` (dates on the
+system calendar) and `dhis2-value-types` with it. It needs the DHIS2
+app-runtime provider and a React Query `QueryClientProvider` above it, and does
+not import `visit-form`. The text goes through `@dhis2/d2-i18n` as literal
+`i18n.t` calls.
+
+## Usage
+
+```tsx
+import {
+    DueAndMissed,
+    DueAndMissedEmpty,
+    DueAndMissedHeading,
+    DueAndMissedList,
+} from '@/components/due-and-missed'
+
+;<DueAndMissed record={record} schedule={schedule}>
+    <DueAndMissedHeading />
+    <DueAndMissedList action={<StartAction />} />
+    <DueAndMissedEmpty />
+</DueAndMissed>
+```
+
+| Prop                 | Meaning                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| `record`             | Her `events` and `enrollments`, and `unavailable` programmes. `visit-form`'s `PersonRecord` fits. |
+| `schedule`           | A `VisitSchedule`: a step's `label` names its booking, `lateAfterDays` is how long it is late.    |
+| `today`              | The day lateness counts to, `YYYY-MM-DD`. Default: the device's day.                              |
+| `dueBy`, `orgUnitId` | Only bookings due on or before this day, or at this clinic.                                       |
+| `exclude`            | Booking ids not to list, such as ones a form on the page is filling.                              |
+| `calendar`           | The system calendar. Default: read from `system/info`.                                            |
+| `headingLevel`       | `2`, `3` or `4`. Default `2`.                                                                     |
+| `client`             | Reads programme names and the calendar; the default is app-runtime's engine.                      |
+
+It lists the open bookings of her active enrolments, sorted by day, then
+programme name, then label. Programme names are one request, cached for the
+session: a skeleton stands for each name while it loads, and if it cannot be
+read the items still show, labelled from the schedule or "A booked form".
+
+## What it says
+
+A late booking reads "Due Nov 12, 2026" with a `6 days late` badge. A missed
+one reads a `Missed` badge, then "due Jun 12, 2026, 5 months late". Colour never
+carries the state alone, and the badges keep a border in forced colours. Dates
+are formatted and compared on the system calendar; the block does no date
+maths of its own.
+
+## Parts
+
+The root is a `section` named by its heading. Without children it shows the
+heading, the notice, the list and the empty line, in that order.
+
+- `DueAndMissedHeading` takes `id` and children and carries `tabIndex={-1}`.
+- `DueAndMissedNotice` names programmes whose events could not be read.
+- `DueAndMissedList` takes an `action`, placed in each row.
+- `DueAndMissedEmpty` says "Nothing due." when there is nothing.
+- `DueAndMissedAction` is a button (`onClick`) or link (`href`) named by its
+  text and then the booking's label. `useDueItem()` returns that booking.
+
+## On a visit page
+
+Inside `VisitForm`, read the visit with `useVisitFormVisit()` and list what is
+due at this clinic, leaving out the bookings a form on the page fills. The
+action adds the booking's form with `useVisitFormActions().addScheduled`.
+
+<ExampleCard slug="due-and-missed/visit-due" />
+
+## Lateness in a form's note
+
+`<DueLateness scheduledAt calendar today? />` renders "5 months late" for a
+booking that is past, else nothing. Use it in `visit-form`'s `formNote`.
+
+## Your own list
+
+`useDueAndMissed(props)` returns `{ items, unavailable, status, calendar }`:
+use it for a count in an outline, or to draw the items yourself.

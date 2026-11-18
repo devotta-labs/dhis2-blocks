@@ -1,6 +1,10 @@
 export { EventForm } from './ui/EventForm'
 export type { EventFormProps, EventFormSaved } from './ui/EventForm'
 export type { EventFormHistory } from './ui/FieldHistory'
+export type {
+    EventFormOutlineState,
+    EventFormOutlineSection,
+} from './lib/outline'
 export { EventFormActions } from './ui/EventFormActions'
 export { EventFormFeedback } from './ui/EventFormFeedback'
 export { EventFormFields } from './ui/EventFormFields'

@@ -32,6 +32,7 @@ import type { FormAction, FormState } from '../lib/formState'
 import { placeReport } from '../lib/importReport'
 import type { ImportReport, Stand } from '../lib/importReport'
 import type { HeldEvent, StageForm, Values } from '../lib/metadata'
+import type { EventFormOutlineState } from '../lib/outline'
 import { eventPayload } from '../lib/payload'
 import { EVENT_DATE, LOCATION, shownFields, validate } from '../lib/validate'
 import type { Attempt } from '../lib/validate'
@@ -39,6 +40,7 @@ import type { EventFormProps } from '../ui/EventForm'
 import type { EventFormHistory } from '../ui/FieldHistory'
 import { useBoundController } from './useEventFormController'
 import { useFormRules } from './useFormRules'
+import { useOutline } from './useOutline'
 import type { FormRules } from './useFormRules'
 import { useSaveEvent } from './useSaveEvent'
 import { useStoredNames } from './useStoredNames'
@@ -73,6 +75,10 @@ export interface EventFormValue extends Omit<Loaded, 'mayUncomplete'> {
     confirmSaved: NonNullable<EventFormProps['confirmSaved']>
     /** Each field's earlier values, as the host gave them. */
     history?: EventFormHistory
+    /** The sections and what each holds now, as `onOutlineChange` reports it. */
+    outline: EventFormOutlineState
+    /** The level of the section headings. */
+    headingLevel: 2 | 3 | 4
     /** How far from a point org unit a point is before the form warns; absent, the distance is said with no warning. */
     locationWarnKm?: number
     /** The location maps' background, as `EventForm`'s `mapTiles`. */
@@ -121,7 +127,10 @@ const STILL_SAVING_MS = 15_000
 
 /** The form's state, rules, checks and saving. */
 export const useEventForm = (
-    {
+    props: EventFormProps,
+    { form, settings, held, orgUnits, orgUnit, mayUncomplete }: Loaded
+) => {
+    const {
         programId,
         programStageId,
         orgUnitId,
@@ -138,9 +147,7 @@ export const useEventForm = (
         history,
         locationWarnKm,
         mapTiles,
-    }: EventFormProps,
-    { form, settings, held, orgUnits, orgUnit, mayUncomplete }: Loaded
-) => {
+    } = props
     const formId = useId()
     const { baseUrl } = useConfig()
     // An enrolment not on the server yet is the rules' own: nothing fetches it.
@@ -279,6 +286,9 @@ export const useEventForm = (
         }
     }, [dirty])
 
+    const outline = useOutline(props, formId, form, rules, state)
+
+    // What DHIS2 holds that the rules now set otherwise or hide, for an event DHIS2 holds and the user has not changed.
     const inDhis2 = useRef(held !== undefined)
     const stored = state.opened.stored
     const ruleChanged =
@@ -556,6 +566,8 @@ export const useEventForm = (
         hostSaves: controller !== undefined,
         confirmSaved,
         history,
+        outline,
+        headingLevel: props.headingLevel ?? 2,
         locationWarnKm,
         mapTiles,
         canReopen,

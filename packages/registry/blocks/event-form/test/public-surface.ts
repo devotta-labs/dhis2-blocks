@@ -3,6 +3,8 @@ import type {
     EventFormCollected,
     EventFormController,
     EventFormHistory,
+    EventFormOutlineState,
+    EventFormOutlineSection,
     EventFormProps,
     EventFormSaved,
     ImportReport,
@@ -28,6 +30,8 @@ export type SupportedEventFormTypes = [
     EventFormCollected,
     EventFormController,
     EventFormHistory,
+    EventFormOutlineState,
+    EventFormOutlineSection,
     ImportReport,
     TrackerEventPayload,
     TrackerPayload,
@@ -52,6 +56,18 @@ export const quietForm = (
         confirmSaved: 'off',
         locationWarnKm: 25,
         onUnsavedRuleChanges,
+    })
+/** A form under a page section's heading, whose host keeps its outline and values. */
+export const outlinedForm = (
+    props: EventFormProps,
+    onOutlineChange: (outline: EventFormOutlineState) => void,
+    onValuesChange: (values: Readonly<Record<string, string>>) => void
+) =>
+    createElement(EventForm, {
+        ...props,
+        headingLevel: 3,
+        onOutlineChange,
+        onValuesChange,
     })
 /** A host that collects one form and sends it, under an enrolment it starts in the same import. */
 export const useCollectedForm = (props: EventFormProps) => {

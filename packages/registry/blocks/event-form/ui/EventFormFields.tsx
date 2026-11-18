@@ -4,6 +4,7 @@ import { FieldGroup, FieldLegend, FieldSet } from '@/components/dhis2/ui/field'
 import { ValueInput } from '@/components/dhis2-value-input'
 import type { Field } from '@/components/dhis2-value-types'
 import { captureOf } from '../lib/location'
+import { sectionAnchorId } from '../lib/outline'
 import { EVENT_DATE, LOCATION } from '../lib/validate'
 import { CategoryField } from './CategoryField'
 import { failedAttempt, useEventFormContext } from './context'
@@ -40,8 +41,10 @@ export const EventFormFields = () => {
         mapTiles,
         hostDate,
         history,
+        headingLevel,
     } = value
     const capture = captureOf(form.featureType)
+    const Heading = `h${headingLevel}` as const
     const hidden = rules.outcome?.hidden
     const failed = failedAttempt(state) !== undefined
     const lockReason = readOnly === undefined ? 'held' : 'visible'
@@ -181,7 +184,14 @@ export const EventFormFields = () => {
                 }
                 return (
                     <FieldSet key={section.id}>
-                        <FieldLegend>{section.name}</FieldLegend>
+                        {/* A heading to jump to, which also names the group. */}
+                        <FieldLegend
+                            id={sectionAnchorId(formId, section.id)}
+                            tabIndex={-1}
+                            render={<Heading />}
+                        >
+                            {section.name}
+                        </FieldLegend>
                         <FieldGroup>{fields}</FieldGroup>
                     </FieldSet>
                 )

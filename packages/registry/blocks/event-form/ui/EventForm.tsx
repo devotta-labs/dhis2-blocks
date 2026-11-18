@@ -12,6 +12,7 @@ import type { EventFormController } from '../hooks/useEventFormController'
 import { useEventFormData } from '../hooks/useEventFormData'
 import type { EventFormData } from '../hooks/useEventFormData'
 import { useFocusMovesOn } from '../hooks/useFocusMovesOn'
+import type { EventFormOutlineState } from '../lib/outline'
 import { EVENT_DATE, LOCATION } from '../lib/validate'
 import { EventFormContext } from './context'
 import { EventFormActions } from './EventFormActions'
@@ -75,6 +76,18 @@ export interface EventFormProps {
      * stored value a rule now sets otherwise or hides: 0 once there are none, or once the user changes anything.
      */
     onUnsavedRuleChanges?(count: number): void
+    /**
+     * Called with the form's sections and what each holds (rule messages, empty required fields, fields that held back
+     * the last Save or Complete) once the form has loaded, then whenever that changes; never twice with an equal one.
+     */
+    onOutlineChange?(outline: EventFormOutlineState): void
+    /**
+     * Called with the form's values by data element id, as the rules settle them, once the form has loaded, then
+     * whenever a committed value changes them; never per keystroke.
+     */
+    onValuesChange?(values: Readonly<Record<string, string>>): void
+    /** The level of the section headings: 2 by default, under the page's `h1`; deeper under a heading of the host's. */
+    headingLevel?: 2 | 3 | 4
     /**
      * How far a point may be from a point org unit, in kilometres, before the form warns that latitude and longitude
      * may be swapped. Without it the distance is said with no warning; a point is never held back for being far.

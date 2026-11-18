@@ -133,6 +133,23 @@ each value type and DHIS2 refusing a save.
 event changes, such as a stored dose a rule now sets otherwise or a stored answer a rule now hides: 0 once there are
 none, or once the user changes anything. It never makes the form dirty.
 
+A named section's name is a heading, at `headingLevel` (2 by default, under the page's `h1`; 3 when the form sits under
+a heading of its own), with the id `outline.sections[i].anchorId` and `tabIndex={-1}`, so a host can scroll to it and
+move focus there. `onOutlineChange(outline)` is called once the form has loaded and whenever the outline changes, never
+twice with an equal one, so a host can keep it in state. `outline` is `{ formId, sections }`, each section in the stage's
+order with:
+
+- `id`, `name` (absent for a stage without sections, which is one unnamed section) and `anchorId`, its heading's id;
+- `hidden`: the rules hide every field in it, or it has none, so it has no heading;
+- `warnings`, `errors`: the rule warnings and errors shown in it now;
+- `missing`: its empty required fields shown now, required by the stage or by a rule; live, before any Save;
+- `blocking`: its fields that held back the last Save or Complete (or the controller's last `collect`), 0 before any.
+  The event date, categories and location sit above the first section, so one of them held back counts toward it.
+
+`onValuesChange(values)` is called with the form's values by data element id, as the rules settle them (a value a rule
+set included, a field it hid left out), once the form has loaded and whenever a commit changes them; never per
+keystroke, and never twice with equal values.
+
 The rules run again on the values they set or clear until the answers settle, at most 4 times, so a rule reading a
 field another rule set sees the new value however long the chain. Rules that hide or set each other's fields stop at 4
 runs, with a warning in development. A commit to an answer no rule reads runs no rule, and the next runs start from the

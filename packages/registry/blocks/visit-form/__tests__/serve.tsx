@@ -92,31 +92,34 @@ const program = (
     ...over,
 })
 
-export const PROGRAMS = [
+const MEASUREMENTS_SECTION = {
+    id: 'secMeasure1',
+    displayName: 'Measurements',
+    dataElements: [{ id: WEIGHT }],
+}
+const REMARKS_SECTION = {
+    id: REMARKS,
+    displayName: 'Remarks',
+    dataElements: [{ id: NOTE }],
+}
+// No fields: never drawn, and hidden by no rule.
+const REFERRAL_SECTION = {
+    id: 'secReferra1',
+    displayName: 'Referral',
+    dataElements: [],
+}
+
+const childHealth = (followUpSections: Json[]) =>
     program(CHILD, 'Child health', [
         stage(CHILD_VISIT, 'Child visit', { repeatable: true }),
         stage(FOLLOW_UP, 'Follow-up', {
             sortOrder: 2,
-            programStageSections: [
-                {
-                    id: 'secMeasure1',
-                    displayName: 'Measurements',
-                    dataElements: [{ id: WEIGHT }],
-                },
-                {
-                    id: REMARKS,
-                    displayName: 'Remarks',
-                    dataElements: [{ id: NOTE }],
-                },
-                // No fields: never drawn, and hidden by no rule.
-                {
-                    id: 'secReferra1',
-                    displayName: 'Referral',
-                    dataElements: [],
-                },
-            ],
+            programStageSections: followUpSections,
         }),
-    ]),
+    ])
+
+export const PROGRAMS = [
+    childHealth([MEASUREMENTS_SECTION, REMARKS_SECTION, REFERRAL_SECTION]),
     program(
         MALARIA,
         'Malaria care',
@@ -253,6 +256,32 @@ const SECTION_RULES = [
         ],
     },
 ]
+/** With `remarksFirstHidden`: Remarks always hidden. A required field is never hidden, so Measurements cannot be. */
+const HIDE_REMARKS = {
+    id: 'ruleNoRema1',
+    name: 'No remarks',
+    displayName: 'No remarks',
+    condition: 'true',
+    programRuleActions: [
+        {
+            id: 'actnNoRema1',
+            programRuleActionType: 'HIDESECTION',
+            programStageSection: { id: REMARKS },
+        },
+    ],
+}
+
+/** The programmes with Follow-up's Remarks moved first. */
+const remarksFirst = () =>
+    PROGRAMS.map((each) =>
+        each.id === CHILD
+            ? childHealth([
+                  REMARKS_SECTION,
+                  MEASUREMENTS_SECTION,
+                  REFERRAL_SECTION,
+              ])
+            : each
+    )
 const VARIABLES = {
     programRuleVariables: [
         {
@@ -281,6 +310,8 @@ interface Served {
     alsoEnrolledIn?: string
     /** Whether the `SECTION_RULES` apply too. */
     sectionRules?: boolean
+    /** Whether Follow-up's Remarks comes first, and `HIDE_REMARKS` applies too. */
+    remarksFirstHidden?: boolean
 }
 
 const bodySchema = z.object({
@@ -332,6 +363,7 @@ export const serve = ({
     unreadable = [],
     alsoEnrolledIn,
     sectionRules = false,
+    remarksFirstHidden = false,
 }: Served = {}) => {
     const requests: Request[] = []
     let release = () => {}
@@ -381,11 +413,12 @@ export const serve = ({
             dateFormat: 'yyyy-MM-dd',
         })),
         // Without an id the clinic's programmes; with one, a programme's forms and its rules' names.
-        programs: answer((request) =>
-            request.id === undefined
-                ? { programs: PROGRAMS }
-                : PROGRAMS.find(({ id }) => id === request.id)
-        ),
+        programs: answer((request) => {
+            const programs = remarksFirstHidden ? remarksFirst() : PROGRAMS
+            return request.id === undefined
+                ? { programs }
+                : programs.find(({ id }) => id === request.id)
+        }),
         'tracker/trackedEntities': answer(() => {
             if (recordFails) {
                 throw new Error('Offline')
@@ -427,9 +460,13 @@ export const serve = ({
             if (rulesFail) {
                 throw new Error('Offline')
             }
-            return sectionRules
-                ? { programRules: [...RULES.programRules, ...SECTION_RULES] }
-                : RULES
+            return {
+                programRules: [
+                    ...RULES.programRules,
+                    ...(sectionRules ? SECTION_RULES : []),
+                    ...(remarksFirstHidden ? [HIDE_REMARKS] : []),
+                ],
+            }
         }),
         programRuleVariables: answer(() => VARIABLES),
         constants: answer(() => ({ constants: [] })),

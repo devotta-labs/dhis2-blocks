@@ -57,6 +57,13 @@ keep what they hold, an enrolment's error naming a field its form asks for goes 
 lists the rest. After a save the visit says
 **Saved**, announces **Visit saved** and calls `onSaved({ eventIds, enrollmentIds })`.
 
+`VisitFormActions` shows one line beside the buttons: the forms on the page, the rule flags across them and the
+required fields still empty, from each form's outline (`3 forms · 2 flags · 4 required left`, or `nothing missing`);
+contributions are not counted. After a Save or Complete held back it says how many fields to fix in place of the last
+(`1 to fix`), or `something to fix` when a contribution or a rule on a form as a whole holds it back. The line is
+announced politely on each held-back Save or Complete, even when it reads the same; edits change it unannounced.
+Removing a form returns the line to its counts.
+
 A part placed among the children can join the visit's one import with `useVisitFormContribution(id, contribution)`,
 such as a Next visits list that books her next contact:
 

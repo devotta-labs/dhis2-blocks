@@ -96,6 +96,70 @@ holds, puts an enrolment's error about a field its form asks for, such as a
 value another person already holds, on that field, and lists what no form owns. A save says
 **Saved** by the buttons and announces **Visit saved**.
 
+A line beside the buttons says how the visit stands: the forms on the page,
+the rule flags across them, and the required fields still empty (_3 forms · 2
+flags · 4 required left_, or _nothing missing_). After a Save or Complete held
+back, it says how many fields to fix instead (_1 to fix_), or _something to
+fix_ when what holds it back is not a field, such as a part of your page. The
+line is announced on each held-back Save or Complete, even when it reads the
+same. Typing changes it without a word. Removing a form starts the counts
+afresh.
+
+## A long visit
+
+A visit of several forms reads better with an outline beside it, a list of what
+is due above the forms and the next visit below them. The page lays this out;
+the block draws nothing fixed or sticky.
+
+<ExampleCard slug="visit-form/visit-with-outline" />
+
+`VisitFormOutline` is a part the visit shows only when placed. It is a `nav`
+named _This visit_. It lists your `before` entries, each form by its heading
+with its named sections under it, then your `after` entries. A section says
+how many flags it has (**2 flags**), how many required fields are left
+(**3 left**), and **To fix** after a Save or Complete it held back. A folded
+form lists only its heading. Each of your entries is
+`{ id, label, targetId, badge? }`: `targetId` is the id of a heading to jump
+to, `badge` a short count beside the label. Pressing an entry scrolls its
+heading to the top and moves focus to it; a folded form unfolds first. The
+entry in view is marked (`aria-current="location"`).
+
+`useVisitFormActions()` gives `addScheduled(eventId)` and
+`addStage(programStageId)`, so a due list can add a form at any time. A form
+already on the page unfolds and takes focus instead.
+
+A part of your page can join the visit's one import with
+`useVisitFormContribution(id, contribution)`. The example books her next
+antenatal care visit this way: Save sends it with the forms, all or nothing.
+
+```tsx
+const enrollment = useVisitFormEnrollments().get(programId)
+useVisitFormContribution('next-visit', {
+    dirty: date !== savedDate,
+    collect: () =>
+        date === null
+            ? { ok: true }
+            : { ok: true, events: [booking(enrollment, date)] },
+    placeReport: (report) => setErrors(messagesOf(report)),
+    markSaved: () => setSavedDate(date),
+})
+```
+
+Save and Complete collect every form, then every contribution. One that
+returns `{ ok: false, focus }` holds the save back, and focus goes to the
+first thing that blocks, forms first. A contribution's events and enrolments
+go in the same import, one object per id: one that names an event the visit
+also sends is laid over it, so the next visit can move an event a new
+enrolment schedules by itself rather than add a second. A `dirty` contribution
+lets Save send and counts toward `onDirtyChange`. A refused import's errors on
+its objects go to its `placeReport`.
+
+A part reads the visit with `useVisitFormVisit()` (its date, clinic, settings,
+her record and the forms on the page), `useVisitFormEnrollments()` (per
+programme, the enrolment the visit uses, an id already made for one it starts),
+`useVisitFormEvents()` (per programme, what the save leaves scheduled) and
+`useVisitFormValue(eventId, dataElementId)` (one value a form holds now).
+
 ## Reading her once
 
 `personRecordQueryOptions(client, trackedEntityId)` is the query the visit
@@ -127,6 +191,7 @@ const { data: person } = useQuery(personRecordQueryOptions(client, personId))
 `VisitFormDate` holds the visit date. `VisitFormForms` holds the stacked forms.
 `VisitFormAdd` holds the add menu. `VisitFormFeedback` holds what stopped the
 last Save or Complete. `VisitFormActions` holds **Cancel**, when you pass
-`onCancel`, then Save and Complete. Without children the visit shows them in
-that order; place them yourself to put something between them. Leaving the
-visit is your navigation.
+`onCancel`, then Save and Complete, with the line that says how the visit
+stands. Without children the visit shows them in that order; place them
+yourself to put something between them. `VisitFormOutline` is never shown
+unless you place it. Leaving the visit is your navigation.

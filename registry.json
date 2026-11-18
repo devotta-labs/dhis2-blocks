@@ -3362,6 +3362,11 @@
                     "target": "@components/visit-form/ui/VisitFormOutline.tsx"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormStatus.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormStatus.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/ui/context.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/context.ts"

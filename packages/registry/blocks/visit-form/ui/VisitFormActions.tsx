@@ -12,6 +12,7 @@ import {
 } from '@/components/dhis2/ui/alert-dialog'
 import { Button } from '@/components/dhis2/ui/button'
 import { useVisitFormContext } from './context'
+import { VisitFormStatus } from './VisitFormStatus'
 
 // The field keeps focus until the click: its commit on leaving moves the layout, which would move the button away.
 const keepFocus = (event: MouseEvent) => event.preventDefault()
@@ -20,8 +21,8 @@ const commitField = (event: MouseEvent<HTMLButtonElement>) =>
     event.currentTarget.focus()
 
 /**
- * Cancel, when the host passes `onCancel`, then Save and Complete for every new or changed form, what they did, and one
- * question before completing with warnings.
+ * How the visit stands, Cancel when the host passes `onCancel`, then Save and Complete for every new or changed form,
+ * what they did, and one question before completing with warnings.
  */
 export const VisitFormActions = () => {
     const {
@@ -37,6 +38,7 @@ export const VisitFormActions = () => {
     return (
         <>
             <div className="flex flex-wrap items-center gap-2">
+                <VisitFormStatus />
                 {onCancel === undefined ? null : (
                     <Button type="button" variant="ghost" onClick={onCancel}>
                         {i18n.t('Cancel')}

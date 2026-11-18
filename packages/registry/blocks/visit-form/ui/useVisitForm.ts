@@ -24,7 +24,12 @@ import { sendVisit } from '../lib/send'
 import { createValueStore, toggled, useContributions } from './contributions'
 import { useUnfolded } from './unfolded'
 import { entryTitle, newCareFieldId } from './context'
-import type { NewCare, VisitFormValue, VisitProblem } from './context'
+import type {
+    NewCare,
+    VisitFormValue,
+    VisitHeld,
+    VisitProblem,
+} from './context'
 import type { VisitFormProps } from './VisitForm'
 
 export interface VisitLoaded {
@@ -72,6 +77,7 @@ export const useVisitForm = (
     const [attempted, setAttempted] = useState(false)
     const [dirtyKeys, setDirtyKeys] = useState<ReadonlySet<string>>(new Set())
     const [problem, setProblem] = useState<VisitProblem>()
+    const [held, setHeld] = useState<VisitHeld>()
     // What DHIS2 refused about a new enrolment's asked fields, by `<programme id>/<field id>`.
     const [careRefusals, setCareRefusals] = useState<
         ReadonlyMap<string, string>
@@ -163,6 +169,8 @@ export const useVisitForm = (
         const gone = entries.find((entry) => entry.key === key)
         const rest = entries.filter((entry) => entry.key !== key)
         setEntries(rest)
+        // The attempt it held back is gone with it; the line counts again.
+        setHeld(undefined)
         values.set(key)
         setOutlines((current) => {
             const next = new Map(current)
@@ -298,6 +306,7 @@ export const useVisitForm = (
         const attempt = status === undefined ? 'save' : 'complete'
         setSaved(false)
         setProblem(undefined)
+        setHeld(undefined)
         setCareRefusals(new Map())
         setAttempted(true)
         const careProblems = newCareProblems(newCare)
@@ -341,6 +350,7 @@ export const useVisitForm = (
         )
         const [first] = blocked
         if (first !== undefined) {
+            setHeld({ attempt })
             setProblem({
                 kind: 'blocked',
                 attempt,
@@ -354,6 +364,7 @@ export const useVisitForm = (
             result.ok ? [] : [result]
         )
         if (blocker !== undefined) {
+            setHeld({ attempt })
             blocker.focus()
             return
         }
@@ -559,6 +570,7 @@ export const useVisitForm = (
         setOutline,
         ...unfolded,
         problem,
+        held,
         focusEntry: (key) =>
             focusIn(
                 key,

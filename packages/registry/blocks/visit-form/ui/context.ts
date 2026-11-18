@@ -51,6 +51,11 @@ export interface VisitProblem {
     lines: readonly string[]
 }
 
+/** A Save or Complete held back, by a form or a part: a new one for each attempt. */
+export interface VisitHeld {
+    attempt: 'save' | 'complete'
+}
+
 /** The form a `formNote` is asked about. */
 export interface VisitFormNoteFor {
     programId: string
@@ -112,6 +117,8 @@ export interface VisitFormValue {
     unfolded: ReadonlySet<string>
     setUnfolded(key: string, unfolded: boolean): void
     problem: VisitProblem | undefined
+    /** The last Save or Complete, while it is held back. */
+    held: VisitHeld | undefined
     focusEntry(key: string): void
     busy: 'save' | 'complete' | undefined
     saved: boolean

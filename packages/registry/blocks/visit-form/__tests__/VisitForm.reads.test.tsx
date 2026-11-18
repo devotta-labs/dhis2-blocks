@@ -1,5 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
-import { useVisitFormValue } from '../ui/contributions'
+import { z } from 'zod'
+import { useVisitFormValue, useVisitFormVisit } from '../ui/contributions'
 import {
     addForm,
     CHILD,
@@ -9,9 +10,12 @@ import {
     editable,
     FOLLOW_UP,
     formOf,
+    HERD,
     loaded,
     MALARIA,
     MALARIA_REVIEW,
+    MALARIA_TEST,
+    NUTRITION,
     renderVisit,
     SCHEDULED,
     savedChildVisit,
@@ -220,4 +224,53 @@ test('a visit with no date lists a new enrolment by its id, with nothing it cann
             isNew: true,
         })
     expect(read().events[MALARIA]).toBeUndefined()
+})
+
+const Programs = () => {
+    const { programs } = useVisitFormVisit()
+    return (
+        <pre data-testid="programs">
+            {JSON.stringify(
+                programs.map(({ id, name, stages }) => ({
+                    id,
+                    name,
+                    stages: stages.map((s) => ({
+                        id: s.id,
+                        canWrite: s.canWrite,
+                    })),
+                }))
+            )}
+        </pre>
+    )
+}
+
+test("useVisitFormVisit lists the clinic's programmes with their stages", async () => {
+    await renderVisit({}, { children: parts(<Programs />) })
+    await loaded()
+    const programs = () =>
+        z
+            .array(
+                z.object({
+                    id: z.string(),
+                    name: z.string(),
+                    stages: z.array(z.unknown()),
+                })
+            )
+            .parse(
+                JSON.parse(
+                    page.getByTestId('programs').element().textContent ?? '[]'
+                )
+            )
+    await expect
+        .poll(() => programs().map(({ name }) => name))
+        .toEqual(['Child health', 'Malaria care', 'Nutrition'])
+    expect(programs().find(({ id }) => id === MALARIA)?.stages).toEqual([
+        { id: MALARIA_TEST, canWrite: true },
+        { id: MALARIA_REVIEW, canWrite: true },
+    ])
+    expect(programs().find(({ id }) => id === NUTRITION)?.stages).toHaveLength(
+        1
+    )
+    // Herd health is for another tracked entity type: the add menu never reads it.
+    expect(programs().some(({ id }) => id === HERD)).toBe(false)
 })

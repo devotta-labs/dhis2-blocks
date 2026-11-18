@@ -312,6 +312,8 @@ interface Served {
     sectionRules?: boolean
     /** Whether Follow-up's Remarks comes first, and `HIDE_REMARKS` applies too. */
     remarksFirstHidden?: boolean
+    /** Replaces her enrolments. */
+    enrollments?: Json[]
 }
 
 const bodySchema = z.object({
@@ -322,9 +324,14 @@ const bodySchema = z.object({
                 program: z.string(),
                 enrolledAt: z.string(),
                 occurredAt: z.string(),
-                attributes: z.array(
-                    z.object({ attribute: z.string(), value: z.string() })
-                ),
+                status: z.string().optional(),
+                completedAt: z.string().optional(),
+                orgUnit: z.string().optional(),
+                attributes: z
+                    .array(
+                        z.object({ attribute: z.string(), value: z.string() })
+                    )
+                    .optional(),
             })
         )
         .optional(),
@@ -333,6 +340,7 @@ const bodySchema = z.object({
             event: z.string(),
             programStage: z.string(),
             status: z.string(),
+            orgUnit: z.string().optional(),
             enrollment: z.string().optional(),
             occurredAt: z.string().optional(),
             scheduledAt: z.string().optional(),
@@ -364,6 +372,7 @@ export const serve = ({
     alsoEnrolledIn,
     sectionRules = false,
     remarksFirstHidden = false,
+    enrollments,
 }: Served = {}) => {
     const requests: Request[] = []
     let release = () => {}
@@ -423,12 +432,13 @@ export const serve = ({
             if (recordFails) {
                 throw new Error('Offline')
             }
+            const held = enrollments ?? PERSON_RECORD.enrollments
             return alsoEnrolledIn === undefined
-                ? PERSON_RECORD
+                ? { ...PERSON_RECORD, enrollments: held }
                 : {
                       ...PERSON_RECORD,
                       enrollments: [
-                          ...PERSON_RECORD.enrollments,
+                          ...held,
                           {
                               enrollment: 'enrolAway01',
                               program: alsoEnrolledIn,

@@ -96,7 +96,8 @@ complete the enrolment the visit starts, without sending it twice. Save sends wh
 What parts read:
 
 - `useVisitFormVisit()`: the visit's `date`, `orgUnitId`, `settings`, the `record` it stands on, and its `forms`, each
-  with `programId`, `programStageId`, `eventId`, `enrollmentId` and `occurredAt`.
+  with `programId`, `programStageId`, `eventId`, `enrollmentId` and `occurredAt`; and `programs`, the clinic's
+  registration programmes with their stages (`canWrite` included), as the add menu reads them.
 - `useVisitFormEnrollments()`: per programme id, the enrolment the visit uses: the active one she is in, or the one the
   visit is starting (`starting`, `isNew`), with `enrollmentId`, `enrolledAt` and `occurredAt`, which follow what is
   typed for a new one. While `date` is empty a new one has no dates, and its `auto` events are not listed.

@@ -54,6 +54,8 @@ export interface VisitFormVisit {
     /** The record the visit stands on. */
     record: PersonRecord
     forms: VisitFormFormRead[]
+    /** The clinic's registration programmes with their stages, `canWrite` included. */
+    programs: readonly VisitProgram[]
 }
 
 /** What the parts of the page read of the visit. */
@@ -165,6 +167,7 @@ export const visitReads = ({
             orgUnitId,
             settings,
             record,
+            programs,
             forms: entries.map(({ key, program, stage, enrollmentId }) => {
                 const stored = record.events.find(({ event }) => event === key)
                 return {

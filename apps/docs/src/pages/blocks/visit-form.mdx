@@ -1,0 +1,132 @@
+---
+title: Visit form
+description: Record one visit of a person at a clinic, with forms from any of her programmes, saved with one Save.
+---
+
+import { ExampleCard } from '../../components/ExampleCard'
+import { InstallCommand } from '../../components/InstallCommand'
+
+<ExampleCard slug="visit-form/record-visit" />
+
+This preview records today's visit of a woman in the Sierra Leone demo
+database. The preview is live: what you save is saved to the demo database
+behind this site.
+
+## Installation
+
+<InstallCommand item="visit-form" />
+
+It installs `event-form` (each stacked form), `dhis2-value-input`,
+`dhis2-value-types` and `dhis2-value-display` (the calendar) with it. The visit
+needs the DHIS2 app-runtime provider and a React Query `QueryClientProvider`
+above it. The text goes through `@dhis2/d2-i18n` as literal `i18n.t` calls.
+
+## Usage
+
+```tsx
+import { VisitForm } from '@/components/visit-form'
+
+;<VisitForm
+    trackedEntityId={personId}
+    orgUnitId={clinicId}
+    date={date}
+    onDateChange={setDate}
+    history={(programId, eventId) => historyOf(events, programId, eventId)}
+    onSaved={() => openChart(personId)}
+    onDirtyChange={setDirty}
+/>
+```
+
+| Prop                                               | Meaning                                                                                                                           |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `trackedEntityId`                                  | The person.                                                                                                                       |
+| `orgUnitId`                                        | The clinic. The visit is her events here on `date`; the add menu offers the programmes the clinic runs.                           |
+| `date`, `onDateChange(date)`                       | The visit's day, `YYYY-MM-DD`, which you own: the date new forms take. Without `onDateChange` it is fixed.                        |
+| `addEventId`                                       | A scheduled event of hers whose form is added when the visit opens.                                                               |
+| `history(programId, eventId)`                      | Each form's earlier values, passed to `EventForm`'s `history`. A new form's `eventId` is one made for it, so it matches none.     |
+| `formNote({ programId, programStageId, eventId })` | Content beside a form's heading, read with it, such as how late the form is. `eventId` is absent for a form with no stored event. |
+| `onSaved({ eventIds, enrollmentIds })`             | Called after DHIS2 has saved the visit, with the events saved and the enrolments it started.                                      |
+| `onDirtyChange(dirty)`                             | Called when the visit gains or loses changes it has not saved: a form added, or one changed.                                      |
+| `onCancel()`                                       | Called by the footer's **Cancel**, shown only with it. Leaving, and asking about unsaved changes, is yours.                       |
+| `client`                                           | Reads the person and the clinic's programmes; the default is app-runtime's engine.                                                |
+| `children`                                         | The parts, placed. Without them the visit shows all five.                                                                         |
+
+## What it does
+
+The visit is derived, never stored: her events at the clinic with a visit date
+on `date`. Opening a visit that has some shows each as a form, collapsed, with
+**Edit** to open it. A new visit opens with no forms and the add menu open.
+
+Dates belong to events, as in Capture. The visit date at the top is the date
+new forms take; it is today by default and can be changed freely, since
+yesterday's or this morning's paper is normal, and changing it changes the date
+of every new form on the page. A saved form shows its own date in the form:
+changing it moves only that event, which then belongs to that day's visit. The
+forms on the page stay when the visit date changes.
+
+**Add a form** lists the forms she can have now in one list, by name with the
+programme beside it: those due for her at this clinic first, soonest first, then
+the forms of programmes she has recorded forms in (a form she is only
+scheduled for does not count), then every other form the clinic
+offers, each by programme name and stage order. Only programmes of her tracked
+entity type, and only forms the user can enter data in, are offered; a form
+that is not repeatable is offered only while she has no event in it. Typing in
+**Find a form** filters the list on the page; it sends nothing.
+
+Each form is an `EventForm` with its programme's rules, in a section headed
+by its name and programme (`h2`), with its own sections at `h3`. A rule above
+each heading, not a box, separates the forms. The heading is a button that
+folds the form and unfolds it; a folded form keeps what it holds. A form can be
+removed until it is saved; nothing is deleted. A form in a programme she is not
+in starts her care with the same Save: its heading asks for the incident date
+when the programme shows one (otherwise the visit date is sent), and for the
+programme's mandatory attributes she has no value for, counting those another
+enrolment of hers holds.
+The enrolment is made at the clinic on the visit date, with a scheduled event
+for each other stage the programme generates and the user can enter, in the
+system calendar.
+
+**Save** and **Complete** check every open form, and the enrolment's fields;
+each says what blocks it, focus goes to the first, and a list above the
+buttons leads to each. Then the new and changed forms go to DHIS2 in one
+tracker import, all or nothing: Save keeps each event's status, Complete sends
+them completed, after one question listing the warnings of every form. A
+refused import puts each error on its form and field, keeps what every form
+holds, puts an enrolment's error about a field its form asks for, such as a
+value another person already holds, on that field, and lists what no form owns. A save says
+**Saved** by the buttons and announces **Visit saved**.
+
+## Reading her once
+
+`personRecordQueryOptions(client, trackedEntityId)` is the query the visit
+reads her with: her enrolments, then her events in every programme she is
+enrolled in, with the dates and notes a timeline shows. Read the same query on
+her chart and the chart, the visit and the timeline and observation-cards
+blocks share one request:
+
+A programme whose events cannot be read is listed in `person.unavailable`
+and the rest are kept, so a chart can still draw her. One with more than 1000
+events keeps the newest 1000 and is listed in `person.truncated`. The visit
+itself does not open while a programme the clinic offers is unavailable: a
+missing event could offer a form that takes one event a second time. A later
+read missing one keeps the visit and what its forms hold, takes every other
+programme fresh, keeps that programme's earlier events (`visitRecord`) and says
+the visit may be out of date.
+
+```tsx
+import { useQuery } from '@tanstack/react-query'
+import { personRecordQueryOptions } from '@/components/visit-form'
+
+const { data: person } = useQuery(personRecordQueryOptions(client, personId))
+// person.events and person.enrollments go to useTrackedEntityHistory,
+// and each programme's events to its ObservationsProvider.
+```
+
+## Parts
+
+`VisitFormDate` holds the visit date. `VisitFormForms` holds the stacked forms.
+`VisitFormAdd` holds the add menu. `VisitFormFeedback` holds what stopped the
+last Save or Complete. `VisitFormActions` holds **Cancel**, when you pass
+`onCancel`, then Save and Complete. Without children the visit shows them in
+that order; place them yourself to put something between them. Leaving the
+visit is your navigation.

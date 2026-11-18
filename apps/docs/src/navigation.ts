@@ -89,6 +89,7 @@ export const docsNavigation: readonly NavigationSection[] = [
                         href: '/blocks/tracker-data-entry',
                     },
                     { title: 'Event Form', href: '/blocks/event-form' },
+                    { title: 'Visit Form', href: '/blocks/visit-form' },
                 ],
             },
         ],

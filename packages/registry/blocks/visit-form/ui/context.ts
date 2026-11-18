@@ -1,0 +1,116 @@
+import { createContext, useContext } from 'react'
+import type { ReactNode } from 'react'
+import type {
+    EventFormController,
+    EventFormHistory,
+    EventFormOutlineState,
+} from '@/components/event-form'
+import type { ValueSettings } from '@/components/dhis2-value-types'
+import type { VisitAttribute, VisitProgram, VisitStage } from '../api/types'
+import type { AddableStage } from '../lib/addable'
+
+/** One stacked form. */
+export interface VisitEntry {
+    /** The stored event's uid, else one made for the form. */
+    key: string
+    program: VisitProgram
+    stage: VisitStage
+    /** The stored event the form edits: one of this visit, or a scheduled one. */
+    eventId?: string
+    /** Her active enrolment; absent when the form starts her care. */
+    enrollmentId?: string
+    /** Whether DHIS2 holds this form's event as part of the visit; until then it can be removed. */
+    saved: boolean
+    /** Whether the form is shown: a saved one opens when asked. */
+    open: boolean
+}
+
+/** The enrolment a form in a programme she is not in brings with it. */
+export interface NewCare {
+    enrollmentId: string
+    program: VisitProgram
+    /** The mandatory attributes she has no value for. */
+    missing: readonly VisitAttribute[]
+    values: Readonly<Record<string, string>>
+}
+
+/** What stopped the last Save or Complete. */
+export interface VisitProblem {
+    kind: 'blocked' | 'refused'
+    attempt: 'save' | 'complete'
+    /** The forms to look at, by key. */
+    keys: readonly string[]
+    /** What no form owns: DHIS2's reason and the errors of her enrolment or of no object. */
+    lines: readonly string[]
+}
+
+/** The form a `formNote` is asked about. */
+export interface VisitFormNoteFor {
+    programId: string
+    programStageId: string
+    /** The stored event the form edits, a scheduled one included; absent for a form with no stored event. */
+    eventId?: string
+}
+
+/** The incident date's key among a new enrolment's values. */
+export const INCIDENT = 'incidentDate'
+
+/** Internal: the parts read their visit through it. */
+export interface VisitFormValue {
+    formId: string
+    trackedEntityId: string
+    orgUnitId: string
+    date: string
+    onDateChange?(date: string): void
+    settings: ValueSettings
+    entries: readonly VisitEntry[]
+    /** What the add menu offers now. */
+    addable: readonly AddableStage[]
+    adding: boolean
+    setAdding(adding: boolean): void
+    add(stage: AddableStage): void
+    remove(key: string): void
+    openEntry(key: string): void
+    /** The key of the form to focus once it is shown, after it was added. */
+    focusKey: string | undefined
+    /** By programme id. */
+    newCare: ReadonlyMap<string, NewCare>
+    setNewCareValue(programId: string, id: string, value: string): void
+    /** What is said under a new enrolment's fields, by `<programme id>/<field id>`. */
+    newCareErrors: ReadonlyMap<string, string>
+    bind(key: string, controller: EventFormController): () => void
+    setFormDirty(key: string, dirty: boolean): void
+    history?(programId: string, eventId: string): EventFormHistory
+    formNote?(form: VisitFormNoteFor): ReactNode
+    /** Each open form's latest outline, by entry key. */
+    outlines: ReadonlyMap<string, EventFormOutlineState>
+    setOutline(key: string, outline: EventFormOutlineState): void
+    problem: VisitProblem | undefined
+    focusEntry(key: string): void
+    busy: 'save' | 'complete' | undefined
+    saved: boolean
+    /** The warnings Complete asks about, while it asks. */
+    confirming: readonly string[] | undefined
+    save(status?: 'COMPLETED'): void
+    onCancel?(): void
+    confirmComplete(): void
+    cancelComplete(): void
+}
+
+export const VisitFormContext = createContext<VisitFormValue | null>(null)
+
+export const useVisitFormContext = (): VisitFormValue => {
+    const context = useContext(VisitFormContext)
+    if (!context) {
+        throw new Error('Visit form parts must be rendered inside VisitForm')
+    }
+    return context
+}
+
+/** The heading of a stacked form: the form's name, then its programme. */
+export const entryTitle = ({ stage, program }: VisitEntry) =>
+    `${stage.name} · ${program.name}`
+
+/** The id of a new enrolment's field. */
+export const newCareFieldId = (formId: string, programId: string, id: string) =>
+    `${formId}-${programId}-${id}`

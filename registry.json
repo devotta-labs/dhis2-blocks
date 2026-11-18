@@ -3212,6 +3212,139 @@
             ]
         },
         {
+            "name": "visit-form",
+            "type": "registry:block",
+            "title": "DHIS2 Visit Form",
+            "description": "A visit form for a person at a clinic, across the registration programmes the clinic runs.",
+            "dependencies": [
+                "@dhis2/app-runtime@^3.15.1",
+                "@dhis2/d2-i18n@1.2.0",
+                "@dhis2/ui-icons@^10.17.0",
+                "@tanstack/react-query@^5.101.4",
+                "better-result@^3.0.1",
+                "prop-types@^15.8.1",
+                "zod@^4.4.3"
+            ],
+            "registryDependencies": [
+                "devotta-labs/dhis2-blocks/alert",
+                "devotta-labs/dhis2-blocks/alert-dialog",
+                "devotta-labs/dhis2-blocks/announcer",
+                "devotta-labs/dhis2-blocks/button",
+                "devotta-labs/dhis2-blocks/cn",
+                "devotta-labs/dhis2-blocks/dhis2-theme",
+                "devotta-labs/dhis2-blocks/dhis2-value-display",
+                "devotta-labs/dhis2-blocks/dhis2-value-input",
+                "devotta-labs/dhis2-blocks/dhis2-value-types",
+                "devotta-labs/dhis2-blocks/event-form",
+                "devotta-labs/dhis2-blocks/field",
+                "devotta-labs/dhis2-blocks/input",
+                "devotta-labs/dhis2-blocks/skeleton"
+            ],
+            "files": [
+                {
+                    "path": "packages/registry/blocks/visit-form/api/client.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/api/client.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/api/queries.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/api/queries.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/api/schemas.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/api/schemas.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/api/types.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/api/types.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/index.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/index.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/addable.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/addable.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/enrollment.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/enrollment.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/payload.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/payload.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/record.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/record.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/report.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/report.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/send.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/send.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/visit.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/visit.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitForm.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitForm.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormActions.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormActions.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormAdd.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormAdd.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormDate.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormDate.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormFeedback.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormFeedback.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormForms.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormForms.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/context.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/context.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/useVisitForm.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/useVisitForm.ts"
+                }
+            ],
+            "docs": "See the visit form docs page for examples."
+        },
+        {
             "name": "working-list",
             "type": "registry:block",
             "title": "DHIS2 Working List",

@@ -16,6 +16,7 @@
 @source '../../../packages/registry/blocks/tracked-entity-header';
 @source '../../../packages/registry/blocks/location-map';
 @source '../../../packages/registry/blocks/location-input';
+@source '../../../packages/registry/blocks/visit-form';
 
 @import 'shadcn/tailwind.css';
 

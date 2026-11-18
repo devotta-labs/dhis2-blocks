@@ -123,7 +123,9 @@ const repeat = (step: RepeatStep, facts: ScheduleFacts): NextVisit => {
                       counted?.dataValues?.find(
                           (v) => v.dataElement === timing.dataElementId
                       )?.value
-                  return (value && timing.byValue[value]) || timing.otherwise
+                  return value && Object.hasOwn(timing.byValue, value)
+                      ? timing.byValue[value]
+                      : timing.otherwise
               })()
             : timing
     if (!facts.visitDate || !base || !chosen) {

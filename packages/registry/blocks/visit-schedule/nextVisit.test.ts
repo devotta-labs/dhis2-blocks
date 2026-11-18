@@ -272,6 +272,15 @@ describe('nextVisit, repeat', () => {
         ).toMatchObject({ date: '2027-11-18', reason: 'in a year' })
     })
 
+    it('byValue takes otherwise for a value that is only an object key', () => {
+        expect(
+            nextVisit(
+                planning,
+                facts('2026-11-18', { forms: [fp('constructor')] })
+            )
+        ).toMatchObject({ date: '2027-02-18', reason: 'in 3 months' })
+    })
+
     it('byValue without a value takes otherwise', () => {
         expect(
             nextVisit(planning, facts('2026-11-18', { forms: [fp()] }))

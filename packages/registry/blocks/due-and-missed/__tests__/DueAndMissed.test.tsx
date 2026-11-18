@@ -114,6 +114,36 @@ describe('DueAndMissed', () => {
             .toBeVisible()
     })
 
+    it('shows a programme name as written, not as HTML codes', async () => {
+        const name = "HIV/AIDS & Mother's care"
+        await renderDue(
+            {
+                record: {
+                    ...record(event('e4', 's4', '2026-12-09')),
+                    unavailable: ['p2'],
+                },
+            },
+            () => ({
+                programs: [
+                    {
+                        id: 'p1',
+                        displayName: name,
+                        programStages: [{ id: 's4', displayName: 'Four' }],
+                    },
+                    { id: 'p2', displayName: name, programStages: [] },
+                ],
+            })
+        )
+        await expect
+            .element(
+                page.getByText(
+                    `${name} could not be read. What is due there is not shown.`
+                )
+            )
+            .toBeVisible()
+        await expect.element(page.getByRole('listitem')).toHaveTextContent(name)
+    })
+
     it('names load: a skeleton stands for the programme name', async () => {
         await renderDue(
             { record: record(event('e4', 's4', '2026-12-09')) },

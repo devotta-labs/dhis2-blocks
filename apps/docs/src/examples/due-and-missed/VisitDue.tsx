@@ -68,6 +68,7 @@ const Due = () => {
             record={visit.record}
             schedule={schedule}
             orgUnitId={visit.orgUnitId}
+            calendar={visit.settings.calendar}
             today={visit.date}
             dueBy={visit.date}
             exclude={visit.forms.map(({ eventId }) => eventId)}

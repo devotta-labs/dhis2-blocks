@@ -1,6 +1,8 @@
 import i18n from '@dhis2/d2-i18n'
 import { useDueAndMissedContext } from './context'
 
+const AS_IS = { interpolation: { escapeValue: false } }
+
 /** Names the programmes whose events could not be read, so a short list is not taken for a full one. */
 export const DueAndMissedNotice = () => {
     const { unavailable } = useDueAndMissedContext()
@@ -17,7 +19,7 @@ export const DueAndMissedNotice = () => {
                           )
                         : i18n.t(
                               '{{program}} could not be read. What is due there is not shown.',
-                              { program: programName }
+                              { program: programName, ...AS_IS }
                           )}
                 </p>
             ))}

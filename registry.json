@@ -1217,6 +1217,7 @@
                 "devotta-labs/dhis2-blocks/alert",
                 "devotta-labs/dhis2-blocks/alert-dialog",
                 "devotta-labs/dhis2-blocks/announcer",
+                "devotta-labs/dhis2-blocks/badge",
                 "devotta-labs/dhis2-blocks/button",
                 "devotta-labs/dhis2-blocks/cn",
                 "devotta-labs/dhis2-blocks/dhis2-theme",
@@ -1232,6 +1233,11 @@
                 "devotta-labs/dhis2-blocks/textarea"
             ],
             "files": [
+                {
+                    "path": "packages/registry/blocks/event-form/hooks/useCurrentAnchor.ts",
+                    "type": "registry:file",
+                    "target": "@components/event-form/hooks/useCurrentAnchor.ts"
+                },
                 {
                     "path": "packages/registry/blocks/event-form/hooks/useEventForm.ts",
                     "type": "registry:file",
@@ -1356,6 +1362,11 @@
                     "path": "packages/registry/blocks/event-form/ui/EventFormNotes.tsx",
                     "type": "registry:file",
                     "target": "@components/event-form/ui/EventFormNotes.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/event-form/ui/EventFormOutline.tsx",
+                    "type": "registry:file",
+                    "target": "@components/event-form/ui/EventFormOutline.tsx"
                 },
                 {
                     "path": "packages/registry/blocks/event-form/ui/FieldHistory.tsx",

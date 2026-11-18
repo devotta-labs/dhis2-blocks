@@ -9,6 +9,12 @@ export { EventFormActions } from './ui/EventFormActions'
 export { EventFormFeedback } from './ui/EventFormFeedback'
 export { EventFormFields } from './ui/EventFormFields'
 export { EventFormNotes } from './ui/EventFormNotes'
+export { EventFormOutline } from './ui/EventFormOutline'
+export {
+    jumpTo,
+    useCurrentAnchor,
+    useHeadingFocusMovesOn,
+} from './hooks/useCurrentAnchor'
 export { useEventFormController } from './hooks/useEventFormController'
 export type {
     EventFormCollected,

@@ -58,6 +58,7 @@ import trackerDataEntryPersonEventsSource from './tracker-data-entry/PersonEvent
 import trackerDataEntryTrackerRegisterSource from './tracker-data-entry/TrackerRegisterGrid.tsx?raw'
 import trackerDataEntryValueTypesSource from './tracker-data-entry/ValueTypesGrid.tsx?raw'
 import eventFormFirstAncVisitSource from './event-form/FirstAncVisit.tsx?raw'
+import eventFormLongFormOutlineSource from './event-form/LongFormOutline.tsx?raw'
 import finderCustomRowsSource from './tracked-entity-finder/CustomRows.tsx?raw'
 import finderFindPersonSource from './tracked-entity-finder/FindPerson.tsx?raw'
 import finderProgramPickerSource from './tracked-entity-finder/ProgramPicker.tsx?raw'
@@ -317,6 +318,14 @@ const examples = [
         live: true,
         Component: lazy(() => import('./event-form/FirstAncVisit')),
         source: eventFormFirstAncVisitSource,
+        minHeight: 720,
+    },
+    {
+        slug: 'event-form/long-form-outline',
+        title: 'A long form with its outline',
+        live: true,
+        Component: lazy(() => import('./event-form/LongFormOutline')),
+        source: eventFormLongFormOutlineSource,
         minHeight: 720,
     },
     {

@@ -72,6 +72,49 @@ yourself to put something between them, or leave out the notes.
 </EventForm>
 ```
 
+## Outline
+
+A long form can list its sections beside the fields. `EventFormOutline` is a
+part the form never shows unless placed: put it where your layout wants it, as
+the page owns the layout (the block draws nothing fixed or sticky).
+
+<ExampleCard slug="event-form/long-form-outline" />
+
+It is a `nav` named _Sections of_ and the stage's name, listing the shown named
+sections in order, each a link to its heading. Pressing one scrolls the heading
+to the top, smoothly unless the reader prefers reduced motion, and moves focus
+to it, so Tab goes on into the section. The section in view is marked
+(`aria-current="location"`) as the page scrolls. A section with rule messages
+says how many (**2 flags**), one with empty required fields how many are left
+(**3 left**); after a Save or Complete it held back, **To fix** instead of both.
+The counts are words, never colour alone. Sections the rules hide are not links:
+they are named once under the list (_Cough, Diarrhoea hidden by rules_) and
+leave it when the rules show them. When the rules hide the section whose heading
+has focus, focus goes on to the next shown heading. The outline reads what
+`onOutlineChange` reports, so the two never disagree.
+
+```tsx
+<EventForm
+    programId={programId}
+    programStageId={stageId}
+    orgUnitId={orgUnitId}
+    className="max-w-4xl"
+>
+    <div className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+        <EventFormOutline className="md:sticky md:top-4 md:self-start" />
+        <div className="flex min-w-0 flex-col gap-6">
+            <EventFormFields />
+            <EventFormActions />
+        </div>
+    </div>
+</EventForm>
+```
+
+For an outline of your own over headings you know, `useCurrentAnchor(anchorIds)`
+returns the id of the one in view (scrolled to the end, the one a jump focused, else the last one in view),
+`jumpTo(anchorId)` jumps to any element as the outline does, and
+`useHeadingFocusMovesOn(anchorIds)` moves focus on from a heading that leaves.
+
 ## Notes
 
 `EventFormNotes` lists the event's notes, oldest first, each with who wrote it

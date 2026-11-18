@@ -125,6 +125,7 @@ const booking = useEventFormController()
 Parts: `EventFormFields` (the form's status, the event date unless the host dates it, the categories, the location and the sections), `EventFormFeedback` (what the rules say
 of the whole form), `EventFormNotes` (the notes) and `EventFormActions` (what to fix, Save, Complete and Reopen). Without children
 the form shows all four, in that order; place them yourself to put something between them, or leave one out.
+`EventFormOutline` (the named sections as links, below) is never shown unless placed.
 
 See `/blocks/event-form` in the docs for a live example, and `/playground/event-form` for a lab with every rule effect,
 each value type and DHIS2 refusing a save.
@@ -145,6 +146,36 @@ order with:
 - `missing`: its empty required fields shown now, required by the stage or by a rule; live, before any Save;
 - `blocking`: its fields that held back the last Save or Complete (or the controller's last `collect`), 0 before any.
   The event date, categories and location sit above the first section, so one of them held back counts toward it.
+
+`EventFormOutline` is a part for a long form, not in the default children: place it beside `EventFormFields` (the
+layout is yours; the block draws nothing fixed or sticky). It is a `nav` named `Sections of <stage>` listing the shown
+named sections in order, each a link to its heading: pressing one scrolls the heading to the top, smoothly unless the
+user prefers reduced motion, and moves focus to it. The section in view is `aria-current="location"`, followed as the
+page or the nearest scrolling container scrolls. A section with rule messages says how many (`2 flags`), one with empty
+required fields how many are left (`3 left`); after a Save or Complete it held back, `To fix` instead of both. Sections
+the rules hide are not links but named once under the list (`Cough, Diarrhoea hidden by rules`), and leave it when the
+rules show them. When the rules hide the section whose heading has focus, focus goes on to the next shown heading. It
+reads the outline `onOutlineChange` reports, so the two never disagree. `useCurrentAnchor(anchorIds)` (the one in view;
+scrolled to the end, the one a jump focused, else the last one in view), `jumpTo(anchorId)` (any element, made focusable from script if it is not,
+scrolled at once under reduced motion) and `useHeadingFocusMovesOn(anchorIds)` (focus on a heading that leaves goes to
+the next one still there) are exported for a host's own outline.
+
+```tsx
+<EventForm
+    programId={programId}
+    programStageId={stageId}
+    orgUnitId={orgUnitId}
+    className="max-w-4xl"
+>
+    <div className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+        <EventFormOutline className="md:sticky md:top-4 md:self-start" />
+        <div className="flex min-w-0 flex-col gap-6">
+            <EventFormFields />
+            <EventFormActions />
+        </div>
+    </div>
+</EventForm>
+```
 
 `onValuesChange(values)` is called with the form's values by data element id, as the rules settle them (a value a rule
 set included, a field it hid left out), once the form has loaded and whenever a commit changes them; never per

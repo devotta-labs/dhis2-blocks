@@ -17,11 +17,15 @@ import {
     EventFormFeedback,
     EventFormFields,
     EventFormNotes,
+    EventFormOutline,
     generateUid,
+    jumpTo,
     IMPORT_PARAMS,
     reportIn,
     unplacedErrors,
+    useCurrentAnchor,
     useEventFormController,
+    useHeadingFocusMovesOn,
 } from '../index'
 
 export type SupportedEventFormTypes = [
@@ -69,6 +73,21 @@ export const outlinedForm = (
         onOutlineChange,
         onValuesChange,
     })
+/** A long form with its outline beside the fields. */
+export const longForm = (props: EventFormProps) =>
+    createElement(
+        EventForm,
+        props,
+        createElement(EventFormOutline, { className: 'w-48' }),
+        createElement(EventFormFields),
+        createElement(EventFormActions)
+    )
+/** A host's own outline over headings it knows, marking the one in view and jumping to one. */
+export const useHostOutline = (anchorIds: string[]) => {
+    const current = useCurrentAnchor(anchorIds)
+    useHeadingFocusMovesOn(anchorIds)
+    return { current, jump: (anchorId: string) => jumpTo(anchorId) }
+}
 /** A host that collects one form and sends it, under an enrolment it starts in the same import. */
 export const useCollectedForm = (props: EventFormProps) => {
     const controller = useEventFormController()

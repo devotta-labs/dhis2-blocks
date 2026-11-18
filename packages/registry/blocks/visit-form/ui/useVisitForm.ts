@@ -12,18 +12,14 @@ import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { PersonRecord, VisitProgram } from '../api/types'
 import { addableStages } from '../lib/addable'
 import type { AddableStage } from '../lib/addable'
+import { entryOf, openingEntries } from '../lib/entries'
+import { newCareProblems } from '../lib/newCare'
 import { missingAttributes, newEnrollment } from '../lib/enrollment'
 import { visitPayload } from '../lib/payload'
 import { placeEnrollmentErrors, splitReport } from '../lib/report'
 import { sendVisit } from '../lib/send'
-import { visitOf } from '../lib/visit'
 import { entryTitle, INCIDENT, newCareFieldId } from './context'
-import type {
-    NewCare,
-    VisitEntry,
-    VisitFormValue,
-    VisitProblem,
-} from './context'
+import type { NewCare, VisitFormValue, VisitProblem } from './context'
 import type { VisitFormProps } from './VisitForm'
 
 export interface VisitLoaded {
@@ -37,71 +33,6 @@ const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
 
 const UNBOUND = { ok: false, reason: 'unbound' } as const
 
-const entryOf = ({
-    program,
-    stage,
-    scheduledEvent,
-    enrollment,
-}: AddableStage): VisitEntry => ({
-    key: scheduledEvent?.event ?? generateUid(),
-    program,
-    stage,
-    eventId: scheduledEvent?.event,
-    enrollmentId: enrollment?.enrollment,
-    saved: false,
-    open: true,
-})
-
-/** The visit's stored forms, collapsed, and the scheduled form the host asked for. */
-const openingEntries = (
-    { programs, record }: VisitLoaded,
-    orgUnitId: string,
-    date: string,
-    addEventId: string | undefined
-): VisitEntry[] => {
-    const stored = visitOf(record.events, orgUnitId, date).flatMap((event) => {
-        const program = programs.find(({ id }) => id === event.program)
-        const stage = program?.stages.find(
-            ({ id }) => id === event.programStage
-        )
-        return program === undefined || stage === undefined
-            ? []
-            : [
-                  {
-                      key: event.event,
-                      program,
-                      stage,
-                      eventId: event.event,
-                      enrollmentId: event.enrollment || undefined,
-                      saved: true,
-                      open: event.event === addEventId,
-                  },
-              ]
-    })
-    const scheduled = addableStages(programs, record, orgUnitId).find(
-        ({ scheduledEvent }) =>
-            scheduledEvent !== undefined && scheduledEvent.event === addEventId
-    )
-    return scheduled === undefined ? stored : [...stored, entryOf(scheduled)]
-}
-
-/** What a new enrolment still needs, by `<programme id>/<field id>`. */
-const newCareProblems = (newCare: ReadonlyMap<string, NewCare>) => {
-    const problems = new Map<string, string>()
-    for (const { program, missing, values } of newCare.values()) {
-        const asked = [
-            ...(program.displayIncidentDate ? [INCIDENT] : []),
-            ...missing.map(({ id }) => id),
-        ]
-        for (const id of asked) {
-            if (!values[id]) {
-                problems.set(`${program.id}/${id}`, i18n.t('Required'))
-            }
-        }
-    }
-    return problems
-}
-
 export const useVisitForm = (
     {
         trackedEntityId,
@@ -109,6 +40,7 @@ export const useVisitForm = (
         date,
         onDateChange,
         addEventId,
+        offerStage,
         history,
         formNote,
         onSaved,
@@ -125,7 +57,10 @@ export const useVisitForm = (
         openingEntries(loaded, orgUnitId, date, addEventId)
     )
     const [adding, setAdding] = useState(entries.length === 0)
-    const [focusKey, setFocusKey] = useState<string>()
+    const [focus, setFocus] = useState<{ key: string; seq: number }>()
+    const focusKey = focus?.key
+    const setFocusKey = (key: string) =>
+        setFocus((current) => ({ key, seq: (current?.seq ?? 0) + 1 }))
     const [newCare, setNewCare] = useState<ReadonlyMap<string, NewCare>>(
         new Map()
     )
@@ -147,7 +82,7 @@ export const useVisitForm = (
 
     const addable = useMemo(
         () =>
-            addableStages(programs, record, orgUnitId).filter(
+            addableStages(programs, record, orgUnitId, offerStage).filter(
                 ({ stage, scheduledEvent }) =>
                     scheduledEvent === undefined
                         ? stage.repeatable ||
@@ -156,7 +91,7 @@ export const useVisitForm = (
                               ({ eventId }) => eventId === scheduledEvent.event
                           )
             ),
-        [programs, record, orgUnitId, entries]
+        [programs, record, orgUnitId, entries, offerStage]
     )
 
     const add = (stage: AddableStage) => {
@@ -175,6 +110,44 @@ export const useVisitForm = (
         }
         setAdding(false)
         setFocusKey(entry.key)
+    }
+
+    const addScheduled = (eventId: string) => {
+        const shown = entries.find((entry) => entry.eventId === eventId)
+        if (shown !== undefined) {
+            openEntry(shown.key)
+            return
+        }
+        // Not through `offerStage`: a booked visit is the host's call.
+        const stage = addableStages(programs, record, orgUnitId).find(
+            ({ scheduledEvent }) => scheduledEvent?.event === eventId
+        )
+        if (stage !== undefined) {
+            add(stage)
+        }
+    }
+
+    const addStage = (programStageId: string) => {
+        const shown = entries.find((entry) => entry.stage.id === programStageId)
+        if (shown !== undefined && !shown.stage.repeatable) {
+            // The menu does not list a stage on the page, so `offerStage` is asked here.
+            if (
+                offerStage?.({
+                    programId: shown.program.id,
+                    programStageId,
+                }) !== false
+            ) {
+                openEntry(shown.key)
+            }
+            return
+        }
+        const offered = addable.find(
+            ({ stage, scheduledEvent }) =>
+                stage.id === programStageId && scheduledEvent === undefined
+        )
+        if (offered !== undefined) {
+            add(offered)
+        }
     }
 
     const remove = (key: string) => {
@@ -538,9 +511,12 @@ export const useVisitForm = (
         adding,
         setAdding,
         add,
+        addScheduled,
+        addStage,
         remove,
         openEntry,
         focusKey,
+        focusSeq: focus?.seq ?? 0,
         newCare,
         setNewCareValue,
         newCareErrors: new Map([

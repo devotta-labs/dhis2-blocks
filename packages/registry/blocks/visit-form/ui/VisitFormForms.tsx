@@ -78,6 +78,7 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
         entries,
         newCare,
         focusKey,
+        focusSeq,
         problem,
         focusEntry,
         bind,
@@ -100,7 +101,7 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
             setFolded(false)
             document.getElementById(titleId)?.focus()
         }
-    }, [focusHere, titleId])
+    }, [focusHere, focusSeq, titleId])
     // Each Save or Complete that stops at a folded form unfolds it, so what
     // stops it shows. Its fields were hidden when focus moved, so the form
     // that takes focus takes it again once they show.

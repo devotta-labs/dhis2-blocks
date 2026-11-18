@@ -69,10 +69,16 @@ export interface VisitFormValue {
     adding: boolean
     setAdding(adding: boolean): void
     add(stage: AddableStage): void
+    /** Adds the form of a scheduled event of hers, or unfolds and focuses it when it is on the page. */
+    addScheduled(eventId: string): void
+    /** Adds a new form of a stage the menu offers, or unfolds and focuses the one a non-repeatable stage has. */
+    addStage(programStageId: string): void
     remove(key: string): void
     openEntry(key: string): void
     /** The key of the form to focus once it is shown, after it was added. */
     focusKey: string | undefined
+    /** Counts each request to focus, so asking again for the form that has focus focuses it again. */
+    focusSeq: number
     /** By programme id. */
     newCare: ReadonlyMap<string, NewCare>
     setNewCareValue(programId: string, id: string, value: string): void

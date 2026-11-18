@@ -47,6 +47,8 @@ export interface VisitFormProps {
     onDateChange?(date: string): void
     /** A scheduled event of hers whose form is added when the visit opens. */
     addEventId?: string
+    /** Keeps a stage out of the add menu and `addStage`; a scheduled event in it is still added by `addEventId` and `addScheduled`. */
+    offerStage?(stage: { programId: string; programStageId: string }): boolean
     /** A form's earlier values, for `EventForm`'s `history`. A new form's `eventId` is one made for it. */
     history?(programId: string, eventId: string): EventFormHistory
     /** Content placed beside a form's heading and read with it, such as how late the form is. */

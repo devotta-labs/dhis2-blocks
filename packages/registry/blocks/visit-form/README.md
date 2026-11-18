@@ -21,7 +21,11 @@ pnpm dlx shadcn@latest add devotta-labs/dhis2-blocks/visit-form
 
 A visit is derived, never stored: her events at `orgUnitId` with a visit date on `date` (`visitOf`). Opening a visit
 that has some shows each as a collapsed form with **Edit**. A new visit opens with no forms and the add menu open.
-`addEventId` adds the form of one of her scheduled events at open.
+`addEventId` adds the form of one of her scheduled events at open. Inside `VisitForm`, `useVisitFormActions()` gives
+`addScheduled(eventId)` and `addStage(programStageId)` to add a form at any time, such as from a Due list a host places
+among the children; a form already on the page is unfolded and focused instead, and a form it adds takes focus.
+`offerStage({ programId, programStageId })` keeps a stage out of the add menu and `addStage`; `addEventId` and
+`addScheduled` still add a scheduled event in it.
 
 `date` is the date new forms take, and changing it (with `onDateChange`) changes every new form's date; without
 `onDateChange` it is fixed. A saved form shows its own date in the form, as in Capture: changing it moves only that

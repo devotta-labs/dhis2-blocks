@@ -26,18 +26,30 @@ const isRecorded = (event: PersonEvent) =>
 /**
  * The stages she can write, in one list: her scheduled forms soonest first, then the programmes she has recorded forms in, then
  * the rest, each by programme name and stage order. A scheduled form is offered only at its own clinic, `orgUnitId`,
- * since recording it keeps its org unit. Without an active enrolment a stage comes with none: adding it enrols her.
+ * since recording it keeps its org unit. `offerStage` keeps a stage it rejects out. Without an active enrolment a stage comes with none: adding it enrols her.
  */
 export const addableStages = (
     programs: readonly VisitProgram[],
     record: PersonRecord,
-    orgUnitId: string
+    orgUnitId: string,
+    offerStage?: (stage: {
+        programId: string
+        programStageId: string
+    }) => boolean
 ): AddableStage[] => {
     const offered: AddableStage[] = []
     for (const program of programs) {
         const own = record.enrollments.filter((e) => e.program === program.id)
         const active = own.find((e) => e.status === 'ACTIVE')
-        const writable = program.stages.filter((stage) => stage.canWrite)
+        const writable = program.stages.filter(
+            (stage) =>
+                stage.canWrite &&
+                (offerStage?.({
+                    programId: program.id,
+                    programStageId: stage.id,
+                }) ??
+                    true)
+        )
         if (active === undefined) {
             if (
                 program.canEnroll &&

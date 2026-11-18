@@ -268,4 +268,14 @@ describe('addableStages', () => {
         // Kiwi care is not had before, so it sorts with the rest by name.
         expect(result.map((r) => r.stage.id)).toEqual(['a1', 'k1'])
     })
+    it('a rejected stage is not offered', () => {
+        const p = program('progA', [stage('a1'), stage('a2')])
+        const result = addableStages(
+            [p],
+            record([enrolment('enA', 'progA')], []),
+            CLINIC,
+            ({ programStageId }) => programStageId !== 'a1'
+        )
+        expect(result.map((r) => r.stage.id)).toEqual(['a2'])
+    })
 })

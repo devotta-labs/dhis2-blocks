@@ -155,8 +155,9 @@ export const useEventForm = (
     // Under a controller, an event DHIS2 holds with a date keeps its own; the host dates a new or scheduled one.
     const hostDate =
         controller !== undefined && held?.occurredAt ? undefined : occurredAt
+    const today = hostDate ?? todayIso()
     const [state, setState] = useState(() => ({
-        ...initialFormState(held, hostDate ?? todayIso(), form.categories),
+        ...initialFormState(held, today, form.categories, props.newEventId),
         ...(hostDate !== undefined && { eventDate: hostDate }),
     }))
     const latest = useRef(state)

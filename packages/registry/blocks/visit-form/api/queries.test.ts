@@ -45,6 +45,7 @@ describe('personRecordQueryOptions', () => {
                 enrollment: 'en3',
                 program: 'p2',
                 status: 'ACTIVE',
+                orgUnit: 'ou1',
                 enrolledAt: '2026-01-02T00:00:00.000',
                 occurredAt: '2026-01-01T00:00:00.000',
                 completedAt: '2026-03-01T10:00:00.000',
@@ -122,6 +123,8 @@ describe('personRecordQueryOptions', () => {
             'notes[note,value,storedAt,storedBy,createdBy]'
         )
         expect(person).toContain('completedAt,updatedAt')
+        // Sending an enrolment again needs its org unit.
+        expect(person).toContain('enrollments[enrollment,program,orgUnit,')
         expect(events).toContain('completedBy,createdAt,updatedAt')
         expect(events).toContain(
             'notes[note,value,storedAt,storedBy,createdBy]'
@@ -130,6 +133,7 @@ describe('personRecordQueryOptions', () => {
             enrollment: 'en3',
             program: 'p2',
             status: 'ACTIVE',
+            orgUnit: 'ou1',
             enrolledAt: '2026-01-02T00:00:00.000',
             occurredAt: '2026-01-01T00:00:00.000',
             completedAt: '2026-03-01T10:00:00.000',

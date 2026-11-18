@@ -1,13 +1,16 @@
 import type { TrackerEventPayload } from '@/components/event-form'
 import type {
-    EnrollmentPayload,
     NewEnrollment,
     ScheduledEventPayload,
+    TrackerEnrollmentPayload,
 } from './enrollment'
 
+/** An event in the visit's import: one a form records, or one scheduled or skipped. */
+export type VisitEventPayload = TrackerEventPayload | ScheduledEventPayload
+
 export interface VisitImportBody {
-    enrollments?: EnrollmentPayload[]
-    events: (TrackerEventPayload | ScheduledEventPayload)[]
+    enrollments?: TrackerEnrollmentPayload[]
+    events: VisitEventPayload[]
 }
 
 /** The visit's one import body: the new enrolments, the events they schedule and the visit's events. */

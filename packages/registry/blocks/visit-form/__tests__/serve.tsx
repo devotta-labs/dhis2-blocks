@@ -227,6 +227,10 @@ interface Served {
     refuse?: Array<(body: Json | undefined) => ImportReport | undefined>
     /** Whether her record answers only once `release` is called. */
     hold?: boolean
+    /** Whether each import answers only once `releaseImport` is called. */
+    holdImports?: boolean
+    /** Whether the program rules fail to load. */
+    rulesFail?: boolean
     /** Programmes whose events cannot be read. */
     unreadable?: string[]
     /** Another programme she is enrolled in. */
@@ -277,6 +281,8 @@ export const serve = ({
     events = { [CHILD]: [scheduledFollowUp] },
     refuse = [],
     hold = false,
+    holdImports = false,
+    rulesFail = false,
     unreadable = [],
     alsoEnrolledIn,
 }: Served = {}) => {
@@ -287,6 +293,13 @@ export const serve = ({
               release = resolve
           })
         : Promise.resolve()
+    let releaseImport = () => {}
+    const importHeld = () =>
+        holdImports
+            ? new Promise<void>((resolve) => {
+                  releaseImport = resolve
+              })
+            : Promise.resolve()
     const refusals = [...refuse]
     let recordFails = false
     const unreadableNow = new Set(unreadable)
@@ -308,6 +321,13 @@ export const serve = ({
                 .json()
                 .parse(JSON.parse(JSON.stringify(body(request) ?? null)))
         }
+    const importAnswer = answer((request) => {
+        const refused = refusals.shift()?.(request.data)
+        if (refused !== undefined) {
+            throw Object.assign(new Error('Conflict'), { details: refused })
+        }
+        return { status: 'OK', validationReport: { errorReports: [] } }
+    })
     const data = {
         'system/info': answer(() => ({
             calendar: 'iso8601',
@@ -356,18 +376,20 @@ export const serve = ({
             attributes: [],
             events: [],
         })),
-        programRules: answer(() => RULES),
+        programRules: answer(() => {
+            if (rulesFail) {
+                throw new Error('Offline')
+            }
+            return RULES
+        }),
         programRuleVariables: answer(() => VARIABLES),
         constants: answer(() => ({ constants: [] })),
         me: answer(() => ({ userRoles: [], userGroups: [] })),
         organisationUnits: answer(() => ({ path: `/${CLINIC}` })),
-        tracker: answer((request) => {
-            const refused = refusals.shift()?.(request.data)
-            if (refused !== undefined) {
-                throw Object.assign(new Error('Conflict'), { details: refused })
-            }
-            return { status: 'OK', validationReport: { errorReports: [] } }
-        }),
+        tracker: async (type: string, request: Request) => {
+            await importHeld()
+            return importAnswer(type, request)
+        },
     }
     const queryClient = new QueryClient({
         defaultOptions: { queries: { retry: false } },
@@ -403,6 +425,8 @@ export const serve = ({
         imports,
         bodies,
         release,
+        /** Lets the import being held answer. */
+        releaseImport: () => releaseImport(),
         failRecord,
         failEvents,
         setEvents,

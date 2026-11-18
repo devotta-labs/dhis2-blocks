@@ -190,6 +190,7 @@ const AttributeValuesSchema = listOf(
 const EnrollmentSchema = z.object({
     enrollment: z.string().min(1),
     program: z.string(),
+    orgUnit: optionalString,
     status: z.enum(['ACTIVE', 'COMPLETED', 'CANCELLED']),
     enrolledAt: z.string().nullish(),
     occurredAt: optionalString,
@@ -224,6 +225,7 @@ export const PersonResponseSchema = z
         enrollments: person.enrollments.map((e): PersonEnrollment => ({
             enrollment: e.enrollment,
             program: e.program,
+            ...(e.orgUnit && { orgUnit: e.orgUnit }),
             status: e.status,
             enrolledAt: e.enrolledAt ?? '',
             ...(e.occurredAt && { occurredAt: e.occurredAt }),

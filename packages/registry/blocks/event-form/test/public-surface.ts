@@ -97,6 +97,7 @@ export const useCollectedForm = (props: EventFormProps) => {
             ...props,
             controller,
             occurredAt: '2026-11-12',
+            newEventId: generateUid(),
             newEnrollment: {
                 enrollment,
                 enrolledAt: '2026-11-12',

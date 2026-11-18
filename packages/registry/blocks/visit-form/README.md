@@ -49,12 +49,53 @@ incident date when the programme shows one, else the visit date is sent, and for
 write, are dated in the system calendar.
 
 Save and Complete collect every open form; each shows what blocks it, and focus goes to the first form that blocks.
+A new form that has nothing to send, because its program rules did not load, blocks too; a stored one sends nothing.
 The new and changed forms are sent with their enrolments in one tracker import (`visitPayload`,
 `{ async: false, importStrategy: 'CREATE_AND_UPDATE', atomicMode: 'ALL' }`): Save keeps each event's status, Complete
 sends `COMPLETED` after one question listing every form's warnings on completing. A refused import goes to each form's fields (`splitReport`), the forms
 keep what they hold, an enrolment's error naming a field its form asks for goes on that field, and `VisitFormFeedback`
 lists the rest. After a save the visit says
 **Saved**, announces **Visit saved** and calls `onSaved({ eventIds, enrollmentIds })`.
+
+A part placed among the children can join the visit's one import with `useVisitFormContribution(id, contribution)`,
+such as a Next visits list that books her next contact:
+
+```tsx
+const enrollments = useVisitFormEnrollments()
+useVisitFormContribution('next-visits', {
+    dirty: date !== savedDate,
+    collect: () =>
+        date === ''
+            ? { ok: false, focus: () => input.current?.focus() }
+            : { ok: true, events: [booking(date)] },
+    placeReport: (report) => setErrors(report.validationReport.errorReports),
+    markSaved: () => setSavedDate(date),
+})
+```
+
+Save and Complete collect every form, then every contribution in the order they joined; one not ok holds the save back,
+and focus goes to the first that blocks, forms first. A contribution's `events` (a recorded event, or one `SCHEDULE`d or
+`SKIPPED` with a `scheduledAt` and no `occurredAt`) and `enrollments` go in the same import (`mergeById`): one object per
+id, a contribution's fields laid over the visit's object with the same id (shallow: its `dataValues`, if any, replace the
+visit's), a later contribution over an earlier one. So a part can move the event a new enrolment schedules by itself, or
+complete the enrolment the visit starts, without sending it twice. Save sends when a form changed or a contribution is
+`dirty`, which also counts toward `onDirtyChange`; `onSaved` lists the contributed ids too, and each contribution's
+`markSaved` is called. A refused import's errors on a contributed object go to that contribution's `placeReport`.
+
+What parts read:
+
+- `useVisitFormVisit()`: the visit's `date`, `orgUnitId`, `settings`, the `record` it stands on, and its `forms`, each
+  with `programId`, `programStageId`, `eventId`, `enrollmentId` and `occurredAt`.
+- `useVisitFormEnrollments()`: per programme id, the enrolment the visit uses: the active one she is in, or the one the
+  visit is starting (`starting`, `isNew`), with `enrollmentId`, `enrolledAt` and `occurredAt`, which follow what is
+  typed for a new one.
+- `useVisitFormEvents()`: per programme id, what the save leaves scheduled, each with `eventId`, `programStageId`,
+  `scheduledAt` and `auto`: her open scheduled events no form on the page fills, and the events a new enrolment
+  schedules by itself (`auto`), whose ids are made when its form is added and kept until it is removed.
+- `useVisitFormValue(eventId, dataElementId)`: a form's committed value of one data element, as `EventForm`'s
+  `onValuesChange` reports it, re-rendering only when that value changes.
+
+Dates are `YYYY-MM-DD`. `personRecordQueryOptions` reads each enrolment's `orgUnit`, which sending it again needs.
 
 `client` reads the person and the clinic's programmes (`createVisitFormClient`); the forms and the import go through
 app-runtime's engine, as `EventForm` does.

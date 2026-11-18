@@ -21,6 +21,7 @@ import {
     visitProgramsQueryOptions,
     visitSettingsQueryOptions,
 } from '../api/queries'
+import { VisitFormValuesContext } from './contributions'
 import { VisitFormContext } from './context'
 import { useVisitForm } from './useVisitForm'
 import type { VisitLoaded } from './useVisitForm'
@@ -31,9 +32,9 @@ import { VisitFormFeedback } from './VisitFormFeedback'
 import { VisitFormForms } from './VisitFormForms'
 
 export interface VisitFormSaved {
-    /** The visit's events DHIS2 saved, without the ones scheduled with a new enrolment. */
+    /** The visit's events DHIS2 saved, and the parts', without the ones scheduled with a new enrolment. */
     eventIds: string[]
-    /** The enrolments the save started. */
+    /** The enrolments the save started, and those the parts sent. */
     enrollmentIds: string[]
 }
 
@@ -49,7 +50,7 @@ export interface VisitFormProps {
     addEventId?: string
     /** Keeps a stage out of the add menu and `addStage`; a scheduled event in it is still added by `addEventId` and `addScheduled`. */
     offerStage?(stage: { programId: string; programStageId: string }): boolean
-    /** A form's earlier values, for `EventForm`'s `history`. A new form's `eventId` is one made for it. */
+    /** A form's earlier values, for `EventForm`'s `history`. A new form's `eventId` is the one its event is created under. */
     history?(programId: string, eventId: string): EventFormHistory
     /** Content placed beside a form's heading and read with it, such as how late the form is. */
     formNote?(form: VisitFormNoteFor): ReactNode
@@ -85,19 +86,24 @@ const Ready = ({
     const value = useVisitForm(props, loaded)
     return (
         <VisitFormContext.Provider value={value}>
-            <div
-                className={cn('flex max-w-2xl flex-col gap-6', props.className)}
-            >
-                {props.children ?? (
-                    <>
-                        <VisitFormDate />
-                        <VisitFormForms />
-                        <VisitFormAdd />
-                        <VisitFormFeedback />
-                        <VisitFormActions />
-                    </>
-                )}
-            </div>
+            <VisitFormValuesContext.Provider value={value.values}>
+                <div
+                    className={cn(
+                        'flex max-w-2xl flex-col gap-6',
+                        props.className
+                    )}
+                >
+                    {props.children ?? (
+                        <>
+                            <VisitFormDate />
+                            <VisitFormForms />
+                            <VisitFormAdd />
+                            <VisitFormFeedback />
+                            <VisitFormActions />
+                        </>
+                    )}
+                </div>
+            </VisitFormValuesContext.Provider>
         </VisitFormContext.Provider>
     )
 }

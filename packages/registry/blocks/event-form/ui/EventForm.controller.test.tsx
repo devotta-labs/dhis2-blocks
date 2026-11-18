@@ -147,6 +147,19 @@ test('changed is true for an event not saved yet', async () => {
     expect(controller().collect()).toMatchObject({ ok: true, changed: true })
 })
 
+test('a new event is created under newEventId', async () => {
+    const { controller } = await renderControlled({
+        occurredAt: '2026-11-12',
+        newEventId: 'evGivenId01',
+    })
+    await typeWeight('12')
+    expect(controller().collect()).toMatchObject({
+        ok: true,
+        eventId: 'evGivenId01',
+        event: { event: 'evGivenId01' },
+    })
+})
+
 test('placeReport puts an error on its field, and collect clears it', async () => {
     const { controller } = await renderControlled({ occurredAt: '2026-11-12' })
     await typeWeight('12')

@@ -4,7 +4,11 @@ import type {
     VisitProgram,
     VisitStage,
 } from '../api/types'
-import { missingAttributes, newEnrollment } from './enrollment'
+import {
+    missingAttributes,
+    newEnrollment,
+    scheduledEventIds,
+} from './enrollment'
 
 const stage = (id: string, over: Partial<VisitStage> = {}): VisitStage => ({
     id,
@@ -44,7 +48,7 @@ const program = (
 })
 const input = (p: VisitProgram, attributes: Record<string, string> = {}) => ({
     program: p,
-    recordingStageId: 'sA',
+    recordedStageIds: ['sA'],
     trackedEntity: 'person00001',
     orgUnit: 'clinic00001',
     enrolledAt: '2026-11-16',
@@ -110,6 +114,23 @@ describe('newEnrollment', () => {
             program: 'prog0000001',
             dataValues: [],
         })
+    })
+})
+
+describe('scheduledEventIds', () => {
+    it('makes an id for each stage generated on enrolment, which its scheduled event takes', () => {
+        const p = program([
+            stage('sA'),
+            stage('sB', { autoGenerateEvent: true }),
+            stage('sC', { autoGenerateEvent: true, canWrite: false }),
+        ])
+        const eventIds = scheduledEventIds(p)
+        expect(Object.keys(eventIds)).toEqual(['sB'])
+        expect(
+            newEnrollment({ ...input(p), eventIds }).scheduled.map(
+                ({ event }) => event
+            )
+        ).toEqual([eventIds.sB])
     })
 })
 

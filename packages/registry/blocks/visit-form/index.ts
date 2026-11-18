@@ -15,11 +15,32 @@ export type {
     VisitProgram,
     VisitStage,
 } from './api/types'
+export type {
+    ScheduledEventPayload,
+    TrackerEnrollmentPayload,
+} from './lib/enrollment'
+export type { VisitContributed } from './lib/merge'
 export { visitRecord } from './lib/record'
 export { hasVisitOn, visitOf } from './lib/visit'
 export { VisitForm } from './ui/VisitForm'
 export type { VisitFormProps, VisitFormSaved } from './ui/VisitForm'
 export type { VisitFormNoteFor } from './ui/context'
+export {
+    useVisitFormContribution,
+    useVisitFormEnrollments,
+    useVisitFormEvents,
+    useVisitFormValue,
+    useVisitFormVisit,
+} from './ui/contributions'
+export type {
+    VisitFormContribution,
+    VisitFormEnrollment,
+    VisitFormEnrollments,
+    VisitFormEvents,
+    VisitFormFormRead,
+    VisitFormOpenEvent,
+    VisitFormVisit,
+} from './ui/contributions'
 export { useVisitFormActions } from './ui/useVisitFormActions'
 export { VisitFormActions } from './ui/VisitFormActions'
 export { VisitFormAdd } from './ui/VisitFormAdd'

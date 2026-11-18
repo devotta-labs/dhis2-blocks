@@ -15,7 +15,7 @@ const NOTE_FIELDS = 'notes[note,value,storedAt,storedBy,createdBy]'
 
 // Since 2.41 a person read without a programme holds only her type's attributes; her enrolments hold the rest.
 // The dates and notes are what a timeline of her shows.
-const PERSON_FIELDS = `trackedEntity,trackedEntityType,attributes[attribute,value],enrollments[enrollment,program,status,enrolledAt,occurredAt,completedAt,updatedAt,attributes[attribute,value],${NOTE_FIELDS}]`
+const PERSON_FIELDS = `trackedEntity,trackedEntityType,attributes[attribute,value],enrollments[enrollment,program,orgUnit,status,enrolledAt,occurredAt,completedAt,updatedAt,attributes[attribute,value],${NOTE_FIELDS}]`
 
 // The visit form reads up to the data values; a timeline of her and her observations read the rest.
 const EVENT_FIELDS = `event,status,program,programStage,enrollment,orgUnit,occurredAt,scheduledAt,completedBy,createdAt,updatedAt,dataValues[dataElement,value],${NOTE_FIELDS}`

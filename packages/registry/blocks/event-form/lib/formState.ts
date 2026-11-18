@@ -90,7 +90,8 @@ export type FormAction =
 export const initialFormState = (
     held: HeldEvent | undefined,
     today: string,
-    categoryList: readonly Category[] = []
+    categoryList: readonly Category[] = [],
+    newEventId?: string
 ) => {
     const entered = held === undefined ? {} : valuesOf(held)
     const eventDate =
@@ -100,7 +101,7 @@ export const initialFormState = (
     const categories = heldChoices(held, categoryList)
     const location = heldLocation(held?.geometry)
     const state: FormState = {
-        eventId: held?.event ?? generateUid(),
+        eventId: held?.event ?? newEventId ?? generateUid(),
         entered,
         eventDate,
         categories,

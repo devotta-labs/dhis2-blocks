@@ -88,6 +88,7 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
         history,
         formNote,
         setOutline,
+        values,
     } = useVisitFormContext()
     const controller = useEventFormController()
     useEffect(() => bind(entry.key, controller), [bind, entry.key, controller])
@@ -241,6 +242,7 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
                         programStageId={stage.id}
                         orgUnitId={orgUnitId}
                         eventId={entry.eventId}
+                        newEventId={key}
                         enrollmentId={enrollmentId}
                         newEnrollment={enrolment}
                         trackedEntityId={trackedEntityId}
@@ -252,6 +254,7 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
                         confirmSaved="off"
                         headingLevel={3}
                         onOutlineChange={(outline) => setOutline(key, outline)}
+                        onValuesChange={(held) => values.set(key, held)}
                         onDirtyChange={(dirty) => setFormDirty(key, dirty)}
                     >
                         <EventFormFields />

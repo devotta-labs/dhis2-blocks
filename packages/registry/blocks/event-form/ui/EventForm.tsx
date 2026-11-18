@@ -33,6 +33,8 @@ export interface EventFormProps {
     orgUnitId: string
     /** The event to edit; without it the form creates one. */
     eventId?: string
+    /** The id the form creates its event under, such as one the host already names; read when the form opens. A new one by default. */
+    newEventId?: string
     enrollmentId?: string
     /**
      * An enrolment that does not exist on the server yet, such as one the host imports with this event: the event is

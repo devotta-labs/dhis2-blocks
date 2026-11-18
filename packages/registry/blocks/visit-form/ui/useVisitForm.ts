@@ -7,18 +7,22 @@ import { generateUid, IMPORT_PARAMS } from '@/components/event-form'
 import type {
     EventFormController,
     EventFormOutlineState,
+    ImportReport,
 } from '@/components/event-form'
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { PersonRecord, VisitProgram } from '../api/types'
 import { addableStages } from '../lib/addable'
 import type { AddableStage } from '../lib/addable'
 import { entryOf, openingEntries } from '../lib/entries'
-import { newCareProblems } from '../lib/newCare'
-import { missingAttributes, newEnrollment } from '../lib/enrollment'
+import { careEnrollment, newCareProblems } from '../lib/newCare'
+import { missingAttributes, scheduledEventIds } from '../lib/enrollment'
+import { mergeById } from '../lib/merge'
 import { visitPayload } from '../lib/payload'
-import { placeEnrollmentErrors, splitReport } from '../lib/report'
+import { visitReads } from '../lib/reads'
+import { placeRefusal } from '../lib/report'
 import { sendVisit } from '../lib/send'
-import { entryTitle, INCIDENT, newCareFieldId } from './context'
+import { createValueStore, toggled, useContributions } from './contributions'
+import { entryTitle, newCareFieldId } from './context'
 import type { NewCare, VisitFormValue, VisitProblem } from './context'
 import type { VisitFormProps } from './VisitForm'
 
@@ -79,6 +83,8 @@ export const useVisitForm = (
     >(new Map())
     const controllers = useRef(new Map<string, EventFormController>())
     const sending = useRef(false)
+    const { parts, partsDirty, contribute, markPartDirty } = useContributions()
+    const [values] = useState(createValueStore)
 
     const addable = useMemo(
         () =>
@@ -102,6 +108,7 @@ export const useVisitForm = (
             setNewCare(
                 new Map(newCare).set(program.id, {
                     enrollmentId: generateUid(),
+                    eventIds: scheduledEventIds(program),
                     program,
                     missing: missingAttributes(program, record),
                     values: {},
@@ -154,6 +161,7 @@ export const useVisitForm = (
         const gone = entries.find((entry) => entry.key === key)
         const rest = entries.filter((entry) => entry.key !== key)
         setEntries(rest)
+        values.set(key)
         setOutlines((current) => {
             const next = new Map(current)
             next.delete(key)
@@ -216,24 +224,15 @@ export const useVisitForm = (
         []
     )
 
-    const setFormDirty = useCallback((key: string, dirty: boolean) => {
-        setDirtyKeys((keys) => {
-            if (keys.has(key) === dirty) {
-                return keys
-            }
-            const next = new Set(keys)
-            if (dirty) {
-                next.add(key)
-            } else {
-                next.delete(key)
-            }
-            return next
-        })
-    }, [])
-
-    const dirty = entries.some(
-        ({ key, saved: held }) => !held || dirtyKeys.has(key)
+    const setFormDirty = useCallback(
+        (key: string, dirty: boolean) =>
+            setDirtyKeys((keys) => toggled(keys, key, dirty)),
+        []
     )
+
+    const dirty =
+        partsDirty ||
+        entries.some(({ key, saved: held }) => !held || dirtyKeys.has(key))
     const reportedDirty = useRef(false)
     useEffect(() => {
         if (dirty !== reportedDirty.current) {
@@ -276,6 +275,20 @@ export const useVisitForm = (
         }
     }
 
+    const reads = useMemo(
+        () =>
+            visitReads({
+                trackedEntityId,
+                orgUnitId,
+                date,
+                settings,
+                record,
+                entries,
+                newCare,
+            }),
+        [trackedEntityId, orgUnitId, date, settings, record, entries, newCare]
+    )
+
     const run = async (status: 'COMPLETED' | undefined, confirmed: boolean) => {
         if (sending.current) {
             return
@@ -295,6 +308,11 @@ export const useVisitForm = (
                     controllers.current.get(entry.key)?.collect(status) ??
                     UNBOUND,
             }))
+        // Then every part, in the order they joined: each says what blocks it.
+        const contributed = [...parts.current.values()].map(({ current }) => ({
+            part: current,
+            result: current.collect(status ?? 'ACTIVE'),
+        }))
         // The first form of a programme she is not in holds its enrolment's fields.
         const holders = new Set(
             [...careProblems.keys()].flatMap((id) => {
@@ -310,7 +328,13 @@ export const useVisitForm = (
             ({ key }) =>
                 holders.has(key) ||
                 collected.some(
-                    ({ entry, result }) => entry.key === key && !result.ok
+                    ({ entry, result }) =>
+                        entry.key === key &&
+                        // A new form that sends nothing, its rules not loaded, would be dropped unsaid.
+                        (!result.ok ||
+                            (result.event === undefined &&
+                                !entry.saved &&
+                                entry.eventId === undefined))
                 )
         )
         const [first] = blocked
@@ -324,12 +348,22 @@ export const useVisitForm = (
             focusIn(first.key, careProblems, 'blocked')
             return
         }
+        const [blocker] = contributed.flatMap(({ result }) =>
+            result.ok ? [] : [result]
+        )
+        if (blocker !== undefined) {
+            blocker.focus()
+            return
+        }
+        const sent = contributed.flatMap(({ part, result }) =>
+            result.ok ? [{ part, result }] : []
+        )
         const toSend = collected.flatMap(({ entry, result }) =>
             result.ok && result.event !== undefined && result.changed
                 ? [{ entry, event: result.event, warnings: result.warnings }]
                 : []
         )
-        if (toSend.length === 0) {
+        if (toSend.length === 0 && !sent.some(({ part }) => part.dirty)) {
             announce(i18n.t('Nothing to save'))
             return
         }
@@ -355,38 +389,32 @@ export const useVisitForm = (
                     entry.program.id === program.id
             )
         )
-        const enrollments = enrolling.map(
-            ({ program, values, enrollmentId }) => {
-                const { [INCIDENT]: incident, ...attributes } = values
-                const built = newEnrollment({
-                    program,
-                    recordingStageId:
-                        toSend.find(
-                            ({ entry }) => entry.program.id === program.id
-                        )?.entry.stage.id ?? '',
-                    trackedEntity: trackedEntityId,
-                    orgUnit: orgUnitId,
-                    enrolledAt: date,
-                    // Without an incident date shown, the visit date is the incident date.
-                    occurredAt:
-                        program.displayIncidentDate && incident
-                            ? incident
-                            : date,
-                    attributes,
-                    calendar: settings.calendar,
-                    enrollmentId,
-                })
-                // A stage recorded in this visit is not scheduled as well.
-                return {
-                    ...built,
-                    scheduled: built.scheduled.filter(
-                        ({ programStage }) => !recorded.has(programStage)
-                    ),
-                }
-            }
+        const enrollments = enrolling.map((care) =>
+            careEnrollment(care, {
+                trackedEntity: trackedEntityId,
+                orgUnit: orgUnitId,
+                date,
+                calendar: settings.calendar,
+                recordedStageIds: [...recorded],
+            })
         )
         const events = toSend.map(({ event }) => event)
-        const body = visitPayload({ enrollments, events })
+        const body = mergeById(
+            visitPayload({ enrollments, events }),
+            sent.map(({ result }) => result)
+        )
+        const theirs = sent.map(({ part, result }) => {
+            const eventIds = (result.events ?? []).map(({ event }) => event)
+            const enrollmentIds = (result.enrollments ?? []).map(
+                ({ enrollment }) => enrollment
+            )
+            return {
+                eventIds,
+                enrollmentIds,
+                ids: new Set([...eventIds, ...enrollmentIds]),
+                placeReport: (own: ImportReport) => part.placeReport(own),
+            }
+        })
 
         sending.current = true
         setBusy(attempt)
@@ -409,6 +437,9 @@ export const useVisitForm = (
             })
             for (const { entry } of toSend) {
                 controllers.current.get(entry.key)?.markSaved()
+            }
+            for (const { part } of sent) {
+                part.markSaved()
             }
             const sentKeys = new Set(toSend.map(({ entry }) => entry.key))
             // Her new enrolments are held now: their forms belong to them, and nothing more is asked.
@@ -436,8 +467,18 @@ export const useVisitForm = (
             setSaved(true)
             announce(i18n.t('Visit saved'))
             onSaved?.({
-                eventIds: events.map(({ event }) => event),
-                enrollmentIds: [...enrolled.values()],
+                eventIds: [
+                    ...new Set([
+                        ...events.map(({ event }) => event),
+                        ...theirs.flatMap(({ eventIds }) => eventIds),
+                    ]),
+                ],
+                enrollmentIds: [
+                    ...new Set([
+                        ...enrolled.values(),
+                        ...theirs.flatMap(({ enrollmentIds }) => enrollmentIds),
+                    ]),
+                ],
             })
             return
         }
@@ -450,50 +491,31 @@ export const useVisitForm = (
                 lines: result.reason === undefined ? [] : [result.reason],
             })
         } else {
-            const split = splitReport(
-                report,
-                body.events.map(({ event }) => event)
-            )
-            const refusedKeys: string[] = []
-            const owned = new Set(toSend.map(({ event }) => event.event))
-            // A scheduled event of a new enrolment has no form: its errors are the visit's to say.
-            const unowned = [...split.byEvent]
-                .filter(([id]) => !owned.has(id))
-                .flatMap(([, own]) => own.validationReport.errorReports)
-            for (const { entry, event } of toSend) {
-                const own = split.byEvent.get(event.event)
-                if (own !== undefined) {
-                    controllers.current.get(entry.key)?.placeReport(own)
-                    if (own.validationReport.errorReports.length > 0) {
-                        refusedKeys.push(entry.key)
-                    }
-                }
-            }
-            // An enrolment's error about a field its form asks for, such as a unique conflict, goes on that field.
-            const onCare = placeEnrollmentErrors(
-                [...unowned, ...split.rest.validationReport.errorReports],
-                enrolling.map(({ enrollmentId, program, missing }) => ({
-                    enrollmentId,
-                    programId: program.id,
-                    asked: missing,
-                }))
-            )
-            setCareRefusals(onCare.fields)
-            for (const field of onCare.fields.keys()) {
-                const holder = toSend.find(
-                    ({ entry }) =>
-                        entry.enrollmentId === undefined &&
-                        field.startsWith(`${entry.program.id}/`)
-                )
-                if (holder && !refusedKeys.includes(holder.entry.key)) {
-                    refusedKeys.push(holder.entry.key)
-                }
-            }
+            const placed = placeRefusal(report, {
+                parts: theirs,
+                eventIds: body.events.map(({ event }) => event),
+                forms: toSend.map(({ entry, event }) => ({
+                    key: entry.key,
+                    eventId: event.event,
+                    programId: entry.program.id,
+                    startsCare: entry.enrollmentId === undefined,
+                    placeReport: (own: ImportReport) =>
+                        controllers.current.get(entry.key)?.placeReport(own),
+                })),
+                enrolments: enrolling.map(
+                    ({ enrollmentId, program, missing }) => ({
+                        enrollmentId,
+                        programId: program.id,
+                        asked: missing,
+                    })
+                ),
+            })
+            setCareRefusals(placed.fields)
             setProblem({
                 kind: 'refused',
                 attempt,
-                keys: refusedKeys,
-                lines: onCare.rest.map(({ message }) => message),
+                keys: placed.keys,
+                lines: placed.lines,
             })
         }
         announce(i18n.t("Didn't save"), 'assertive')
@@ -525,6 +547,10 @@ export const useVisitForm = (
         ]),
         bind,
         setFormDirty,
+        contribute,
+        markPartDirty,
+        reads,
+        values,
         history,
         formNote,
         outlines,

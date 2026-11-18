@@ -1,4 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
+import type { Dhis2Calendar } from '@/components/dhis2-value-display'
+import { newEnrollment } from './enrollment'
 import { INCIDENT } from '../ui/context'
 import type { NewCare } from '../ui/context'
 
@@ -17,4 +19,33 @@ export const newCareProblems = (newCare: ReadonlyMap<string, NewCare>) => {
         }
     }
     return problems
+}
+
+/** The enrolment a new care starts, dated by the visit and, when the programme shows one, the incident date typed. */
+export const careEnrollment = (
+    { program, values, enrollmentId, eventIds }: NewCare,
+    visit: {
+        trackedEntity: string
+        orgUnit: string
+        date: string
+        calendar?: Dhis2Calendar
+        /** The stages the visit records: they are not scheduled as well. */
+        recordedStageIds: readonly string[]
+    }
+) => {
+    const { [INCIDENT]: incident, ...attributes } = values
+    return newEnrollment({
+        program,
+        recordedStageIds: visit.recordedStageIds,
+        trackedEntity: visit.trackedEntity,
+        orgUnit: visit.orgUnit,
+        enrolledAt: visit.date,
+        // Without an incident date shown, the visit date is the incident date.
+        occurredAt:
+            program.displayIncidentDate && incident ? incident : visit.date,
+        attributes,
+        calendar: visit.calendar,
+        enrollmentId,
+        eventIds,
+    })
 }

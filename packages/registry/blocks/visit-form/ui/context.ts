@@ -8,10 +8,15 @@ import type {
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { VisitAttribute, VisitProgram, VisitStage } from '../api/types'
 import type { AddableStage } from '../lib/addable'
+import type { VisitReads } from '../lib/reads'
+import type {
+    VisitFormContribution,
+    VisitFormValueStore,
+} from './contributions'
 
 /** One stacked form. */
 export interface VisitEntry {
-    /** The stored event's uid, else one made for the form. */
+    /** The stored event's uid, else the one made for the form, which its new event is created under. */
     key: string
     program: VisitProgram
     stage: VisitStage
@@ -28,6 +33,8 @@ export interface VisitEntry {
 /** The enrolment a form in a programme she is not in brings with it. */
 export interface NewCare {
     enrollmentId: string
+    /** The ids of the events it schedules by itself, by stage id. */
+    eventIds: Readonly<Record<string, string>>
     program: VisitProgram
     /** The mandatory attributes she has no value for. */
     missing: readonly VisitAttribute[]
@@ -86,6 +93,16 @@ export interface VisitFormValue {
     newCareErrors: ReadonlyMap<string, string>
     bind(key: string, controller: EventFormController): () => void
     setFormDirty(key: string, dirty: boolean): void
+    /** Joins a part's contribution, by id, until the returned function is called. */
+    contribute(
+        id: string,
+        part: { readonly current: VisitFormContribution }
+    ): () => void
+    markPartDirty(id: string, dirty: boolean): void
+    /** What the parts read of the visit. */
+    reads: VisitReads
+    /** Each open form's committed values, by entry key. */
+    values: VisitFormValueStore
     history?(programId: string, eventId: string): EventFormHistory
     formNote?(form: VisitFormNoteFor): ReactNode
     /** Each open form's latest outline, by entry key. */

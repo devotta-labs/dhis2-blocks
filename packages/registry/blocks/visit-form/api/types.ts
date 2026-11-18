@@ -54,6 +54,8 @@ export interface PersonEvent {
 export interface PersonEnrollment {
     enrollment: string
     program: string
+    /** Where she was enrolled, which sending the enrolment again needs. */
+    orgUnit?: string
     status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED'
     enrolledAt: string
     occurredAt?: string

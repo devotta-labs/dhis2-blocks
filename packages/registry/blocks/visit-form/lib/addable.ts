@@ -16,7 +16,8 @@ export interface AddableStage {
 // Only SCHEDULE and OVERDUE mean "scheduled, no visit date yet"; no other status is read.
 const UNDATED = new Set(['SCHEDULE', 'OVERDUE'])
 
-const isScheduled = (event: PersonEvent) =>
+/** A scheduled event not yet recorded: no visit date. */
+export const isScheduled = (event: PersonEvent) =>
     event.occurredAt === undefined && UNDATED.has(event.status)
 
 /** A form she has had: it has a visit date and is not only scheduled. */

@@ -3282,6 +3282,11 @@
                     "target": "@components/visit-form/lib/entries.ts"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/lib/merge.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/merge.ts"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/lib/newCare.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/lib/newCare.ts"
@@ -3290,6 +3295,11 @@
                     "path": "packages/registry/blocks/visit-form/lib/payload.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/lib/payload.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/lib/reads.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/reads.ts"
                 },
                 {
                     "path": "packages/registry/blocks/visit-form/lib/record.ts",
@@ -3345,6 +3355,11 @@
                     "path": "packages/registry/blocks/visit-form/ui/context.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/context.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/contributions.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/contributions.ts"
                 },
                 {
                     "path": "packages/registry/blocks/visit-form/ui/useVisitForm.ts",

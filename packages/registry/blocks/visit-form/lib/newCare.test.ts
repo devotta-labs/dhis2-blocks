@@ -25,6 +25,7 @@ const attribute = (id: string): VisitProgram['attributes'][number] => ({
 it('asks for the incident date and each missing attribute without a value', () => {
     const care: NewCare = {
         enrollmentId: 'en1',
+        eventIds: {},
         program,
         missing: [attribute('a1'), attribute('a2')],
         values: { a2: 'x' },

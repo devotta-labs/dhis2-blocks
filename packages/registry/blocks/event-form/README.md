@@ -108,6 +108,8 @@ event carries that day. Under a controller it dates only a new or scheduled even
 shows its own date field, and an edit keeps the stored time of day when the day is unchanged.
 `newEnrollment={{ enrollment, enrolledAt, occurredAt }}` is for an enrolment the host imports with the event: the event
 carries that enrolment id, the rules see an enrolment with those dates and no attributes, and nothing is fetched for it.
+`newEventId` is the id a new event is created under, for a host that names the event before it is saved, such as in
+another object of the same import; without it the form makes one.
 
 ```tsx
 const booking = useEventFormController()

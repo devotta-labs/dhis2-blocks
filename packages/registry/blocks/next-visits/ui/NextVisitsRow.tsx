@@ -83,7 +83,15 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
 
     const id = useId()
     const dateId = `${id}-date`
-    const [newEventId] = useState(generateUid)
+    const [kept, setKept] = useState(generateUid)
+    // Once her record holds the kept id for another booking, a new booking needs a new id.
+    const newEventId = kept
+    if (
+        visit.record.events.some(({ event }) => event === kept) &&
+        !(row?.kind === 'booked' && row.booking.eventId === kept)
+    ) {
+        setKept(generateUid())
+    }
     const [edit, setEdit] = useState<RowEdit>()
     // What the last save sent, until her record is read again: a second save sends it again, not the suggestion.
     const [saved, setSaved] = useState<{
@@ -180,6 +188,7 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
                         <DueLateness
                             scheduledAt={row.booking.scheduledAt}
                             calendar={visit.settings.calendar}
+                            today={visit.date}
                         />
                     </>
                 )}

@@ -50,7 +50,7 @@ named by the programme and the step's text, so its controls are announced with i
 `NextVisits` registers one contribution per row with `useVisitFormContribution`, so Save and Complete send the same
 bookings in the visit's one tracker import.
 
-- `dirty`: she changed a date, asked for or removed a follow-up, or ticked Close. An untouched suggestion is not dirty,
+- `dirty`: she changed a date or ticked Close. An untouched suggestion is not dirty,
   so opening a visit does not warn on leaving, but it is sent with any save.
 - `collect`, per row, in this order:
     - A date equal to the booked one, or no date: nothing.

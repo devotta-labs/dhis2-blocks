@@ -25,14 +25,16 @@ import {
 } from '@/components/visit-form'
 import type { VisitSchedule } from '@/components/visit-schedule'
 
+// The TB programme's follow-up stage on the demo database: set it from the instance,
+// or the TB row is not drawn.
+const TB_FOLLOW_UP_STAGE = 'TBFollowUp1'
+
 /**
  * Today's visit of a woman at a clinic of the DHIS2 Sierra Leone demo database, with what is due listed among its forms
- * and each programme's next visit booked by the same Save. The schedule names three programmes, one of each kind: a child's care in two steps that offers to close, antenatal
- * care that books itself again at every visit, and a TB follow-up booked only when she asks. Replace the ids with ones from your own instance.
+ * and each programme's next visit booked by the same Save. The schedule names three programmes, one of each kind: a
+ * child's care in two steps that offers to close, antenatal care that books itself again at every visit, and a TB
+ * follow-up booked only when she asks. Replace the ids with ones from your own instance.
  */
-/** The TB programme's follow-up stage on the demo database: set it from the instance, or the TB row is not drawn. */
-export const TB_FOLLOW_UP_STAGE = 'TBFollowUp1'
-
 const schedule: VisitSchedule = {
     programs: [
         {
@@ -110,6 +112,7 @@ const Page = () => {
                     record={visit.record}
                     schedule={schedule}
                     orgUnitId={visit.orgUnitId}
+                    calendar={visit.settings.calendar}
                     today={visit.date}
                     dueBy={visit.date}
                     exclude={visit.forms.map(({ eventId }) => eventId)}

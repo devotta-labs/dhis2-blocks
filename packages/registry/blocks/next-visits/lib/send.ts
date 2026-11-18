@@ -16,7 +16,7 @@ export interface RowEdit {
 }
 
 /** The date the row holds before she edits it. */
-const heldDate = (row: NextVisitRow): string | undefined => {
+export const heldDate = (row: NextVisitRow): string | undefined => {
     if (row.kind === 'booked') {
         return row.booking.scheduledAt
     }

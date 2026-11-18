@@ -1202,6 +1202,62 @@
             ]
         },
         {
+            "name": "due-and-missed",
+            "type": "registry:block",
+            "title": "DHIS2 Due and Missed",
+            "description": "List a person's open bookings with how late each is, from her record and the page.",
+            "dependencies": [
+                "@dhis2/app-runtime@^3.15.1",
+                "@dhis2/d2-i18n@1.2.0",
+                "@tanstack/react-query@^5.101.4",
+                "better-result@^3.0.1",
+                "zod@^4.4.3"
+            ],
+            "registryDependencies": [
+                "devotta-labs/dhis2-blocks/dhis2-theme",
+                "devotta-labs/dhis2-blocks/dhis2-value-display",
+                "devotta-labs/dhis2-blocks/dhis2-value-types",
+                "devotta-labs/dhis2-blocks/visit-schedule"
+            ],
+            "files": [
+                {
+                    "path": "packages/registry/blocks/due-and-missed/api/client.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/api/client.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/api/queries.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/api/queries.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/api/schemas.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/api/schemas.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/index.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/index.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/lib/items.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/lib/items.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/lib/types.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/lib/types.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/due-and-missed/ui/useDueAndMissed.ts",
+                    "type": "registry:file",
+                    "target": "@components/due-and-missed/ui/useDueAndMissed.ts"
+                }
+            ]
+        },
+        {
             "name": "event-form",
             "type": "registry:block",
             "title": "Event Form",

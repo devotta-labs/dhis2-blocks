@@ -1,3 +1,5 @@
+import type { Dhis2Calendar } from '@/components/dhis2-value-display'
+
 /** Years, months and days, added in that order on the system calendar: what `addToCalendarDate` takes. */
 export interface ScheduleDuration {
     years?: number
@@ -74,3 +76,37 @@ export interface VisitSchedule {
     /** In the order Next visits lists them. */
     programs: ScheduleProgram[]
 }
+
+/** One of her events as stored; `visit-form`'s `PersonEvent` fits. */
+export interface ScheduleEvent {
+    event: string
+    programStage: string
+    status: string
+    occurredAt?: string
+    scheduledAt?: string
+    dataValues?: readonly { dataElement: string; value: string }[]
+}
+
+/** What `nextVisit` reads: the visit, her enrolment and record, and the forms on the page. */
+export interface ScheduleFacts {
+    /** The visit's day; empty while it is not chosen. */
+    visitDate: string
+    calendar: Dhis2Calendar
+    enrollment: { enrolledAt?: string; occurredAt?: string }
+    attributes: readonly { attribute: string; value: string }[]
+    /** Her events in this enrolment, as stored. */
+    events: readonly ScheduleEvent[]
+    /** The forms on the page in this programme, with live values. */
+    forms: readonly {
+        eventId: string
+        programStageId: string
+        occurredAt?: string
+        values?: Readonly<Record<string, string>>
+    }[]
+}
+
+export type NextVisit =
+    | { kind: 'suggested'; step: ScheduleStep; date: string; reason: string }
+    | { kind: 'waiting'; step: ScheduleStep }
+    | { kind: 'nothingNext' }
+    | { kind: 'onRequest'; step: OnRequestStep }

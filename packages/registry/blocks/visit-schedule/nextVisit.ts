@@ -1,0 +1,151 @@
+import { addToIsoDay } from '@/components/dhis2-value-types'
+import { storedDay } from '@/components/dhis2-value-display'
+import type {
+    NextVisit,
+    RepeatStep,
+    ScheduleAnchor,
+    ScheduleFacts,
+    ScheduleProgram,
+    SequenceStep,
+} from './types'
+
+const OPEN = new Set(['SCHEDULE', 'OVERDUE'])
+const day = (value?: string) => (value && storedDay(value)) || ''
+const latest = (days: string[]) => days.sort().at(-1) || undefined
+
+/** The days of her recorded events and the forms on the page in a stage; a form without a date counts as ''. */
+const recordedDays = (facts: ScheduleFacts, stage: string) => [
+    ...facts.events
+        .filter(
+            (e) =>
+                e.programStage === stage &&
+                day(e.occurredAt) &&
+                !OPEN.has(e.status)
+        )
+        .map((e) => day(e.occurredAt)),
+    ...facts.forms
+        .filter((f) => f.programStageId === stage)
+        .map((f) => day(f.occurredAt)),
+]
+
+const anchorDay = (anchor: ScheduleAnchor, facts: ScheduleFacts) => {
+    switch (anchor.from) {
+        case 'enrollmentDate':
+            return day(facts.enrollment.enrolledAt)
+        case 'incidentDate':
+            return day(facts.enrollment.occurredAt)
+        case 'attribute':
+            return day(
+                facts.attributes.find((a) => a.attribute === anchor.attributeId)
+                    ?.value
+            )
+        case 'event':
+            return latest(recordedDays(facts, anchor.programStageId)) ?? ''
+    }
+}
+
+const tomorrow = (facts: ScheduleFacts) =>
+    addToIsoDay(facts.visitDate, { days: 1 }, facts.calendar)
+
+const sequence = (
+    steps: SequenceStep[],
+    passed: 'skip' | 'catchUp',
+    facts: ScheduleFacts
+): NextVisit => {
+    const reached = (stage: string) =>
+        recordedDays(facts, stage).length > 0 ||
+        facts.events.some(
+            (e) => e.programStage === stage && e.status === 'SKIPPED'
+        )
+    const lastReached = steps.findLastIndex((s) => reached(s.programStageId))
+    const fromBirth = steps.findIndex(
+        (s) =>
+            s.anchor.from === 'event' &&
+            recordedDays(facts, s.anchor.programStageId).length > 0
+    )
+    for (let i = Math.max(lastReached + 1, fromBirth); i < steps.length; i++) {
+        const step = steps[i]
+        const base = facts.visitDate && anchorDay(step.anchor, facts)
+        if (!base) {
+            return { kind: 'waiting', step }
+        }
+        const date = addToIsoDay(base, step.after, facts.calendar)
+        if (passed === 'skip') {
+            if (date > facts.visitDate) {
+                return { kind: 'suggested', step, date, reason: step.reason }
+            }
+            continue
+        }
+        const before = steps
+            .slice(0, i)
+            .map((s) => latest(recordedDays(facts, s.programStageId)))
+            .findLast(Boolean)
+        const gap =
+            before && step.minAfterPrevious
+                ? addToIsoDay(before, step.minAfterPrevious, facts.calendar)
+                : ''
+        return {
+            kind: 'suggested',
+            step,
+            date: [date, gap, tomorrow(facts)].sort().at(-1) ?? date,
+            reason: step.reason,
+        }
+    }
+    return { kind: 'nothingNext' }
+}
+
+const repeat = (step: RepeatStep, facts: ScheduleFacts): NextVisit => {
+    const stage = step.programStageId
+    const form = facts.forms.findLast((f) => f.programStageId === stage)
+    const counted = form
+        ? facts.events.find((e) => e.event === form.eventId)
+        : facts.events
+              .filter(
+                  (e) =>
+                      e.programStage === stage &&
+                      day(e.occurredAt) &&
+                      !OPEN.has(e.status)
+              )
+              .sort((a, b) =>
+                  day(a.occurredAt).localeCompare(day(b.occurredAt))
+              )
+              .at(-1)
+    const base = day(form ? form.occurredAt : counted?.occurredAt)
+    const { timing } = step
+    const chosen =
+        'byValue' in timing
+            ? (() => {
+                  const value =
+                      form?.values?.[timing.dataElementId] ??
+                      counted?.dataValues?.find(
+                          (v) => v.dataElement === timing.dataElementId
+                      )?.value
+                  return (value && timing.byValue[value]) || timing.otherwise
+              })()
+            : timing
+    if (!facts.visitDate || !base || !chosen) {
+        return { kind: 'waiting', step }
+    }
+    const date = addToIsoDay(base, chosen.after, facts.calendar)
+    return {
+        kind: 'suggested',
+        step,
+        date: date > facts.visitDate ? date : tomorrow(facts),
+        reason: chosen.reason,
+    }
+}
+
+/** What Next visits suggests for one programme, from her record and the forms on the page. */
+export const nextVisit = (
+    program: ScheduleProgram,
+    facts: ScheduleFacts
+): NextVisit => {
+    switch (program.kind) {
+        case 'sequence':
+            return sequence(program.steps, program.passed, facts)
+        case 'repeat':
+            return repeat(program.step, facts)
+        case 'onRequest':
+            return { kind: 'onRequest', step: program.step }
+    }
+}

@@ -3416,6 +3416,11 @@
                     "target": "@components/visit-schedule/lateness.ts"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-schedule/nextVisit.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-schedule/nextVisit.ts"
+                },
+                {
                     "path": "packages/registry/blocks/visit-schedule/schedule.ts",
                     "type": "registry:file",
                     "target": "@components/visit-schedule/schedule.ts"

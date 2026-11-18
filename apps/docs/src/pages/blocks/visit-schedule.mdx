@@ -1,0 +1,166 @@
+---
+title: Visit schedule
+description: Describe what a programme books and when, as plain data, and read it with lateness and nextVisit.
+---
+
+import { InstallCommand } from '../../components/InstallCommand'
+
+Types and functions only, with no React, so this page has no live example.
+`visit-schedule` holds a clinic's rules for what each programme books next. A
+host writes them once as a `VisitSchedule`, and any view reads the same data.
+
+## Installation
+
+<InstallCommand item="visit-schedule" />
+
+It installs `dhis2-value-types` (date sums) and `dhis2-value-display` (the
+calendar) with it. It has no provider and no text of its own: `label` and
+`reason` are plain strings the host translates.
+
+## The configuration
+
+A `VisitSchedule` lists programmes in the order they are shown. Each is one of
+three kinds.
+
+| Kind        | Meaning                                                                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sequence`  | Steps in order, each in its own stage, counted from an anchor: `enrollmentDate`, `incidentDate`, a date `attribute`, or her latest `event` in a stage.          |
+| `repeat`    | One step that books itself again from her latest event in its stage, by a fixed `timing` or one chosen by a data element's value (`byValue`, with `otherwise`). |
+| `onRequest` | One step booked only when she asks.                                                                                                                             |
+
+A `sequence` has `passed`: `'skip'` leaves out a step whose date has gone,
+`'catchUp'` keeps it as the next, booked as soon as allowed (`minAfterPrevious`
+sets the least gap after the step before). `offerClose` offers to close the
+enrolment when nothing is next. Durations are years, months and days, added in
+that order on the system calendar. Weeks are written as days, seven to a week.
+`lateAfterDays` (default 0) is how many days past its date a booking stays
+late before it is missed.
+
+### An example: Kestrava
+
+Kestrava's clinic has four programmes.
+
+- **Pregnancy** (`sequence`, `skip`, `offerClose`), from the incident date (the
+  last menstrual period): ANC contact 2 at 20 weeks, 3 at 26, 4 at 30, 5 at 34,
+  6 at 36, 7 at 38 and 8 at 40 weeks (each `lateAfterDays: 14`); then, from the
+  Birth event, Postnatal check 1 at 3 days, 2 at 7 days and 3 at 6 weeks (each
+  `lateAfterDays: 3`).
+- **Immunisation** (`sequence`, `catchUp`), from the date of birth attribute:
+  birth vaccines, then 6, 10 and 14 weeks, then 9 months (MR 1) and 18 months
+  (MR 2); each after the first no sooner than 28 days after the one before
+  (`minAfterPrevious: { days: 28 }`, `lateAfterDays: 28`).
+- **Family planning** (`repeat`), from her latest family planning visit, by
+  the method recorded in it: an injectable in 91 days (resupply in 13 weeks),
+  an implant or IUD in a year, LAM in a month, otherwise in 3 months
+  (`lateAfterDays: 14`).
+- **Check-up** (`onRequest`): Check-up follow-up, `reason: 'Asked for'`
+  (`lateAfterDays: 7`).
+
+```ts
+import type { VisitSchedule } from '@/components/visit-schedule'
+
+const schedule: VisitSchedule = {
+    programs: [
+        {
+            programId: 'pregnancy1',
+            kind: 'sequence',
+            passed: 'skip',
+            offerClose: true,
+            steps: [
+                {
+                    programStageId: 'ancContact2',
+                    label: 'ANC contact 2',
+                    anchor: { from: 'incidentDate' },
+                    after: { days: 140 },
+                    reason: '20 weeks',
+                    lateAfterDays: 14,
+                },
+                // contacts 3 to 8 the same way, then:
+                {
+                    programStageId: 'postnatal01',
+                    label: 'Postnatal check 1',
+                    anchor: { from: 'event', programStageId: 'birthStage1' },
+                    after: { days: 3 },
+                    reason: '3 days',
+                    lateAfterDays: 3,
+                },
+            ],
+        },
+        {
+            programId: 'famPlan0001',
+            kind: 'repeat',
+            step: {
+                programStageId: 'fpVisit0001',
+                label: 'Family planning visit',
+                lateAfterDays: 14,
+                timing: {
+                    dataElementId: 'fpMethod001',
+                    byValue: {
+                        INJECTABLE: {
+                            after: { days: 91 },
+                            reason: 'resupply in 13 weeks',
+                        },
+                        IMPLANT: { after: { years: 1 }, reason: 'in a year' },
+                    },
+                    otherwise: { after: { months: 3 }, reason: 'in 3 months' },
+                },
+            },
+        },
+    ],
+}
+```
+
+## `lateness`
+
+`lateness(scheduledAt, lateAfterDays, today, calendar)` says how a booking
+stands today. `state` is `upcoming` (after today), `today`, `late` (past,
+within `lateAfterDays`) or `missed` (further past). `late` is `{ count, unit }`
+in whole units: days under 2 weeks, weeks under 2 months, months under 2
+years, then years.
+
+```ts
+import { lateness } from '@/components/visit-schedule'
+
+lateness('2026-11-04', 14, '2026-11-18', 'gregorian')
+// { state: 'late', late: { count: 2, unit: 'week' } }
+lateness('2026-11-03', 14, '2026-11-18', 'gregorian')
+// { state: 'missed', late: { count: 2, unit: 'week' } }
+```
+
+## `nextVisit`
+
+`nextVisit(program, facts)` works out what the next visit of one programme
+should be. `facts` holds the `visitDate`, the `calendar`, the `enrollment`
+dates, her `attributes`, her `events` in the enrolment as stored, and the
+`forms` on the page with their live values.
+
+| Result                                      | Meaning                                                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `{ kind: 'suggested', step, date, reason }` | Book this step on `date`. It is always after the visit date.                                       |
+| `{ kind: 'waiting', step }`                 | The step's anchor is not recorded, the visit date is empty, or a repeat has nothing to count from. |
+| `{ kind: 'nothingNext' }`                   | Every step is reached or passed over.                                                              |
+| `{ kind: 'onRequest', step }`               | An `onRequest` programme: always.                                                                  |
+
+A step is reached when her record holds a recorded or skipped event in its
+stage, or a form on the page is in it. When she has the event a step is
+anchored to, the steps before it are passed over: after a Birth, the antenatal
+contacts left are not owed. With `catchUp`, a date is never earlier than the
+day after the visit, nor than `minAfterPrevious` after the latest recorded
+step before it; a skipped step does not count. A `repeat` counts from the form
+on the page, else her latest recorded event, and reads a `byValue` timing from
+the form's live value, else the saved one.
+
+```ts
+import { nextVisit } from '@/components/visit-schedule'
+
+// Kestrava, 18 weeks pregnant: no contact yet, last period on 1 April.
+nextVisit(schedule.programs[0], {
+    visitDate: '2026-08-05',
+    calendar: 'gregorian',
+    enrollment: { occurredAt: '2026-04-01T00:00:00.000' },
+    attributes: [],
+    events: [],
+    forms: [],
+})
+// { kind: 'suggested', step: <ANC contact 2>, date: '2026-08-19', reason: '20 weeks' }
+```

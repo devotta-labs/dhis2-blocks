@@ -90,6 +90,10 @@ export const docsNavigation: readonly NavigationSection[] = [
                     },
                     { title: 'Event Form', href: '/blocks/event-form' },
                     { title: 'Visit Form', href: '/blocks/visit-form' },
+                    {
+                        title: 'Visit Schedule',
+                        href: '/blocks/visit-schedule',
+                    },
                 ],
             },
         ],

@@ -11,7 +11,7 @@ import type {
 } from '@/components/event-form'
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { PersonRecord, VisitProgram } from '../api/types'
-import { addableStages } from '../lib/addable'
+import { addableStages, scheduledById } from '../lib/addable'
 import type { AddableStage } from '../lib/addable'
 import { entryOf, openingEntries } from '../lib/entries'
 import { careEnrollment, newCareProblems } from '../lib/newCare'
@@ -83,7 +83,7 @@ export const useVisitForm = (
         ReadonlyMap<string, string>
     >(new Map())
     const [busy, setBusy] = useState<'save' | 'complete'>()
-    const [saved, setSaved] = useState(false)
+    const [said, setSaid] = useState<'saved' | 'nothing'>()
     const [confirming, setConfirming] = useState<readonly string[]>()
     const [outlines, setOutlines] = useState<
         ReadonlyMap<string, EventFormOutlineState>
@@ -129,17 +129,13 @@ export const useVisitForm = (
 
     const addScheduled = (eventId: string) => {
         const shown = entries.find((entry) => entry.eventId === eventId)
+        const stage = scheduledById(programs, record, orgUnitId).get(eventId)
         if (shown !== undefined) {
             openEntry(shown.key)
-            return
-        }
-        // Not through `offerStage`: a booked visit is the host's call.
-        const stage = addableStages(programs, record, orgUnitId).find(
-            ({ scheduledEvent }) => scheduledEvent?.event === eventId
-        )
-        if (stage !== undefined) {
+        } else if (stage !== undefined) {
             add(stage)
         }
+        return shown !== undefined || stage !== undefined
     }
 
     const addStage = (programStageId: string) => {
@@ -295,8 +291,18 @@ export const useVisitForm = (
                 record,
                 entries,
                 newCare,
+                programs,
             }),
-        [trackedEntityId, orgUnitId, date, settings, record, entries, newCare]
+        [
+            trackedEntityId,
+            orgUnitId,
+            date,
+            settings,
+            record,
+            entries,
+            newCare,
+            programs,
+        ]
     )
 
     const run = async (status: 'COMPLETED' | undefined, confirmed: boolean) => {
@@ -304,7 +310,7 @@ export const useVisitForm = (
             return
         }
         const attempt = status === undefined ? 'save' : 'complete'
-        setSaved(false)
+        setSaid(undefined)
         setProblem(undefined)
         setHeld(undefined)
         setCareRefusals(new Map())
@@ -377,6 +383,7 @@ export const useVisitForm = (
                 : []
         )
         if (toSend.length === 0 && !sent.some(({ part }) => part.dirty)) {
+            setSaid('nothing')
             announce(i18n.t('Nothing to save'))
             return
         }
@@ -477,7 +484,7 @@ export const useVisitForm = (
                 }
                 return next
             })
-            setSaved(true)
+            setSaid('saved')
             announce(i18n.t('Visit saved'))
             onSaved?.({
                 eventIds: [
@@ -578,7 +585,7 @@ export const useVisitForm = (
                 problem?.kind ?? 'blocked'
             ),
         busy,
-        saved: saved && !dirty,
+        said: dirty ? undefined : said,
         confirming,
         save: (status) => void run(status, false),
         onCancel,

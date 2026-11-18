@@ -5,6 +5,7 @@ import { isDirty, storedNow, toSend } from '../lib/formState'
 import type { FormAction, FormState } from '../lib/formState'
 import type { ImportReport } from '../lib/importReport'
 import type { Values } from '../lib/metadata'
+import { sentStatus } from '../lib/payload'
 import type { TrackerEventPayload, TrackerPayload } from '../lib/payload'
 import type { Attempt, Validation } from '../lib/validate'
 
@@ -13,7 +14,7 @@ export type EventFormCollected =
           ok: true
           eventId: string
           event: TrackerEventPayload
-          /** Whether the form holds anything DHIS2 does not: always for an event not yet saved. */
+          /** Whether the form holds anything DHIS2 does not, its status included: always for an event not yet saved. */
           changed: boolean
           /** What a completed event would be asked about; empty unless `collect` was given `'COMPLETED'`. */
           warnings: string[]
@@ -28,7 +29,11 @@ export type EventFormCollected =
       }
     | {
           ok: false
-          /** `blocked`: a field must be fixed; `loading`: the rules are not ready; `saving`: the form's own save is in flight; `unbound`: no form is mounted. */
+          /**
+           * `blocked`: a field must be fixed; `loading`: the rules are not ready; `saving`: a save the form started on its
+           * own, before it was given the controller, is still in flight (under a controller it starts none); `unbound`:
+           * no form is mounted.
+           */
           reason: 'blocked' | 'loading' | 'saving' | 'unbound'
       }
 
@@ -159,7 +164,11 @@ export const useBoundController = (
                 ok: true,
                 eventId: current.eventId,
                 event,
-                changed: !inDhis2.current || isDirty(current),
+                // Complete on a saved form changes only its status.
+                changed:
+                    !inDhis2.current ||
+                    isDirty(current) ||
+                    event.status !== sentStatus(current.status),
                 warnings:
                     attempt === 'complete'
                         ? [...validation.warningsOnComplete]

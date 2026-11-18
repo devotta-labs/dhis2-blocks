@@ -95,9 +95,9 @@ export const placeEnrollmentErrors = (
 }
 
 /**
- * Where a refused import's errors go: each part gets those on its objects, each sent form those on its event, and a new
- * enrolment's error on a field its form asks for goes on that field. The rest, a new enrolment's scheduled events'
- * among them, are the visit's to say. Gives the forms to look at by key, the fields' errors and the visit's lines.
+ * Where a refused import's errors go: a new enrolment's error on a field its form asks for goes on that field, then
+ * each part gets those left on its objects, and each sent form those on its event. The rest, a new enrolment's scheduled
+ * events' among them, are the visit's to say. Gives the forms to look at by key, the fields' errors and the visit's lines.
  */
 export const placeRefusal = (
     report: ImportReport,
@@ -121,7 +121,19 @@ export const placeRefusal = (
         enrolments: Parameters<typeof placeEnrollmentErrors>[1]
     }
 ) => {
-    const split = splitReport(placePartErrors(report, parts), eventIds)
+    // A field she can fix comes first: a part that sent the same enrolment gets only what no field owns.
+    const onCare = placeEnrollmentErrors(
+        report.validationReport.errorReports,
+        enrolments
+    )
+    const unfielded = new Set(onCare.rest)
+    const split = splitReport(
+        placePartErrors(
+            reportOf(report, (error) => unfielded.has(error)),
+            parts
+        ),
+        eventIds
+    )
     const keys: string[] = []
     const owned = new Set(forms.map(({ eventId }) => eventId))
     // A scheduled event of a new enrolment has no form: its errors are the visit's to say.
@@ -137,10 +149,6 @@ export const placeRefusal = (
             }
         }
     }
-    const onCare = placeEnrollmentErrors(
-        [...unowned, ...split.rest.validationReport.errorReports],
-        enrolments
-    )
     for (const field of onCare.fields.keys()) {
         const holder = forms.find(
             ({ startsCare, programId }) =>
@@ -153,6 +161,8 @@ export const placeRefusal = (
     return {
         keys,
         fields: onCare.fields,
-        lines: onCare.rest.map(({ message }) => message),
+        lines: [...unowned, ...split.rest.validationReport.errorReports].map(
+            ({ message }) => message
+        ),
     }
 }

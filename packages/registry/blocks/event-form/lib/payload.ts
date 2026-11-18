@@ -54,6 +54,10 @@ export interface TrackerPayload {
     events: [TrackerEventPayload]
 }
 
+/** The status an event is sent with: a scheduled one is recorded now, so active. */
+export const sentStatus = (status: RuleEventStatus): RuleEventStatus =>
+    status === 'SCHEDULE' || status === 'OVERDUE' ? 'ACTIVE' : status
+
 /**
  * One event for a tracker import. An edit sends the event's own fields back as held, as an update replaces them.
  * Data values merge, so every effective value is sent, and `null` deletes one that was there when opened.
@@ -133,10 +137,7 @@ export const eventPayload = ({
             {
                 ...own,
                 occurredAt,
-                status:
-                    status === 'SCHEDULE' || status === 'OVERDUE'
-                        ? 'ACTIVE'
-                        : status,
+                status: sentStatus(status),
                 dataValues: [
                     ...Object.entries(effective).map(
                         ([dataElement, value]) => ({ dataElement, value })

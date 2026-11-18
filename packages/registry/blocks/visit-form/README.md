@@ -24,6 +24,8 @@ that has some shows each as a collapsed form with **Edit**. A new visit opens wi
 `addEventId` adds the form of one of her scheduled events at open. Inside `VisitForm`, `useVisitFormActions()` gives
 `addScheduled(eventId)` and `addStage(programStageId)` to add a form at any time, such as from a Due list a host places
 among the children; a form already on the page is unfolded and focused instead, and a form it adds takes focus.
+`addScheduled` returns `true` when it added or focused a form, and `false` for an event it cannot add: one
+`useVisitFormEvents` lists with `addable: false`.
 `offerStage({ programId, programStageId })` keeps a stage out of the add menu and `addStage`; `addEventId` and
 `addScheduled` still add a scheduled event in it.
 
@@ -42,7 +44,8 @@ with `EventFormFields`, `EventFormFeedback` and `EventFormNotes`; the visit has 
 until it is saved. Its heading is a button (`aria-expanded`) that folds and unfolds it, and opens a saved one as
 **Edit** does; a folded form stays on the page with what it holds, and unfolds when a Save or Complete stops at it,
 with focus on what stops it. `formNote({ programId, programStageId, eventId })` puts the host's content beside a
-form's heading, read with it (`aria-describedby`), such as how late the form is; `eventId` is absent for a form with no stored event.
+form's heading, read with it (`aria-describedby`), such as how late the form is; `eventId` is absent for a form with no stored event,
+and a new form's, once saved, is the id it was created under, as in `useVisitFormVisit().forms`.
 A form in a programme she is not in carries a new enrolment (`newEnrollment`): its heading asks for the
 incident date when the programme shows one, else the visit date is sent, and for the mandatory attributes she lacks
 (`missingAttributes`), counting those her other enrolments hold. Its scheduled events, for the stages the user can
@@ -55,7 +58,8 @@ The new and changed forms are sent with their enrolments in one tracker import (
 sends `COMPLETED` after one question listing every form's warnings on completing. A refused import goes to each form's fields (`splitReport`), the forms
 keep what they hold, an enrolment's error naming a field its form asks for goes on that field, and `VisitFormFeedback`
 lists the rest. After a save the visit says
-**Saved**, announces **Visit saved** and calls `onSaved({ eventIds, enrollmentIds })`.
+**Saved**, announces **Visit saved** and calls `onSaved({ eventIds, enrollmentIds })`. A Save or Complete with no
+changed form and no `dirty` contribution sends nothing and says, and announces, **Nothing to save**.
 
 `VisitFormActions` shows one line beside the buttons: the forms on the page, the rule flags across them and the
 required fields still empty, from each form's outline (`3 forms · 2 flags · 4 required left`, or `nothing missing`);
@@ -95,10 +99,12 @@ What parts read:
   with `programId`, `programStageId`, `eventId`, `enrollmentId` and `occurredAt`.
 - `useVisitFormEnrollments()`: per programme id, the enrolment the visit uses: the active one she is in, or the one the
   visit is starting (`starting`, `isNew`), with `enrollmentId`, `enrolledAt` and `occurredAt`, which follow what is
-  typed for a new one.
+  typed for a new one. While `date` is empty a new one has no dates, and its `auto` events are not listed.
 - `useVisitFormEvents()`: per programme id, what the save leaves scheduled, each with `eventId`, `programStageId`,
-  `scheduledAt` and `auto`: her open scheduled events no form on the page fills, and the events a new enrolment
-  schedules by itself (`auto`), whose ids are made when its form is added and kept until it is removed.
+  `scheduledAt`, `auto` and `addable`: her open scheduled events no form on the page fills, and the events a new
+  enrolment schedules by itself (`auto`), whose ids are made when its form is added and kept until it is removed.
+  `addable` is true exactly when `addScheduled` would add the event: hers at `orgUnitId`, in a programme the clinic
+  offers and a stage the user can write; never for an `auto` one.
 - `useVisitFormValue(eventId, dataElementId)`: a form's committed value of one data element, as `EventForm`'s
   `onValuesChange` reports it, re-rendering only when that value changes.
 
@@ -127,7 +133,8 @@ marks them (`2 flags`, `3 left`, `To fix`, and the sections the rules hide named
 entries. A folded form lists only its heading. Each host entry is `{ id, label, targetId, badge? }`: `targetId` is the
 id of the element to jump to, a heading, and `badge` a short count or word beside the label. Pressing an entry scrolls
 its target to the top, smoothly unless the user prefers reduced motion, and moves focus to it; a folded form is
-unfolded first. The entry in view, across the forms and the host's entries, is `aria-current="location"`.
+unfolded first. The entry in view, across the forms and the host's entries, is `aria-current="location"`. When the
+rules hide a section whose heading has focus, the form itself moves focus on, to its next field still on the page.
 
 ```tsx
 <VisitForm

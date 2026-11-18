@@ -126,7 +126,10 @@ entry in view is marked (`aria-current="location"`).
 
 `useVisitFormActions()` gives `addScheduled(eventId)` and
 `addStage(programStageId)`, so a due list can add a form at any time. A form
-already on the page unfolds and takes focus instead.
+already on the page unfolds and takes focus instead. The example's due list
+shows only the events `useVisitFormEvents()` marks `addable`: one at another
+clinic, or in a stage you cannot write, is not added, and `addScheduled`
+returns `false` for it.
 
 A part of your page can join the visit's one import with
 `useVisitFormContribution(id, contribution)`. The example books her next

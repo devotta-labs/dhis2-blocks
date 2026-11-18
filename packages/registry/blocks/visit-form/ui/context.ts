@@ -60,7 +60,10 @@ export interface VisitHeld {
 export interface VisitFormNoteFor {
     programId: string
     programStageId: string
-    /** The stored event the form edits, a scheduled one included; absent for a form with no stored event. */
+    /**
+     * The stored event the form edits, a scheduled one included; for a new form, once saved, the id it was created
+     * under (as in `useVisitFormVisit().forms`). Absent for a form with no stored event.
+     */
     eventId?: string
 }
 
@@ -81,8 +84,11 @@ export interface VisitFormValue {
     adding: boolean
     setAdding(adding: boolean): void
     add(stage: AddableStage): void
-    /** Adds the form of a scheduled event of hers, or unfolds and focuses it when it is on the page. */
-    addScheduled(eventId: string): void
+    /**
+     * Adds the form of a scheduled event of hers, or unfolds and focuses it when it is on the page. False when it did
+     * neither: the event is not one `useVisitFormEvents` marks `addable`.
+     */
+    addScheduled(eventId: string): boolean
     /** Adds a new form of a stage the menu offers, or unfolds and focuses the one a non-repeatable stage has. */
     addStage(programStageId: string): void
     remove(key: string): void
@@ -121,7 +127,8 @@ export interface VisitFormValue {
     held: VisitHeld | undefined
     focusEntry(key: string): void
     busy: 'save' | 'complete' | undefined
-    saved: boolean
+    /** What the last Save or Complete did, while nothing changed since: it saved, or found nothing to save. */
+    said: 'saved' | 'nothing' | undefined
     /** The warnings Complete asks about, while it asks. */
     confirming: readonly string[] | undefined
     save(status?: 'COMPLETED'): void

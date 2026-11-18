@@ -9,7 +9,7 @@ import type {
     VisitStage,
 } from '../api/types'
 
-export interface EnrollmentPayload {
+interface EnrollmentPayload {
     enrollment: string
     trackedEntity: string
     program: string

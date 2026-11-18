@@ -85,6 +85,22 @@ describe('mergeById', () => {
         expect(enrollments).toEqual([{ ...enrolment, status: 'COMPLETED' }])
     })
 
+    it("leaves the visit's field where a contribution's is undefined", () => {
+        const { enrollments } = mergeById(visit, [
+            {
+                enrollments: [
+                    {
+                        ...enrolment,
+                        status: 'COMPLETED',
+                        occurredAt: undefined,
+                        attributes: undefined,
+                    },
+                ],
+            },
+        ])
+        expect(enrollments).toEqual([{ ...enrolment, status: 'COMPLETED' }])
+    })
+
     it('sends no id twice, a later contribution winning', () => {
         const moved = (scheduledAt: string): ScheduledEventPayload => ({
             ...contact2,

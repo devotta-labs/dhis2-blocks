@@ -111,9 +111,13 @@ export const Read = () => {
     const enrollments = useVisitFormEnrollments()
     const events = useVisitFormEvents()
     const { addScheduled } = useVisitFormActions()
+    const [pressed, setPressed] = useState<boolean>()
     return (
         <>
-            <button type="button" onClick={() => addScheduled(SCHEDULED)}>
+            <button
+                type="button"
+                onClick={() => setPressed(addScheduled(SCHEDULED))}
+            >
                 Press scheduled
             </button>
             <pre data-testid="read">
@@ -123,6 +127,7 @@ export const Read = () => {
                     forms,
                     enrollments: Object.fromEntries(enrollments),
                     events: Object.fromEntries(events),
+                    pressed,
                 })}
             </pre>
         </>

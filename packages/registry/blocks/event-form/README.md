@@ -92,9 +92,10 @@ buttons: the form then draws no Save, Complete or Reopen (`EventFormActions` dra
 `onSaved`. `controller.collect()` checks the form as Save does, shows what blocks it, leaves focus where it is and
 returns `{ ok: true, eventId, event, changed, warnings }`, the event Save would send, without sending it.
 `collect('COMPLETED')` returns the event completed, with the warnings on completing instead of the dialog. `changed` is
-false for a stored event nothing was changed in. A form nothing can be entered in (a locked completed event, a stage the
+false for a stored event nothing was changed in, and true when Complete would change only its status. A form nothing can be entered in (a locked completed event, a stage the
 user cannot write) returns `{ ok: true, changed: false }` with no event; a form that cannot be collected right now
-returns `{ ok: false, reason }`, with `blocked`, `loading`, `saving` or `unbound`.
+returns `{ ok: false, reason }`, with `blocked`, `loading`, `unbound`, or `saving` while a save the form started before
+it was given the controller is in flight (under a controller it starts none).
 
 After the host's import, `placeReport(report)` puts the errors of a refused import that name this form's event on their
 fields, and those that name no field under `EventFormFeedback` as `Didn't save`; `unplacedErrors(report, eventIds)`
@@ -143,7 +144,9 @@ twice with an equal one, so a host can keep it in state. `outline` is `{ formId,
 order with:
 
 - `id`, `name` (absent for a stage without sections, which is one unnamed section) and `anchorId`, its heading's id;
-- `hidden`: the rules hide every field in it, or it has none, so it has no heading;
+- `hidden`: the rules hide every field in it, or it has none, so it is not a place to jump to. A section a rule hides
+  as a whole has no heading; one whose fields the rules hide one by one keeps its heading under `blame="markers"`,
+  over the list of its hidden fields;
 - `empty`: it has no fields at all, so it is hidden by no rule;
 - `warnings`, `errors`: the rule warnings and errors shown in it now;
 - `missing`: its empty required fields shown now, required by the stage or by a rule; live, before any Save;

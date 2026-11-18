@@ -1,5 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
 import { useVisitFormContext } from '../ui/context'
+import type { VisitFormNoteFor } from '../ui/context'
 import { VisitFormAdd } from '../ui/VisitFormAdd'
 import { VisitFormDate } from '../ui/VisitFormDate'
 import { VisitFormForms } from '../ui/VisitFormForms'
@@ -12,8 +13,10 @@ import {
     loaded,
     renderVisit,
     SCHEDULED,
+    NUTRITION_CHECK,
     savedChildVisit,
 } from './serve'
+import { save, weigh } from './parts'
 
 const CHILD_FORM = 'Child visit · Child health'
 const NUTRITION_FORM = 'Nutrition check · Nutrition'
@@ -102,6 +105,30 @@ test('formNote renders beside the heading and is read with it', async () => {
         programStageId: CHILD_VISIT,
         eventId: savedChildVisit.event,
     })
+})
+
+test("formNote's eventId is absent until the form's event is stored, then the id it was saved under", async () => {
+    const formNote = vi.fn((_form: VisitFormNoteFor) => null)
+    const { bodies } = await renderVisit({ events: {} }, { formNote })
+    await loaded()
+    await addForm(/^Nutrition check/)
+    await weigh(NUTRITION_FORM, '20')
+    expect(formNote).toHaveBeenLastCalledWith({
+        programId: expect.any(String),
+        programStageId: NUTRITION_CHECK,
+        eventId: undefined,
+    })
+    await userEvent.click(save())
+    await expect.poll(() => bodies()).toHaveLength(1)
+    const [{ events }] = bodies()
+    await expect
+        .poll(() => formNote.mock.lastCall)
+        .toEqual([
+            expect.objectContaining({
+                programStageId: NUTRITION_CHECK,
+                eventId: events[0]?.event,
+            }),
+        ])
 })
 
 test('a long note wraps below the heading in a narrow visit, and nothing scrolls sideways', async () => {

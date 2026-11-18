@@ -108,3 +108,17 @@ export const addableStages = (
                 b.program.stages.indexOf(b.stage)
     )
 }
+
+/** Her scheduled events by id, as `addScheduled` adds them: not through `offerStage`, since a booked visit is the host's call. */
+export const scheduledById = (
+    programs: readonly VisitProgram[],
+    record: PersonRecord,
+    orgUnitId: string
+): ReadonlyMap<string, AddableStage> =>
+    new Map(
+        addableStages(programs, record, orgUnitId).flatMap((stage) =>
+            stage.scheduledEvent === undefined
+                ? []
+                : [[stage.scheduledEvent.event, stage] as const]
+        )
+    )

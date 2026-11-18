@@ -141,6 +141,42 @@ test('changed is false for an untouched stored event and true for a new one', as
     expect(stored.controller().collect()).toMatchObject({ changed: true })
 })
 
+test("collect('COMPLETED') on a saved unchanged form is changed", async () => {
+    const stored = await renderControlled({ eventId: CHILD_VISIT.eventId })
+    expect(stored.controller().collect('COMPLETED')).toMatchObject({
+        ok: true,
+        changed: true,
+        event: { status: 'COMPLETED' },
+    })
+    expect(stored.controller().collect()).toMatchObject({ changed: false })
+})
+
+test("collect('COMPLETED') after a Save of an unchanged form is changed", async () => {
+    const { controller } = await renderControlled({ occurredAt: '2026-11-12' })
+    await typeWeight('12')
+    controller().collect()
+    controller().markSaved()
+    expect(controller().collect()).toMatchObject({ ok: true, changed: false })
+    expect(controller().collect('COMPLETED')).toMatchObject({
+        ok: true,
+        changed: true,
+    })
+})
+
+test('a Save of a scheduled event is not changed by its status alone, which is sent as ACTIVE', async () => {
+    const { controller } = await renderControlled(
+        { eventId: CHILD_VISIT.eventId },
+        {
+            event: { ...SAVED_VISIT, status: 'SCHEDULE' },
+        }
+    )
+    expect(controller().collect()).toMatchObject({
+        ok: true,
+        changed: false,
+        event: { status: 'ACTIVE' },
+    })
+})
+
 test('changed is true for an event not saved yet', async () => {
     const { controller } = await renderControlled({ occurredAt: '2026-11-12' })
     await typeWeight('12')

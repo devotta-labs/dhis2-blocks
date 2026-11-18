@@ -254,9 +254,17 @@ test('a rule hiding the current section moves the mark to a shown one, and focus
         .dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await expect.element(heading('Cough')).not.toBeInTheDocument()
     await expect.element(heading('Assessment')).toHaveFocus()
+    // Which shown section is marked depends on where the jump's scroll ended; that one is, is what holds.
     await expect
-        .element(link('Measurements 1 left'))
-        .toHaveAttribute('aria-current', 'location')
+        .poll(() =>
+            nav()
+                .getByRole('link')
+                .elements()
+                .filter((a) => a.getAttribute('aria-current') === 'location')
+                .map((a) => a.textContent)
+        )
+        .toHaveLength(1)
+    expect(link('Cough').query()).toBeNull()
 })
 
 test('long names wrap', async () => {

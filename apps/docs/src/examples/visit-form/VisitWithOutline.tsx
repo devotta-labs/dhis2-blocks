@@ -28,12 +28,12 @@ import {
 const RMNCH = 'WSGAb5XwJ3Y'
 const ANC_VISIT = 'edqlbukwRfQ'
 
-/** Her scheduled events no form on the page fills yet, in every programme. */
+/** Her scheduled events no form on the page fills yet, in every programme, that Add can add here. */
 const useDue = () => {
     const events = useVisitFormEvents()
     return [...events.values()]
         .flat()
-        .filter(({ auto }) => !auto)
+        .filter(({ addable }) => addable)
         .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
 }
 

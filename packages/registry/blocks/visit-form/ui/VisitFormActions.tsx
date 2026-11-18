@@ -28,7 +28,7 @@ export const VisitFormActions = () => {
     const {
         formId,
         busy,
-        saved,
+        said,
         confirming,
         save,
         onCancel,
@@ -72,11 +72,13 @@ export const VisitFormActions = () => {
                         ? i18n.t('Completing…')
                         : i18n.t('Complete')}
                 </Button>
-                {saved ? (
+                {said === undefined ? null : (
                     <span className="text-sm text-dhis2-muted-foreground">
-                        {i18n.t('Saved')}
+                        {said === 'saved'
+                            ? i18n.t('Saved')
+                            : i18n.t('Nothing to save')}
                     </span>
-                ) : null}
+                )}
             </div>
             <AlertDialog
                 open={confirming !== undefined}

@@ -44,12 +44,32 @@ test('a filled scheduled event is not listed by useVisitFormEvents', async () =>
                     programStageId: FOLLOW_UP,
                     scheduledAt: '2026-11-20',
                     auto: false,
+                    addable: true,
                 },
             ],
         })
 
     await userEvent.click(page.getByRole('button', { name: 'Press scheduled' }))
     await expect.poll(() => read().events).toEqual({})
+    expect(read().pressed).toBe(true)
+})
+
+test('an event at another clinic is listed as not addable, and addScheduled adds nothing and says so', async () => {
+    await renderVisit(
+        {
+            events: {
+                [CHILD]: [{ ...scheduledFollowUp, orgUnit: 'clinic00002' }],
+            },
+        },
+        { children: parts() }
+    )
+    await loaded()
+    await expect
+        .poll(() => read().events[CHILD])
+        .toMatchObject([{ eventId: SCHEDULED, addable: false }])
+    await userEvent.click(page.getByRole('button', { name: 'Press scheduled' }))
+    await expect.poll(() => read().pressed).toBe(false)
+    expect(read().forms).toEqual([])
 })
 
 /** Reads one value of the scheduled Follow-up, counting its renders. */
@@ -164,6 +184,7 @@ test('enrolments carry enrolledAt, occurredAt and isNew, live for a new one', as
                 programStageId: MALARIA_REVIEW,
                 scheduledAt: '2026-11-17',
                 auto: true,
+                addable: false,
             },
         ])
 })
@@ -184,4 +205,19 @@ test("a new form's eventId is the id its event is imported and saved under, befo
         enrollmentIds: [],
     })
     expect(read().forms).toMatchObject([{ eventId }])
+})
+
+test('a visit with no date lists a new enrolment by its id, with nothing it cannot date', async () => {
+    await renderVisit({ events: {} }, { date: '', children: parts(null) })
+    await loaded()
+    await addForm(/^Malaria test/)
+    await editable(MALARIA_FORM)
+    await expect
+        .poll(() => read().enrollments[MALARIA])
+        .toEqual({
+            enrollmentId: expect.any(String),
+            starting: true,
+            isNew: true,
+        })
+    expect(read().events[MALARIA]).toBeUndefined()
 })

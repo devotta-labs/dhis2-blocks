@@ -158,7 +158,8 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
     const note = formNote?.({
         programId: program.id,
         programStageId: stage.id,
-        eventId: entry.eventId,
+        // A new form's event, once saved, is stored under the id it was created under.
+        eventId: entry.eventId ?? (entry.saved ? key : undefined),
     })
     const noteId =
         note === undefined || note === null || note === false || note === ''

@@ -1,8 +1,8 @@
 import { storedDay } from '@/components/dhis2-value-display'
 import type { ValueSettings } from '@/components/dhis2-value-types'
-import type { PersonRecord } from '../api/types'
+import type { PersonRecord, VisitProgram } from '../api/types'
 import type { NewCare, VisitEntry } from '../ui/context'
-import { isScheduled } from './addable'
+import { isScheduled, scheduledById } from './addable'
 import { careEnrollment } from './newCare'
 
 /** The enrolment the visit uses in a programme: the one she is in, or the one it is starting. */
@@ -28,6 +28,8 @@ export interface VisitFormOpenEvent {
     scheduledAt: string
     /** Whether a new enrolment schedules it by itself; its id is made when the enrolment joins the visit. */
     auto: boolean
+    /** Whether `addScheduled` adds it: hers at this clinic, in a programme it offers and a stage the user can write. */
+    addable: boolean
 }
 
 /** By programme id. */
@@ -70,6 +72,7 @@ export const visitReads = ({
     record,
     entries,
     newCare,
+    programs,
 }: {
     trackedEntityId: string
     orgUnitId: string
@@ -78,6 +81,8 @@ export const visitReads = ({
     record: PersonRecord
     entries: readonly VisitEntry[]
     newCare: ReadonlyMap<string, NewCare>
+    /** The clinic's programmes, which say what `addScheduled` adds. */
+    programs: readonly VisitProgram[]
 }): VisitReads => {
     const enrollments = new Map<string, VisitFormEnrollment>()
     for (const e of record.enrollments) {
@@ -91,7 +96,16 @@ export const visitReads = ({
             })
         }
     }
-    const starting = [...newCare.values()].map((care) =>
+    // Without a visit date a new enrolment cannot be dated: it is listed by its id alone, and schedules nothing yet.
+    const undated = date === '' ? [...newCare.values()] : []
+    for (const { program, enrollmentId } of undated) {
+        enrollments.set(program.id, {
+            enrollmentId,
+            starting: true,
+            isNew: true,
+        })
+    }
+    const starting = (date === '' ? [] : [...newCare.values()]).map((care) =>
         careEnrollment(care, {
             trackedEntity: trackedEntityId,
             orgUnit: orgUnitId,
@@ -117,6 +131,7 @@ export const visitReads = ({
         events.set(program, [...(events.get(program) ?? []), event])
     // A scheduled event a form fills is the visit's, not left scheduled.
     const filled = new Set(entries.map(({ eventId }) => eventId))
+    const scheduled = scheduledById(programs, record, orgUnitId)
     for (const event of record.events) {
         if (
             isScheduled(event) &&
@@ -128,6 +143,7 @@ export const visitReads = ({
                 programStageId: event.programStage,
                 scheduledAt: storedDay(event.scheduledAt ?? '') ?? '',
                 auto: false,
+                addable: scheduled.has(event.event),
             })
         }
     }
@@ -138,6 +154,7 @@ export const visitReads = ({
                 programStageId: event.programStage,
                 scheduledAt: event.scheduledAt,
                 auto: true,
+                addable: false,
             })
         }
     }

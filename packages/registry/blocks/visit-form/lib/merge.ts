@@ -7,15 +7,19 @@ export interface VisitContributed {
     enrollments?: readonly TrackerEnrollmentPayload[]
 }
 
-const byId = <T>(
+const byId = <T extends object>(
     own: readonly T[],
     added: readonly T[],
     id: (each: T) => string
 ): T[] => {
     const held = new Map(own.map((each) => [id(each), each]))
     for (const each of added) {
-        // Shallow: a field the part sends, `dataValues` included, replaces the visit's.
-        held.set(id(each), { ...held.get(id(each)), ...each })
+        // Shallow: a field the part sends, `dataValues` included, replaces the visit's; one it leaves undefined does not.
+        // SAFETY: the entries of a `T` with the undefined ones left out are a partial `T`, which is spread over a whole one.
+        const sent = Object.fromEntries(
+            Object.entries(each).filter(([, value]) => value !== undefined)
+        ) as T
+        held.set(id(each), { ...held.get(id(each)), ...sent })
     }
     return [...held.values()]
 }

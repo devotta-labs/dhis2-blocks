@@ -91,6 +91,44 @@ test("Complete sends COMPLETED and confirms every form's warnings once", async (
     expect(page.getByRole('alertdialog').query()).toBeNull()
 })
 
+test('Save, then Complete, sends COMPLETED', async () => {
+    const { bodies } = await renderVisit()
+    await loaded()
+    await addForm(/^Nutrition check/)
+    await weigh(NUTRITION_FORM, '20')
+    await userEvent.click(save())
+    await expect.poll(() => bodies()).toHaveLength(1)
+    await expect.element(page.getByText('Visit saved')).toBeVisible()
+    const [{ events: saved }] = bodies()
+
+    await userEvent.click(page.getByRole('button', { name: 'Complete' }))
+    await expect.poll(() => bodies()).toHaveLength(2)
+    expect(
+        bodies()[1]?.events.map(({ event, status }) => [event, status])
+    ).toEqual([[saved[0]?.event, 'COMPLETED']])
+})
+
+test('a Save with nothing to save says so beside the buttons, not only to a screen reader', async () => {
+    const { imports } = await renderVisit({
+        events: { [CHILD]: [savedChildVisit] },
+    })
+    await loaded()
+    await userEvent.click(
+        page.getByRole('button', { name: `Edit ${CHILD_FORM}` })
+    )
+    await editable(CHILD_FORM)
+    await userEvent.click(save())
+    await expect
+        .poll(() => save().element().parentElement?.textContent)
+        .toContain('Nothing to save')
+    expect(imports()).toEqual([])
+    // An edit makes it something to save.
+    await weigh(CHILD_FORM, '1')
+    await expect
+        .poll(() => save().element().parentElement?.textContent)
+        .not.toContain('Nothing to save')
+})
+
 test('a form with a field error stops the save and takes focus', async () => {
     const { imports } = await renderVisit()
     await loaded()

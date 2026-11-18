@@ -1348,6 +1348,11 @@
                     "target": "@components/event-form/ui/EventFormNotes.tsx"
                 },
                 {
+                    "path": "packages/registry/blocks/event-form/ui/FieldHistory.tsx",
+                    "type": "registry:file",
+                    "target": "@components/event-form/ui/FieldHistory.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/event-form/ui/FormField.tsx",
                     "type": "registry:file",
                     "target": "@components/event-form/ui/FormField.tsx"

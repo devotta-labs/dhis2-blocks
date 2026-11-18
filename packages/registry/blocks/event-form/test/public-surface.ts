@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import type {
     EventFormCollected,
     EventFormController,
+    EventFormHistory,
     EventFormProps,
     EventFormSaved,
     ImportReport,
@@ -26,6 +27,7 @@ export type SupportedEventFormTypes = [
     EventFormSaved,
     EventFormCollected,
     EventFormController,
+    EventFormHistory,
     ImportReport,
     TrackerEventPayload,
     TrackerPayload,

@@ -15,6 +15,8 @@ import { coordinatePoint, coordinateValue } from '../lib/location'
 import type { FormField as StageField } from '../lib/metadata'
 import { futureProblem } from '../lib/validate'
 import { failedAttempt } from './context'
+import { FieldHistory } from './FieldHistory'
+import type { EventFormHistory } from './FieldHistory'
 import { Why } from './Why'
 
 type Message = NonNullable<ValueInputProps['messages']>[number]
@@ -168,6 +170,8 @@ interface FormFieldProps {
     /** The control's id: `${formId}-${fieldId}`. */
     id: string
     formId: string
+    /** The field's earlier values, newest first. */
+    history?: NonNullable<EventFormHistory[string]>
     settings: ValueSettings
     commit: EventFormValue['commit']
     /** The event's org unit, which a coordinate is placed against. */
@@ -210,19 +214,32 @@ export const FormField = memo(
         model,
         id,
         formId,
+        history,
         settings,
         commit,
         orgUnit,
         tiles,
     }: FormFieldProps) => {
         const labelAside =
-            model.marker === undefined ? undefined : (
-                <Why
-                    label={field.label}
-                    blames={model.blames}
-                    formId={formId}
-                    marker={model.marker}
-                />
+            model.marker === undefined && !history?.length ? undefined : (
+                <>
+                    {model.marker === undefined ? null : (
+                        <Why
+                            label={field.label}
+                            blames={model.blames}
+                            formId={formId}
+                            marker={model.marker}
+                        />
+                    )}
+                    {history?.length ? (
+                        <FieldHistory
+                            label={field.label}
+                            field={field.field}
+                            entries={history}
+                            settings={settings}
+                        />
+                    ) : null}
+                </>
             )
         if (field.field.valueType === 'COORDINATE') {
             return (
@@ -266,6 +283,7 @@ export const FormField = memo(
         a.field === b.field &&
         a.id === b.id &&
         a.formId === b.formId &&
+        a.history === b.history &&
         a.settings === b.settings &&
         a.commit === b.commit &&
         a.orgUnit === b.orgUnit &&

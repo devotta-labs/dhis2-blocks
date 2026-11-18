@@ -65,6 +65,11 @@ A data element of value type `COORDINATE` is a point on `LocationInput` too, sai
 as `[lng,lat]`. It takes the rules, required marks, messages and read-only states as every other field does, and text
 that is not a coordinate holds back Save as an invalid value would.
 
+`history` gives each data element's earlier values, newest first, by data element id (`{ [id]: [{ occurredAt, value }] }`). A
+field with some has an `Earlier values for <label>` button on its label row that opens them in a popover: each value as
+the element's value type shows it (an option shows its name) with the day it was recorded, and for a number with two or
+more values a line over them. Nothing is fetched when it opens; the form stays clean until it is asked.
+
 `EventFormNotes` lists the event's notes, oldest first, with who wrote each and when, and a box for one more. The note
 goes with the next Save or Complete, under an id made for it, makes the form dirty, and is listed once DHIS2 has saved
 it; the notes listed are never changed or sent back. A read-only form lists them without the box.

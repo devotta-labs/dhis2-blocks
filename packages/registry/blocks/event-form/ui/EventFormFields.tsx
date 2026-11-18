@@ -39,6 +39,7 @@ export const EventFormFields = () => {
         locationWarnKm,
         mapTiles,
         hostDate,
+        history,
     } = value
     const capture = captureOf(form.featureType)
     const hidden = rules.outcome?.hidden
@@ -157,6 +158,7 @@ export const EventFormFields = () => {
                                         model={fieldModel(field, value)}
                                         id={`${formId}-${fieldId}`}
                                         formId={formId}
+                                        history={history?.[fieldId]}
                                         settings={settings}
                                         commit={commit}
                                         orgUnit={orgUnit}

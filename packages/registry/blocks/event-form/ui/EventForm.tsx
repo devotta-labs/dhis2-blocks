@@ -18,6 +18,7 @@ import { EventFormActions } from './EventFormActions'
 import { EventFormFeedback } from './EventFormFeedback'
 import { EventFormFields } from './EventFormFields'
 import { EventFormNotes } from './EventFormNotes'
+import type { EventFormHistory } from './FieldHistory'
 
 export interface EventFormSaved {
     eventId: string
@@ -61,6 +62,11 @@ export interface EventFormProps {
     blame?: 'markers' | 'off'
     /** How the form says a save succeeded: a short `Saved` by the buttons (`'status'`), or not at all (`'off'`), for a host that confirms its own way. */
     confirmSaved?: 'status' | 'off'
+    /**
+     * Each data element's earlier values, newest first, by data element id: a field with some has an `Earlier values`
+     * button that opens them. The form fetches nothing for it.
+     */
+    history?: EventFormHistory
     onSaved?(saved: EventFormSaved): void
     /** Called when the form gains or loses unsaved changes. */
     onDirtyChange?(dirty: boolean): void

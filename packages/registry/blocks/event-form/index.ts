@@ -1,5 +1,6 @@
 export { EventForm } from './ui/EventForm'
 export type { EventFormProps, EventFormSaved } from './ui/EventForm'
+export type { EventFormHistory } from './ui/FieldHistory'
 export { EventFormActions } from './ui/EventFormActions'
 export { EventFormFeedback } from './ui/EventFormFeedback'
 export { EventFormFields } from './ui/EventFormFields'

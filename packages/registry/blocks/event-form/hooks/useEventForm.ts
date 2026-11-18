@@ -36,6 +36,7 @@ import { eventPayload } from '../lib/payload'
 import { EVENT_DATE, LOCATION, shownFields, validate } from '../lib/validate'
 import type { Attempt } from '../lib/validate'
 import type { EventFormProps } from '../ui/EventForm'
+import type { EventFormHistory } from '../ui/FieldHistory'
 import { useBoundController } from './useEventFormController'
 import { useFormRules } from './useFormRules'
 import type { FormRules } from './useFormRules'
@@ -70,6 +71,8 @@ export interface EventFormValue extends Omit<Loaded, 'mayUncomplete'> {
     hostSaves: boolean
     /** How the form says a save succeeded. */
     confirmSaved: NonNullable<EventFormProps['confirmSaved']>
+    /** Each field's earlier values, as the host gave them. */
+    history?: EventFormHistory
     /** How far from a point org unit a point is before the form warns; absent, the distance is said with no warning. */
     locationWarnKm?: number
     /** The location maps' background, as `EventForm`'s `mapTiles`. */
@@ -132,6 +135,7 @@ export const useEventForm = (
         onUnsavedRuleChanges,
         blame = 'markers',
         confirmSaved = 'status',
+        history,
         locationWarnKm,
         mapTiles,
     }: EventFormProps,
@@ -551,6 +555,7 @@ export const useEventForm = (
         hostDate: hostDate !== undefined,
         hostSaves: controller !== undefined,
         confirmSaved,
+        history,
         locationWarnKm,
         mapTiles,
         canReopen,

@@ -3395,6 +3395,39 @@
             "docs": "See the visit form docs page for examples."
         },
         {
+            "name": "visit-schedule",
+            "type": "registry:block",
+            "title": "DHIS2 Visit Schedule",
+            "description": "Describe a programme's bookings (sequences, repeats, on request) and say how late one is, in the system calendar.",
+            "registryDependencies": [
+                "devotta-labs/dhis2-blocks/dhis2-theme",
+                "devotta-labs/dhis2-blocks/dhis2-value-display",
+                "devotta-labs/dhis2-blocks/dhis2-value-types"
+            ],
+            "files": [
+                {
+                    "path": "packages/registry/blocks/visit-schedule/index.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-schedule/index.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-schedule/lateness.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-schedule/lateness.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-schedule/schedule.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-schedule/schedule.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-schedule/types.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-schedule/types.ts"
+                }
+            ]
+        },
+        {
             "name": "working-list",
             "type": "registry:block",
             "title": "DHIS2 Working List",

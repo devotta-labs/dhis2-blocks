@@ -115,23 +115,30 @@ export const isoToCalendarDate = (
 
 type LibraryCalendar = Parameters<typeof convertFromIso8601>[1]
 
-const addToIso = (
+/** An ISO day plus years, then months, then days, counted on `calendar` (the server's). */
+export const addToIsoDay = (
     isoDay: string,
-    duration: { days: number } | { months: number },
-    calendar: LibraryCalendar
-) =>
-    formatLibraryDate(
+    duration: { years?: number; months?: number; days?: number },
+    calendar: Dhis2Calendar = 'gregorian'
+) => {
+    if (Object.values(duration).every((amount) => !amount)) {
+        return isoDay
+    }
+    // SAFETY: the library maps DHIS2's calendar names itself; its types list only the names it maps them to.
+    const library = calendar as LibraryCalendar
+    return formatLibraryDate(
         convertToIso8601(
             formatLibraryDate(
                 addToCalendarDate(
-                    convertFromIso8601(isoDay, calendar),
+                    convertFromIso8601(isoDay, library),
                     duration,
-                    calendar
+                    library
                 )
             ),
-            calendar
+            library
         )
     )
+}
 
 /** The device's day as ISO `YYYY-MM-DD`. */
 export const todayIso = () => formatLibraryDate(getNowInCalendar('gregory'))
@@ -141,12 +148,8 @@ export const addDaysIso = (
     isoDay: string,
     days: number,
     calendar: Dhis2Calendar = 'gregorian'
-) =>
-    days === 0
-        ? isoDay
-        : // SAFETY: the library maps DHIS2's calendar names itself; its types list only the names it maps them to.
-          addToIso(isoDay, { days }, calendar as LibraryCalendar)
+) => addToIsoDay(isoDay, { days }, calendar)
 
 /** An ISO day plus whole months (back when negative); a day the month lacks becomes its last day. */
 export const addMonthsIso = (isoDay: string, months: number) =>
-    addToIso(isoDay, { months }, 'gregory')
+    addToIsoDay(isoDay, { months })

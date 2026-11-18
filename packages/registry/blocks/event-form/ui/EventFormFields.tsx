@@ -19,8 +19,8 @@ const hiddenTitle = (count: number) =>
         : i18n.t('{{count}} questions hidden by rules', { count })
 
 /**
- * The form's status, its event date, a choice per category of a non-default combination, the event's point or area
- * when the stage records one, then each section with a field shown, in metadata order.
+ * The form's status, its event date unless the host dates it, a choice per category of a non-default combination, the
+ * event's point or area when the stage records one, then each section with a field shown, in metadata order.
  */
 export const EventFormFields = () => {
     const value = useEventFormContext()
@@ -38,6 +38,7 @@ export const EventFormFields = () => {
         orgUnit,
         locationWarnKm,
         mapTiles,
+        hostDate,
     } = value
     const capture = captureOf(form.featureType)
     const hidden = rules.outcome?.hidden
@@ -54,22 +55,24 @@ export const EventFormFields = () => {
                     <AlertTitle>{readOnly}</AlertTitle>
                 </Alert>
             )}
-            <ValueInput
-                id={`${formId}-${EVENT_DATE}`}
-                field={DATE}
-                settings={settings}
-                label={form.eventDateLabel}
-                value={state.eventDate}
-                onChange={commit(EVENT_DATE)}
-                required
-                readOnly={locked}
-                readOnlyReason={lockReason}
-                messages={
-                    failed && !state.eventDate
-                        ? [{ tone: 'error', text: i18n.t('Required') }]
-                        : undefined
-                }
-            />
+            {hostDate ? null : (
+                <ValueInput
+                    id={`${formId}-${EVENT_DATE}`}
+                    field={DATE}
+                    settings={settings}
+                    label={form.eventDateLabel}
+                    value={state.eventDate}
+                    onChange={commit(EVENT_DATE)}
+                    required
+                    readOnly={locked}
+                    readOnlyReason={lockReason}
+                    messages={
+                        failed && !state.eventDate
+                            ? [{ tone: 'error', text: i18n.t('Required') }]
+                            : undefined
+                    }
+                />
+            )}
             {form.categories.map((category) => (
                 <CategoryField
                     key={category.id}

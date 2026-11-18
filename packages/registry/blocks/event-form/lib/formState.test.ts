@@ -225,6 +225,34 @@ describe('formReducer', () => {
         })
         expect(state.notes).toHaveLength(2)
     })
+
+    it('saved as a host collected it keeps what was typed since unsaved, the note under a new id', () => {
+        const sent = formReducer(commit(opened(), 'labWeight01', '13'), {
+            type: 'noted',
+            text: 'Seen',
+        })
+        let state = formReducer(commit(sent, 'labWeight01', '14'), {
+            type: 'noted',
+            text: 'Seen twice',
+        })
+        state = formReducer(state, {
+            type: 'saved',
+            status: 'ACTIVE',
+            effective: sent.entered,
+            storedAt: '2026-11-16T10:30:00.000',
+            sent,
+        })
+        expect(state.opened.entered).toEqual(sent.entered)
+        expect(state.entered.labWeight01).toBe('14')
+        expect(state.notes.at(-1)).toMatchObject({
+            note: sent.note.id,
+            value: 'Seen',
+        })
+        expect(state.note.text).toBe('Seen twice')
+        expect(state.note.id).not.toBe(sent.note.id)
+        expect(state.saved).toBe(false)
+        expect(isDirty(state)).toBe(true)
+    })
 })
 
 describe('location', () => {

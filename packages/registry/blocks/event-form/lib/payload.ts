@@ -34,7 +34,7 @@ export interface PayloadInput {
     note?: { id: string; text: string }
 }
 
-interface TrackerEventPayload extends Omit<
+export interface TrackerEventPayload extends Omit<
     Partial<HeldEvent>,
     'dataValues' | 'geometry' | 'notes'
 > {
@@ -50,7 +50,7 @@ interface TrackerEventPayload extends Omit<
     notes?: Array<{ note: string; value: string }>
 }
 
-interface TrackerPayload {
+export interface TrackerPayload {
     events: [TrackerEventPayload]
 }
 

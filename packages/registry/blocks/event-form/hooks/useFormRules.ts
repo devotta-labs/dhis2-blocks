@@ -9,6 +9,7 @@ import {
 import type {
     RuleDependencyGraph,
     RuleEffects,
+    RuleEnrollmentInput,
     RuleEventInput,
     RuleOutcome,
     RuleOutsideRead,
@@ -18,6 +19,8 @@ import type { StageForm, Values } from '../lib/metadata'
 
 declare const process: { env: { NODE_ENV?: string } }
 
+const NO_EVENTS: readonly RuleEventInput[] = []
+
 /** Within the rule evaluator's eight cached results. */
 export const MAX_RUNS = 4
 
@@ -25,6 +28,8 @@ interface FormRulesOptions {
     programId: string
     programStageId: string
     enrollmentId?: string
+    /** An enrolment not on the server yet, given to the rules as it will be; `enrollmentId` is then not fetched. */
+    newEnrollment?: RuleEnrollmentInput
     form: StageForm
     entered: Values
     event: RuleEvent
@@ -54,6 +59,7 @@ export const useFormRules = ({
     programId,
     programStageId,
     enrollmentId,
+    newEnrollment,
     form,
     entered,
     event,
@@ -62,6 +68,8 @@ export const useFormRules = ({
         programId,
         programStageId,
         enrollmentId,
+        enrollment: newEnrollment,
+        otherEvents: newEnrollment === undefined ? undefined : NO_EVENTS,
     })
     const context = useProgramRuleContext({ programId, programStageId })
     const { evaluate, outsideReads, graph, optionGroupOptions, invalidRules } =

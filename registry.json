@@ -1238,6 +1238,11 @@
                     "target": "@components/event-form/hooks/useEventForm.ts"
                 },
                 {
+                    "path": "packages/registry/blocks/event-form/hooks/useEventFormController.ts",
+                    "type": "registry:file",
+                    "target": "@components/event-form/hooks/useEventFormController.ts"
+                },
+                {
                     "path": "packages/registry/blocks/event-form/hooks/useEventFormData.ts",
                     "type": "registry:file",
                     "target": "@components/event-form/hooks/useEventFormData.ts"

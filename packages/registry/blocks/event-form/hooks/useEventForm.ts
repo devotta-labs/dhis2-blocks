@@ -15,7 +15,11 @@ import { todayIso } from '@/components/dhis2-value-types'
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { LocationOrgUnit } from '@/components/location-input'
 import { explain } from '@/components/program-rules'
-import type { Blame, BlameContext } from '@/components/program-rules'
+import type {
+    Blame,
+    BlameContext,
+    RuleOutcome,
+} from '@/components/program-rules'
 import { displayWith, ruleChanges } from '../lib/explain'
 import {
     formReducer,
@@ -26,12 +30,13 @@ import {
 } from '../lib/formState'
 import type { FormAction, FormState } from '../lib/formState'
 import { placeReport } from '../lib/importReport'
-import type { Stand } from '../lib/importReport'
-import type { HeldEvent, StageForm } from '../lib/metadata'
+import type { ImportReport, Stand } from '../lib/importReport'
+import type { HeldEvent, StageForm, Values } from '../lib/metadata'
 import { eventPayload } from '../lib/payload'
-import { LOCATION, shownFields, validate } from '../lib/validate'
+import { EVENT_DATE, LOCATION, shownFields, validate } from '../lib/validate'
 import type { Attempt } from '../lib/validate'
 import type { EventFormProps } from '../ui/EventForm'
+import { useBoundController } from './useEventFormController'
 import { useFormRules } from './useFormRules'
 import type { FormRules } from './useFormRules'
 import { useSaveEvent } from './useSaveEvent'
@@ -59,6 +64,10 @@ export interface EventFormValue extends Omit<Loaded, 'mayUncomplete'> {
     names: ReadonlyMap<string, string>
     /** What each rule did, per field id, fully hidden section id, and `'form'`; absent with `blame="off"`. */
     blames?: ReadonlyMap<string, readonly Blame[]>
+    /** The host dates the event, so the form shows no date field. */
+    hostDate: boolean
+    /** A host collects and sends the event, so the form draws no actions of its own. */
+    hostSaves: boolean
     /** How the form says a save succeeded. */
     confirmSaved: NonNullable<EventFormProps['confirmSaved']>
     /** How far from a point org unit a point is before the form warns; absent, the distance is said with no warning. */
@@ -113,7 +122,10 @@ export const useEventForm = (
         programId,
         programStageId,
         orgUnitId,
-        enrollmentId,
+        enrollmentId: givenEnrollmentId,
+        newEnrollment,
+        occurredAt,
+        controller,
         trackedEntityId,
         onSaved,
         onDirtyChange,
@@ -127,9 +139,15 @@ export const useEventForm = (
 ) => {
     const formId = useId()
     const { baseUrl } = useConfig()
-    const [state, setState] = useState(() =>
-        initialFormState(held, todayIso(), form.categories)
-    )
+    // An enrolment not on the server yet is the rules' own: nothing fetches it.
+    const enrollmentId = newEnrollment?.enrollment ?? givenEnrollmentId
+    // Under a controller, an event DHIS2 holds with a date keeps its own; the host dates a new or scheduled one.
+    const hostDate =
+        controller !== undefined && held?.occurredAt ? undefined : occurredAt
+    const [state, setState] = useState(() => ({
+        ...initialFormState(held, hostDate ?? todayIso(), form.categories),
+        ...(hostDate !== undefined && { eventDate: hostDate }),
+    }))
     const latest = useRef(state)
     const dispatch = useCallback((action: FormAction) => {
         latest.current = formReducer(latest.current, action)
@@ -144,11 +162,32 @@ export const useEventForm = (
     const rules = useFormRules({
         programId,
         programStageId,
-        enrollmentId,
+        enrollmentId: newEnrollment === undefined ? enrollmentId : undefined,
+        newEnrollment:
+            newEnrollment === undefined
+                ? undefined
+                : {
+                      id: newEnrollment.enrollment,
+                      enrolledAt: newEnrollment.enrolledAt,
+                      occurredAt: newEnrollment.occurredAt,
+                      orgUnitId: held?.orgUnit ?? orgUnitId,
+                      // shortcut: the form does not know a new enrolment's attributes, so rules reading them see none; take them as a prop when a host needs that.
+                      attributes: {},
+                  },
         form,
         entered: state.entered,
         event: ruleEventOf(state),
     })
+    // The host owns the date: what it passes is the form's, as if committed.
+    useEffect(() => {
+        if (hostDate !== undefined && hostDate !== latest.current.eventDate) {
+            dispatch({
+                type: 'committed',
+                fieldId: EVENT_DATE,
+                value: hostDate,
+            })
+        }
+    }, [hostDate, dispatch])
     const effective = rules.outcome?.effective
     const names = useStoredNames(form, effective ?? state.entered)
     const saveEvent = useSaveEvent(state.eventId, enrollmentId)
@@ -218,10 +257,10 @@ export const useEventForm = (
     const summary = state.summary
     useEffect(() => {
         const first = summary?.invalid[0]
-        if (first !== undefined) {
+        if (controller === undefined && first !== undefined) {
             document.getElementById(`${formId}-${first.fieldId}`)?.focus()
         }
-    }, [summary, formId])
+    }, [summary, formId, controller])
 
     const callbacks = useRef({ onSaved, onDirtyChange, onUnsavedRuleChanges })
     useEffect(() => {
@@ -284,20 +323,8 @@ export const useEventForm = (
         dispatch({ type: 'stoppedWaiting', sent: { effective, location } })
     }
 
-    const save = async (attempt: Attempt | 'reopen') => {
-        const current = latest.current
-        const { outcome: now } = rules.rulesFor(
-            current.entered,
-            ruleEventOf(current)
-        )
-        if (now === undefined || current.saving !== undefined) {
-            return
-        }
-        dispatch({ type: 'saving', attempt })
-        const number = ++saves.current
-        const sent = toSend(current, attempt, now.effective)
-        sending.current = sent
-        const payload = eventPayload({
+    const payloadFor = (current: FormState, sent: ReturnType<typeof toSend>) =>
+        eventPayload({
             eventId: current.eventId,
             programId,
             programStageId,
@@ -326,6 +353,68 @@ export const useEventForm = (
                       },
             note: sent.note,
         })
+
+    /** A refused save as the action that puts its errors on the fields they name. */
+    const failure = (
+        now: RuleOutcome,
+        sent: Values,
+        reason: string | undefined,
+        report: ImportReport | undefined
+    ): FormAction => {
+        // Only a field on screen can show its errors; the rest are the form's.
+        const shown = new Map([
+            ...form.categories.map(
+                ({ id, name }) => [id, name] satisfies [string, string]
+            ),
+            ...shownFields(form, now).map(
+                (fieldId) =>
+                    [
+                        fieldId,
+                        form.fields.get(fieldId)?.label ?? fieldId,
+                    ] satisfies [string, string]
+            ),
+        ])
+        const placed =
+            report === undefined
+                ? { fieldErrors: new Map(), formErrors: [] }
+                : placeReport(
+                      report,
+                      shown,
+                      categoryStands(form, held),
+                      form.featureType === 'NONE' ? undefined : LOCATION,
+                      sent,
+                      new Map([
+                          [programId, form.programName],
+                          [held?.orgUnit ?? orgUnitId, orgUnit?.name],
+                      ])
+                  )
+        return {
+            type: 'saveFailed',
+            reason,
+            fieldErrors: placed.fieldErrors,
+            errors: placed.formErrors,
+        }
+    }
+
+    const save = async (attempt: Attempt | 'reopen') => {
+        const current = latest.current
+        const { outcome: now } = rules.rulesFor(
+            current.entered,
+            ruleEventOf(current)
+        )
+        // Under a controller the host sends the event.
+        if (
+            controller !== undefined ||
+            now === undefined ||
+            current.saving !== undefined
+        ) {
+            return
+        }
+        dispatch({ type: 'saving', attempt })
+        const number = ++saves.current
+        const sent = toSend(current, attempt, now.effective)
+        sending.current = sent
+        const payload = payloadFor(current, sent)
         const result = await saveEvent(payload)
         if (number !== saves.current) {
             return
@@ -356,38 +445,7 @@ export const useEventForm = (
             callbacks.current.onSaved?.({ eventId: current.eventId, status })
             return
         }
-        const shown = new Map([
-            ...form.categories.map(
-                ({ id, name }) => [id, name] satisfies [string, string]
-            ),
-            ...shownFields(form, now).map(
-                (fieldId) =>
-                    [
-                        fieldId,
-                        form.fields.get(fieldId)?.label ?? fieldId,
-                    ] satisfies [string, string]
-            ),
-        ])
-        const placed =
-            result.report === undefined
-                ? { fieldErrors: new Map(), formErrors: [] }
-                : placeReport(
-                      result.report,
-                      shown,
-                      categoryStands(form, held),
-                      form.featureType === 'NONE' ? undefined : LOCATION,
-                      sent.effective,
-                      new Map([
-                          [programId, form.programName],
-                          [held?.orgUnit ?? orgUnitId, orgUnit?.name],
-                      ])
-                  )
-        dispatch({
-            type: 'saveFailed',
-            reason: result.reason,
-            fieldErrors: placed.fieldErrors,
-            errors: placed.formErrors,
-        })
+        dispatch(failure(now, sent.effective, result.reason, result.report))
     }
 
     const commit = useCallback(
@@ -412,18 +470,21 @@ export const useEventForm = (
         [dispatch]
     )
 
-    const submit = (attempt: Attempt) => {
+    /** Validates the form as an attempt does and shows the result; the rules' outcome too, when it can be sent. */
+    const check = (attempt: Attempt) => {
         const current = latest.current
         const { outcome: now } = rules.rulesFor(
             current.entered,
             ruleEventOf(current)
         )
-        if (
-            current.saving !== undefined ||
-            now === undefined ||
-            readOnly !== undefined
-        ) {
-            return
+        if (readOnly !== undefined) {
+            return { reason: 'readOnly' as const }
+        }
+        if (current.saving !== undefined) {
+            return { reason: 'saving' as const }
+        }
+        if (now === undefined) {
+            return { reason: 'loading' as const }
         }
         const validation = validate(
             {
@@ -439,21 +500,41 @@ export const useEventForm = (
             attempt
         )
         dispatch({ type: 'attempted', attempt, validation })
-        if (validation.invalid.length > 0 || validation.formErrors.length > 0) {
+        return {
+            current,
+            now,
+            validation,
+            blocked:
+                validation.invalid.length > 0 ||
+                validation.formErrors.length > 0,
+        }
+    }
+
+    const submit = (attempt: Attempt) => {
+        const checked = check(attempt)
+        if ('reason' in checked || checked.blocked) {
             return
         }
-        if (
-            attempt === 'complete' &&
-            validation.warningsOnComplete.length > 0
-        ) {
-            dispatch({
-                type: 'confirm',
-                warnings: validation.warningsOnComplete,
-            })
+        const { warningsOnComplete } = checked.validation
+        if (attempt === 'complete' && warningsOnComplete.length > 0) {
+            dispatch({ type: 'confirm', warnings: warningsOnComplete })
             return
         }
         void save(attempt)
     }
+
+    useBoundController(controller, {
+        formId,
+        latest,
+        inDhis2,
+        dispatch,
+        check,
+        payloadFor,
+        failure,
+        rulesNow: () =>
+            rules.rulesFor(latest.current.entered, ruleEventOf(latest.current))
+                .outcome,
+    })
 
     return {
         form,
@@ -467,6 +548,8 @@ export const useEventForm = (
         rules,
         names,
         blames,
+        hostDate: hostDate !== undefined,
+        hostSaves: controller !== undefined,
         confirmSaved,
         locationWarnKm,
         mapTiles,

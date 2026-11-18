@@ -31,6 +31,15 @@ export const reportIn = (body: z.infer<ReturnType<typeof z.json>>) => {
         | undefined
 }
 
+/** The errors of a report that none of the events with these ids own: those of an enrolment, a person or no object. */
+export const unplacedErrors = (
+    report: ImportReport,
+    eventIds: readonly string[]
+) =>
+    report.validationReport.errorReports.filter(
+        ({ uid }) => uid === undefined || !eventIds.includes(uid)
+    )
+
 interface PlacedReport {
     fieldErrors: ReadonlyMap<string, readonly string[]>
     formErrors: readonly string[]

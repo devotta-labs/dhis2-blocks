@@ -110,7 +110,8 @@ const SaveError = () => {
 
 /**
  * The error summary, the save's failure, Save and Complete, Reopen for a completed event the user may reopen, what a
- * save in flight or done says beside them, and the question before completing with warnings.
+ * save in flight or done says beside them, and the question before completing with warnings. Nothing under a
+ * `controller`.
  */
 export const EventFormActions = () => {
     const {
@@ -125,10 +126,11 @@ export const EventFormActions = () => {
         reopen,
         confirmComplete,
         cancelComplete,
+        hostSaves,
     } = useEventFormContext()
     const { saving, confirming } = state
     const disabled = saving !== undefined || readOnly !== undefined
-    const saved = state.saved && confirmSaved === 'status'
+    const saved = !hostSaves && state.saved && confirmSaved === 'status'
     useEffect(() => {
         if (saved) {
             announce(i18n.t('Saved'))
@@ -139,6 +141,10 @@ export const EventFormActions = () => {
             announce(i18n.t('Still saving…'))
         }
     }, [stillSaving])
+    // A host that collects saves the event and renders its own buttons.
+    if (hostSaves) {
+        return null
+    }
     return (
         <>
             <Summary />

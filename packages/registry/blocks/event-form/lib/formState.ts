@@ -75,7 +75,10 @@ export type FormAction =
           effective: Values
           /** When the typed note was stored, as DHIS2 writes a time. */
           storedAt: string
+          /** The state as a host collected it, when edits may have followed it; they stay unsaved. */
+          sent?: FormState
       }
+    | { type: 'collected' }
     | { type: 'reopened' }
     | {
           type: 'saveFailed'
@@ -210,18 +213,23 @@ export const formReducer: (
                         state.opened.storedLocation ?? action.sent.location,
                 },
             }
+        case 'collected':
+            return { ...state, serverErrors: new Map(), saveError: undefined }
         case 'saved': {
-            const text = state.note.text.trim()
-            return {
+            // The form is read-only while it saves, so what was sent is what it holds; a host's import is not.
+            const sent = action.sent ?? state
+            const text = sent.note.text.trim()
+            const noteSent = state.note.text === sent.note.text
+            const next = {
                 ...state,
                 status: action.status,
                 opened: {
-                    entered: state.entered,
+                    entered: sent.entered,
                     stored: action.effective,
-                    eventDate: state.eventDate,
-                    categories: state.categories,
-                    location: state.location,
-                    storedLocation: state.location,
+                    eventDate: sent.eventDate,
+                    categories: sent.categories,
+                    location: sent.location,
+                    storedLocation: sent.location,
                 },
                 notes:
                     text === ''
@@ -229,15 +237,22 @@ export const formReducer: (
                         : [
                               ...state.notes,
                               {
-                                  note: state.note.id,
+                                  note: sent.note.id,
                                   value: text,
                                   storedAt: action.storedAt,
                                   yours: true,
                               },
                           ],
-                note: { id: generateUid(), text: '' },
+                // The sent note's id is taken: a note typed on since goes as a new one.
+                note: {
+                    id: generateUid(),
+                    text: noteSent ? '' : state.note.text,
+                },
+            }
+            return {
+                ...next,
                 saving: undefined,
-                saved: true,
+                saved: !isDirty(next),
                 summary: undefined,
                 saveError: undefined,
                 serverErrors: new Map(),

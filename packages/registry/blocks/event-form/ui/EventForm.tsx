@@ -8,6 +8,7 @@ import { useProgramRuleContext } from '@/components/program-rules'
 import type { RuleEventStatus } from '@/components/program-rules'
 import type { MapTiles } from '@/components/location-map'
 import { useEventForm } from '../hooks/useEventForm'
+import type { EventFormController } from '../hooks/useEventFormController'
 import { useEventFormData } from '../hooks/useEventFormData'
 import type { EventFormData } from '../hooks/useEventFormData'
 import { useFocusMovesOn } from '../hooks/useFocusMovesOn'
@@ -31,7 +32,27 @@ export interface EventFormProps {
     /** The event to edit; without it the form creates one. */
     eventId?: string
     enrollmentId?: string
+    /**
+     * An enrolment that does not exist on the server yet, such as one the host imports with this event: the event is
+     * sent with its id, and the program rules see an enrolment with these dates. Nothing is fetched for it.
+     */
+    newEnrollment?: {
+        enrollment: string
+        enrolledAt: string
+        occurredAt: string
+    }
     trackedEntityId?: string
+    /**
+     * The event's date as a `YYYY-MM-DD` day, which the host owns: the form shows no date field, and the event carries
+     * this day. Under a `controller` it dates a new or scheduled event; an event DHIS2 holds with a date keeps its own,
+     * in its own date field.
+     */
+    occurredAt?: string
+    /**
+     * From `useEventFormController`: lets the host collect the validated event and send it itself, in one import with
+     * other forms. The form then draws no Save, Complete or Reopen, and calls no `onSaved`; the host renders its own.
+     */
+    controller?: EventFormController
     /**
      * Whether the form says which rule changed what (`'markers'`, the default): a marker beside the label of each field a
      * rule set, made required or gave fewer options, and a list of the questions rules hid, each opening why. With
@@ -161,7 +182,7 @@ const EventFormRoot = (props: EventFormProps) => {
 /** Enters or edits one event of a program stage, with the stage's program rules applied, and saves it. */
 export const EventForm = (props: EventFormProps) => (
     <EventFormRoot
-        key={`${props.programId}/${props.programStageId}/${props.eventId ?? `new/${props.orgUnitId}/${props.enrollmentId ?? ''}/${props.trackedEntityId ?? ''}`}`}
+        key={`${props.programId}/${props.programStageId}/${props.eventId ?? `new/${props.orgUnitId}/${props.newEnrollment?.enrollment ?? props.enrollmentId ?? ''}/${props.trackedEntityId ?? ''}`}`}
         {...props}
     />
 )

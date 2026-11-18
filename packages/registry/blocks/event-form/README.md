@@ -80,7 +80,44 @@ DHIS2's refusals of the program (`E1091`), of the org unit for the program (`E10
 as plain sentences with the program's and org unit's names (`Ngelehun CHC is not set up for Child Programme. (E1029)`),
 else DHIS2's own text.
 
-Parts: `EventFormFields` (the form's status, the event date, the categories, the location and the sections), `EventFormFeedback` (what the rules say
+## Collecting the event instead of saving it
+
+A host that sends several forms in one import passes `controller` from `useEventFormController()` and renders its own
+buttons: the form then draws no Save, Complete or Reopen (`EventFormActions` draws nothing, placed or not) and calls no
+`onSaved`. `controller.collect()` checks the form as Save does, shows what blocks it, leaves focus where it is and
+returns `{ ok: true, eventId, event, changed, warnings }`, the event Save would send, without sending it.
+`collect('COMPLETED')` returns the event completed, with the warnings on completing instead of the dialog. `changed` is
+false for a stored event nothing was changed in. A form nothing can be entered in (a locked completed event, a stage the
+user cannot write) returns `{ ok: true, changed: false }` with no event; a form that cannot be collected right now
+returns `{ ok: false, reason }`, with `blocked`, `loading`, `saving` or `unbound`.
+
+After the host's import, `placeReport(report)` puts the errors of a refused import that name this form's event on their
+fields, and those that name no field under `EventFormFeedback` as `Didn't save`; `unplacedErrors(report, eventIds)`
+gives the host the rest (enrolment, person and unnamed). `markSaved()` takes what the last `collect` returned as saved,
+without a word: edits made since stay unsaved. `focusFirstError()` focuses the first field that blocked. For the
+host's own import the block exports `TrackerPayload`, `TrackerEventPayload`, `ImportReport`, `reportIn` (the report in
+a refusal's body), `IMPORT_PARAMS` and `generateUid`.
+
+`occurredAt` is the event's date as a `YYYY-MM-DD` day when the host owns it: the form shows no date field and the
+event carries that day. Under a controller it dates only a new or scheduled event; an event DHIS2 holds with a date
+shows its own date field, and an edit keeps the stored time of day when the day is unchanged.
+`newEnrollment={{ enrollment, enrolledAt, occurredAt }}` is for an enrolment the host imports with the event: the event
+carries that enrolment id, the rules see an enrolment with those dates and no attributes, and nothing is fetched for it.
+
+```tsx
+const booking = useEventFormController()
+
+<EventForm
+    programId={programId}
+    programStageId={stageId}
+    orgUnitId={orgUnitId}
+    newEnrollment={{ enrollment: enrollmentId, enrolledAt: today, occurredAt: today }}
+    occurredAt={visitDate}
+    controller={booking}
+/>
+```
+
+Parts: `EventFormFields` (the form's status, the event date unless the host dates it, the categories, the location and the sections), `EventFormFeedback` (what the rules say
 of the whole form), `EventFormNotes` (the notes) and `EventFormActions` (what to fix, Save, Complete and Reopen). Without children
 the form shows all four, in that order; place them yourself to put something between them, or leave one out.
 

@@ -22,6 +22,7 @@ import { visitReads } from '../lib/reads'
 import { placeRefusal } from '../lib/report'
 import { sendVisit } from '../lib/send'
 import { createValueStore, toggled, useContributions } from './contributions'
+import { useUnfolded } from './unfolded'
 import { entryTitle, newCareFieldId } from './context'
 import type { NewCare, VisitFormValue, VisitProblem } from './context'
 import type { VisitFormProps } from './VisitForm'
@@ -85,6 +86,7 @@ export const useVisitForm = (
     const sending = useRef(false)
     const { parts, partsDirty, contribute, markPartDirty } = useContributions()
     const [values] = useState(createValueStore)
+    const unfolded = useUnfolded()
 
     const addable = useMemo(
         () =>
@@ -555,6 +557,7 @@ export const useVisitForm = (
         formNote,
         outlines,
         setOutline,
+        ...unfolded,
         problem,
         focusEntry: (key) =>
             focusIn(

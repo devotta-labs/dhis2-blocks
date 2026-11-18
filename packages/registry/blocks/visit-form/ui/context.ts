@@ -108,6 +108,9 @@ export interface VisitFormValue {
     /** Each open form's latest outline, by entry key. */
     outlines: ReadonlyMap<string, EventFormOutlineState>
     setOutline(key: string, outline: EventFormOutlineState): void
+    /** The keys of the forms whose fields show: open, and not folded. */
+    unfolded: ReadonlySet<string>
+    setUnfolded(key: string, unfolded: boolean): void
     problem: VisitProblem | undefined
     focusEntry(key: string): void
     busy: 'save' | 'complete' | undefined

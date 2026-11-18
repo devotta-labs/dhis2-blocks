@@ -144,6 +144,7 @@ order with:
 
 - `id`, `name` (absent for a stage without sections, which is one unnamed section) and `anchorId`, its heading's id;
 - `hidden`: the rules hide every field in it, or it has none, so it has no heading;
+- `empty`: it has no fields at all, so it is hidden by no rule;
 - `warnings`, `errors`: the rule warnings and errors shown in it now;
 - `missing`: its empty required fields shown now, required by the stage or by a rule; live, before any Save;
 - `blocking`: its fields that held back the last Save or Complete (or the controller's last `collect`), 0 before any.
@@ -157,10 +158,12 @@ page or the nearest scrolling container scrolls. A section with rule messages sa
 required fields how many are left (`3 left`); after a Save or Complete it held back, `To fix` instead of both. Sections
 the rules hide are not links but named once under the list (`Cough, Diarrhoea hidden by rules`), and leave it when the
 rules show them. When the rules hide the section whose heading has focus, focus goes on to the next shown heading. It
-reads the outline `onOutlineChange` reports, so the two never disagree. `useCurrentAnchor(anchorIds)` (the one in view;
-scrolled to the end, the one a jump focused, else the last one in view), `jumpTo(anchorId)` (any element, made focusable from script if it is not,
-scrolled at once under reduced motion) and `useHeadingFocusMovesOn(anchorIds)` (focus on a heading that leaves goes to
-the next one still there) are exported for a host's own outline.
+reads the outline `onOutlineChange` reports, so the two never disagree. For a host's own outline, the block exports
+`useCurrentAnchor(anchorIds)` (the one in view, following a heading that appears later; scrolled to the end, the one a
+jump focused, else the last one in view), `jumpTo(anchorId)` (any element, made focusable from script if it is not,
+scrolled at once under reduced motion), `useHeadingFocusMovesOn(anchorIds)` (focus on a heading that leaves goes to the
+next one still there), `OutlineLink` (a link marked and styled as the outline's, with its badges) and
+`outlineBadges(section)` (what the outline says beside a section).
 
 ```tsx
 <EventForm

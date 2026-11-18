@@ -198,7 +198,7 @@ describe('outlineOf', () => {
         expect(outline.sections[0].name).toBeUndefined()
     })
 
-    it('a named section with no fields is hidden', () => {
+    it('a named section with no fields is hidden and empty; one the rules hide is not empty', () => {
         const outline = outlineOf({
             formId: 'form1',
             sections: [{ id: 'labSecEmpty', name: 'Empty', fieldIds: [] }],
@@ -210,6 +210,13 @@ describe('outlineOf', () => {
             values: {},
         })
         expect(outline.sections[0].hidden).toBe(true)
+        expect(outline.sections[0].empty).toBe(true)
+        const hidden = outlineWith({
+            changes: { hiddenSections: new Map([['labSecPatnt', [RULE]]]) },
+        })
+        expect(
+            hidden.sections.map(({ hidden, empty }) => ({ hidden, empty }))[1]
+        ).toEqual({ hidden: true, empty: false })
     })
 })
 

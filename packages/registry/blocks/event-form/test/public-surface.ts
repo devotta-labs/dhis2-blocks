@@ -21,6 +21,8 @@ import {
     generateUid,
     jumpTo,
     IMPORT_PARAMS,
+    OutlineLink,
+    outlineBadges,
     reportIn,
     unplacedErrors,
     useCurrentAnchor,
@@ -88,6 +90,17 @@ export const useHostOutline = (anchorIds: string[]) => {
     useHeadingFocusMovesOn(anchorIds)
     return { current, jump: (anchorId: string) => jumpTo(anchorId) }
 }
+/** A host's own outline entry for a form's section, marked as the form's outline marks it. */
+export const hostOutlineLink = (
+    section: EventFormOutlineSection,
+    current: string | undefined
+): ReactNode =>
+    createElement(OutlineLink, {
+        targetId: section.anchorId,
+        current,
+        badges: outlineBadges(section),
+        children: section.name,
+    })
 /** A host that collects one form and sends it, under an enrolment it starts in the same import. */
 export const useCollectedForm = (props: EventFormProps) => {
     const controller = useEventFormController()

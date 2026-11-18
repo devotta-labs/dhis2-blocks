@@ -10,6 +10,8 @@ export interface EventFormOutlineSection {
     anchorId: string
     /** True when the rules hide the whole section, or it has no fields: either way it draws no heading. */
     hidden: boolean
+    /** True when the section has no fields at all, so no rule hides it. */
+    empty: boolean
     /** Rule messages shown in the section now. */
     warnings: number
     errors: number
@@ -72,6 +74,7 @@ export const outlineOf = ({
                 anchorId: sectionAnchorId(formId, id),
                 // A section with no fields shown has no heading to jump to.
                 hidden: shown.length === 0,
+                empty: fieldIds.length === 0,
                 warnings: count('warning'),
                 errors: count('error'),
                 missing: shown.filter(

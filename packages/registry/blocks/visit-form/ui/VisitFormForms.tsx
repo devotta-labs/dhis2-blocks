@@ -88,6 +88,7 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
         history,
         formNote,
         setOutline,
+        setUnfolded,
         values,
     } = useVisitFormContext()
     const controller = useEventFormController()
@@ -148,6 +149,11 @@ const Entry = ({ entry }: { entry: VisitEntry }) => {
         )?.key === key
     const title = entryTitle(entry)
     const shown = entry.open && !folded
+    useEffect(() => {
+        setUnfolded(key, shown)
+        // A removed form leaves with it.
+        return () => setUnfolded(key, false)
+    }, [setUnfolded, key, shown])
     const bodyId = `${formId}-${key}-body`
     const note = formNote?.({
         programId: program.id,

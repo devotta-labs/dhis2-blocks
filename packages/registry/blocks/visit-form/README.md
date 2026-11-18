@@ -113,6 +113,51 @@ the visit may be out of date:
 const { data: person } = useQuery(personRecordQueryOptions(client, personId))
 ```
 
+`VisitFormOutline` is a part for a long visit, not in the default children: it needs a column of its own, which only
+the host can lay out (the block draws nothing fixed or sticky). It is a `nav` named `This visit` listing, in page order,
+the host's `before` entries, each form by its heading with its named sections under it, marked as `EventFormOutline`
+marks them (`2 flags`, `3 left`, `To fix`, and the sections the rules hide named under them), then the host's `after`
+entries. A folded form lists only its heading. Each host entry is `{ id, label, targetId, badge? }`: `targetId` is the
+id of the element to jump to, a heading, and `badge` a short count or word beside the label. Pressing an entry scrolls
+its target to the top, smoothly unless the user prefers reduced motion, and moves focus to it; a folded form is
+unfolded first. The entry in view, across the forms and the host's entries, is `aria-current="location"`.
+
+```tsx
+<VisitForm
+    trackedEntityId={personId}
+    orgUnitId={clinicId}
+    date={date}
+    onDateChange={setDate}
+    className="max-w-5xl"
+>
+    <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <VisitFormOutline
+            before={[
+                {
+                    id: 'due',
+                    label: 'Due and overdue',
+                    targetId: 'due-heading',
+                    badge: '2',
+                },
+            ]}
+            after={[
+                { id: 'next', label: 'Next visits', targetId: 'next-heading' },
+            ]}
+            className="md:sticky md:top-4 md:self-start"
+        />
+        <div className="flex min-w-0 flex-col gap-6">
+            <VisitFormDate />
+            <DueList headingId="due-heading" />
+            <VisitFormForms />
+            <VisitFormAdd />
+            <NextVisits headingId="next-heading" />
+            <VisitFormFeedback />
+            <VisitFormActions />
+        </div>
+    </div>
+</VisitForm>
+```
+
 Parts: `VisitFormDate`, `VisitFormForms`, `VisitFormAdd`, `VisitFormFeedback` and `VisitFormActions`, in that order
 without children. `className` styles the container they share, and wins over its own classes. `VisitFormActions` shows **Cancel** when the host passes `onCancel`; leaving the visit, and asking
 about unsaved changes, is the host's navigation.

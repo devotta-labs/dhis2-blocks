@@ -1389,6 +1389,11 @@
                     "target": "@components/event-form/ui/LocationField.tsx"
                 },
                 {
+                    "path": "packages/registry/blocks/event-form/ui/OutlineLink.tsx",
+                    "type": "registry:file",
+                    "target": "@components/event-form/ui/OutlineLink.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/event-form/ui/Why.tsx",
                     "type": "registry:file",
                     "target": "@components/event-form/ui/Why.tsx"
@@ -3352,6 +3357,11 @@
                     "target": "@components/visit-form/ui/VisitFormForms.tsx"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormOutline.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormOutline.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/ui/context.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/context.ts"
@@ -3360,6 +3370,11 @@
                     "path": "packages/registry/blocks/visit-form/ui/contributions.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/contributions.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/unfolded.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/unfolded.ts"
                 },
                 {
                     "path": "packages/registry/blocks/visit-form/ui/useVisitForm.ts",

@@ -40,6 +40,8 @@ export const HERD = 'progHerd001'
 /** Every stage has the same two fields: a weight it needs, and a note. */
 export const WEIGHT = 'deWeight001'
 export const NOTE = 'deNote00001'
+/** Follow-up's second section, Remarks, holding the note. */
+export const REMARKS = 'secRemarks1'
 
 const access = { data: { write: true } }
 
@@ -99,7 +101,18 @@ export const PROGRAMS = [
                 {
                     id: 'secMeasure1',
                     displayName: 'Measurements',
-                    dataElements: [{ id: WEIGHT }, { id: NOTE }],
+                    dataElements: [{ id: WEIGHT }],
+                },
+                {
+                    id: REMARKS,
+                    displayName: 'Remarks',
+                    dataElements: [{ id: NOTE }],
+                },
+                // No fields: never drawn, and hidden by no rule.
+                {
+                    id: 'secReferra1',
+                    displayName: 'Referral',
+                    dataElements: [],
                 },
             ],
         }),
@@ -209,6 +222,37 @@ const RULES = {
         },
     ],
 }
+/** With `sectionRules`: Remarks hidden until a weight is given, and a weight over 100 flagged. */
+const SECTION_RULES = [
+    {
+        id: 'ruleRemark1',
+        name: 'Remarks after weighing',
+        displayName: 'Remarks after weighing',
+        condition: '!d2:hasValue(#{weight})',
+        programRuleActions: [
+            {
+                id: 'actnRemark1',
+                programRuleActionType: 'HIDESECTION',
+                programStageSection: { id: REMARKS },
+            },
+        ],
+    },
+    {
+        id: 'ruleHeavy01',
+        name: 'Heavy',
+        displayName: 'Heavy',
+        condition: '#{weight} > 100',
+        programRuleActions: [
+            {
+                id: 'actnHeavy01',
+                programRuleActionType: 'SHOWWARNING',
+                content: 'Heavy for her age',
+                displayContent: 'Heavy for her age',
+                dataElement: { id: WEIGHT },
+            },
+        ],
+    },
+]
 const VARIABLES = {
     programRuleVariables: [
         {
@@ -235,6 +279,8 @@ interface Served {
     unreadable?: string[]
     /** Another programme she is enrolled in. */
     alsoEnrolledIn?: string
+    /** Whether the `SECTION_RULES` apply too. */
+    sectionRules?: boolean
 }
 
 const bodySchema = z.object({
@@ -285,6 +331,7 @@ export const serve = ({
     rulesFail = false,
     unreadable = [],
     alsoEnrolledIn,
+    sectionRules = false,
 }: Served = {}) => {
     const requests: Request[] = []
     let release = () => {}
@@ -380,7 +427,9 @@ export const serve = ({
             if (rulesFail) {
                 throw new Error('Offline')
             }
-            return RULES
+            return sectionRules
+                ? { programRules: [...RULES.programRules, ...SECTION_RULES] }
+                : RULES
         }),
         programRuleVariables: answer(() => VARIABLES),
         constants: answer(() => ({ constants: [] })),

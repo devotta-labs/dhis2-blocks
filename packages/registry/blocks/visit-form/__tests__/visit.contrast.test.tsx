@@ -1,6 +1,8 @@
 import { page, userEvent } from 'vitest/browser'
 import { roleColour } from '../../../test/roleColour'
-import { addForm, editable, loaded, renderVisit } from './serve'
+import { VisitFormForms } from '../ui/VisitFormForms'
+import { VisitFormOutline } from '../ui/VisitFormOutline'
+import { addForm, editable, loaded, renderVisit, SCHEDULED } from './serve'
 
 describe('visit form with more contrast', () => {
     it('runs with more contrast', () => {
@@ -25,5 +27,38 @@ describe('visit form with more contrast', () => {
         })
         await expect.element(toForm).toBeVisible()
         expect(colour(toForm.element())).toBe(roleColour('primary'))
+    })
+
+    it("keeps the outline's links, counts, hidden line and current bar in their roles", async () => {
+        await renderVisit(
+            { sectionRules: true },
+            {
+                addEventId: SCHEDULED,
+                children: (
+                    <>
+                        <VisitFormOutline />
+                        <VisitFormForms />
+                    </>
+                ),
+            }
+        )
+        const nav = page.getByRole('navigation', { name: 'This visit' })
+        // Its heading is above the line a third of the way down.
+        const current = nav.getByRole('link', { name: 'Measurements 1 left' })
+        await expect
+            .element(current)
+            .toHaveAttribute('aria-current', 'location')
+        await expect.element(nav.getByText('1 left')).toBeVisible()
+        const colour = (element: Element) => getComputedStyle(element).color
+        expect(colour(current.element())).toBe(roleColour('foreground'))
+        expect(colour(nav.getByText('1 left').element())).toBe(
+            roleColour('foreground')
+        )
+        expect(colour(nav.getByText('Remarks hidden by rules').element())).toBe(
+            roleColour('muted-foreground')
+        )
+        expect(
+            getComputedStyle(current.element(), '::before').backgroundColor
+        ).toBe(roleColour('primary'))
     })
 })

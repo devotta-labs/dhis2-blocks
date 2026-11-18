@@ -17,7 +17,8 @@ const scrollParent = (element: Element) => {
 /**
  * Of the headings with these ids, in page order, the last one at or above a line a third of the way down the scroll
  * container: the one the reader is in. Before any has reached the line, the first. Scrolled to the end, where a short
- * last section cannot reach the line, the one in view that last took focus (a jump's), else the last one in view.
+ * last section cannot reach the line, the one in view that last took focus (a jump's), else the last one in view. A
+ * heading not on the page yet is followed once it appears.
  */
 export const useCurrentAnchor = (
     anchorIds: readonly string[]
@@ -26,14 +27,33 @@ export const useCurrentAnchor = (
     const [lastInView, setLastInView] = useState<string>()
     // The heading that last took focus, as a jump gives it.
     const jumped = useRef<string>(undefined)
+    // Bumped when a heading that was missing appears, to follow it too.
+    const [appeared, setAppeared] = useState(0)
     const key = anchorIds.join(' ')
     useEffect(() => {
         const headings = anchorIds.flatMap(
             (id) => document.getElementById(id) ?? []
         )
+        // A heading rendered later, such as once a host's query answers.
+        const missing = anchorIds.filter(
+            (id) => document.getElementById(id) === null
+        )
+        const appearing =
+            missing.length === 0
+                ? undefined
+                : new MutationObserver(() => {
+                      if (
+                          missing.some(
+                              (id) => document.getElementById(id) !== null
+                          )
+                      ) {
+                          setAppeared((count) => count + 1)
+                      }
+                  })
+        appearing?.observe(document.body, { childList: true, subtree: true })
         const [first] = headings
         if (first === undefined) {
-            return
+            return () => appearing?.disconnect()
         }
         const root = scrollParent(first)
         const box =
@@ -92,12 +112,13 @@ export const useCurrentAnchor = (
             observer.observe(heading)
         }
         return () => {
+            appearing?.disconnect()
             observer.disconnect()
             scroller.removeEventListener('scroll', atEnd)
             document.removeEventListener('focusin', focused)
         }
         // oxlint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for `anchorIds`, which may be a new array each render
-    }, [key])
+    }, [key, appeared])
     return (
         lastInView ??
         [...anchorIds].reverse().find((id) => passed.has(id)) ??

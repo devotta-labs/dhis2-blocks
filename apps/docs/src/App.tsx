@@ -146,6 +146,10 @@ const router = createBrowserRouter([
                         './pages/blocks/due-and-missed.mdx'
                     ),
                     docRoute(
+                        '/blocks/next-visits',
+                        './pages/blocks/next-visits.mdx'
+                    ),
+                    docRoute(
                         '/blocks/observation-cards',
                         './pages/blocks/observation-cards.mdx'
                     ),

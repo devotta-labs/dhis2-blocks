@@ -1,9 +1,10 @@
 import { lazy } from 'react'
 import chartDueSource from './due-and-missed/ChartDue.tsx?raw'
 import visitDueSource from './due-and-missed/VisitDue.tsx?raw'
+import visitNextSource from './next-visits/VisitNext.tsx?raw'
 import type { ExampleDefinition } from './registry'
 
-/** The Due and missed page's examples. */
+/** The Due and missed and Next visits pages' examples. */
 export const dueAndNextExamples = [
     {
         slug: 'due-and-missed/chart-due',
@@ -20,5 +21,13 @@ export const dueAndNextExamples = [
         Component: lazy(() => import('./due-and-missed/VisitDue')),
         source: visitDueSource,
         minHeight: 720,
+    },
+    {
+        slug: 'next-visits/visit-next',
+        title: 'Booking each programme’s next visit',
+        live: true,
+        Component: lazy(() => import('./next-visits/VisitNext')),
+        source: visitNextSource,
+        minHeight: 900,
     },
 ] as const satisfies readonly ExampleDefinition[]

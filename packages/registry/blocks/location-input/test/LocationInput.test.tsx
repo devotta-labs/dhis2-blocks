@@ -260,6 +260,47 @@ describe('what a host gives the field', () => {
             .toBe('Error: Geometry refused')
     })
 
+    it('refuses a paste it cannot read out loud, and keeps the area as it was', async () => {
+        const changed = vi.fn()
+        const screen = await render(
+            <LocationInput
+                label="Area"
+                capture="area"
+                value={{
+                    type: 'Polygon',
+                    coordinates: [
+                        [
+                            [-11.1, 8.1],
+                            [-11.2, 8.2],
+                            [-11.1, 8.2],
+                            [-11.1, 8.1],
+                        ],
+                    ],
+                }}
+                onChange={changed}
+                tiles={null}
+            />
+        )
+        const box = screen.getByRole('textbox', { name: 'Area' })
+        await expect.element(box).toHaveValue('6,120 ha')
+        paste(box.element(), '8.1, -11.1\n8.2, -11.2\nnorth of the well')
+        await expect
+            .element(
+                screen.getByText(
+                    'That is not a list of coordinates or a GeoJSON polygon'
+                )
+            )
+            .toBeVisible()
+        await expect
+            .poll(
+                () =>
+                    document.querySelector('[aria-live=assertive]')?.textContent
+            )
+            .toBe('That is not a list of coordinates or a GeoJSON polygon')
+        expect(changed).not.toHaveBeenCalled()
+        await expect.element(box).toHaveValue('6,120 ha')
+    })
+
     it('marks an area invalid on an error too', async () => {
         const screen = await render(
             <LocationInput

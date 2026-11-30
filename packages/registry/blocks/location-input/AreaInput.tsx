@@ -121,6 +121,11 @@ export const AreaInput = ({
         announce(i18n.t('Undone, {{count}} points', { count: previous.length }))
     }
 
+    const refuse = (text: string) => {
+        setProblem(text)
+        announce(text, 'assertive')
+    }
+
     const locate = () => {
         if (fix.finding) {
             if (fix.accuracyM === undefined) {
@@ -131,23 +136,17 @@ export const AreaInput = ({
         }
         setProblem(undefined)
         announce(i18n.t('Finding your location'))
-        fix.find(
-            (found) => {
-                const now = latest.current.ring
-                setLastFix(found)
-                change(
-                    [...now, found.position],
-                    i18n.t('Point {{number}} added, {{accuracy}}', {
-                        number: String(now.length + 1),
-                        accuracy: accuracyWords(found.accuracyM),
-                    })
-                )
-            },
-            (text) => {
-                setProblem(text)
-                announce(text, 'assertive')
-            }
-        )
+        fix.find((found) => {
+            const now = latest.current.ring
+            setLastFix(found)
+            change(
+                [...now, found.position],
+                i18n.t('Point {{number}} added, {{accuracy}}', {
+                    number: String(now.length + 1),
+                    accuracy: accuracyWords(found.accuracyM),
+                })
+            )
+        }, refuse)
     }
 
     const pasted = (event: ClipboardEvent<HTMLInputElement>) => {
@@ -155,14 +154,14 @@ export const AreaInput = ({
         event.preventDefault()
         const text = event.clipboardData.getData('text')
         if (pastedHoles(text)) {
-            setProblem(
+            refuse(
                 i18n.t('That area has holes. This field takes one boundary.')
             )
             return
         }
         const points = readPoints(text)
         if (points === undefined) {
-            setProblem(
+            refuse(
                 i18n.t('That is not a list of coordinates or a GeoJSON polygon')
             )
             return

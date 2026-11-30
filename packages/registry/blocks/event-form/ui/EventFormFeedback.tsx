@@ -3,16 +3,26 @@ import { Alert, AlertDescription } from '@/components/dhis2/ui/alert'
 import type { RuleMessage } from '@/components/program-rules'
 import { useEventFormContext } from './context'
 
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
-
 const said = ({ kind, text }: RuleMessage) => {
     switch (kind) {
         case 'error':
-            return i18n.t('Error: {{text}}', { ...AS_IS, text })
+            return i18n.t('Error: {{text}}', {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                text,
+            })
         case 'warning':
-            return i18n.t('Warning: {{text}}', { ...AS_IS, text })
+            return i18n.t('Warning: {{text}}', {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                text,
+            })
         default:
-            return i18n.t('On completing: {{text}}', { ...AS_IS, text })
+            return i18n.t('On completing: {{text}}', {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                text,
+            })
     }
 }
 
@@ -25,7 +35,12 @@ export const EventFormFeedback = () => {
             [label, value].filter(Boolean).join(' ')
         ),
         ...(rules.effects?.keyValuePairs ?? []).map(({ label, value }) =>
-            i18n.t('{{label}}: {{value}}', { ...AS_IS, label, value })
+            i18n.t('{{label}}: {{value}}', {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                label,
+                value,
+            })
         ),
     ]
     if (lines.length === 0) {

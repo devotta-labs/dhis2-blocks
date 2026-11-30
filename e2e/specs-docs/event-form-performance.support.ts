@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Locator, Page, TestInfo } from '@playwright/test'
 import { z } from 'zod'
-import { expect } from './fixtures'
+import { expect } from './docs.fixture'
 import type { ProbeName, Stamp } from './event-form-performance.instrument'
 
 /** Shared by the event form performance specs: opening the lab, timing inputs, statistics, budgets and the report. */

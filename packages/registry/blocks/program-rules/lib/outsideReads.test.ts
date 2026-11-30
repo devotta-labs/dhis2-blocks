@@ -1,5 +1,5 @@
 import * as engine from '@dhis2/rule-engine'
-import { rmnchInput, rmnchMetadata } from '../__tests__/rmnch'
+import { rmnchInput, rmnchMetadata } from '../test/rmnch'
 import { buildRuleContext } from './buildContext'
 import { outsideReads } from './outsideReads'
 

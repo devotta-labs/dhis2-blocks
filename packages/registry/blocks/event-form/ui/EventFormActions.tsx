@@ -17,8 +17,6 @@ import { Button } from '@/components/dhis2/ui/button'
 import { EVENT_DATE, LOCATION } from '../lib/validate'
 import { failedAttempt, useEventFormContext } from './context'
 
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
-
 const keepFocus = (event: MouseEvent) => event.preventDefault()
 const commitField = (event: MouseEvent<HTMLButtonElement>) =>
     event.currentTarget.focus()
@@ -43,7 +41,12 @@ const ToField = ({ fieldId, text }: { fieldId: string; text: string }) => {
                 document.getElementById(`${formId}-${fieldId}`)?.focus()
             }
         >
-            {i18n.t('{{label}}: {{text}}', { ...AS_IS, label, text })}
+            {i18n.t('{{label}}: {{text}}', {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                label,
+                text,
+            })}
         </Button>
     )
 }

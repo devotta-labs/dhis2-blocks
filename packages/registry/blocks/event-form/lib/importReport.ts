@@ -76,8 +76,6 @@ const holding = (
 
 type ErrorReport = ImportReport['validationReport']['errorReports'][number]
 
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
-
 const argObject = z.object({ uid: z.string(), name: z.string() })
 const argName = (arg: string) => {
     try {
@@ -105,7 +103,11 @@ const plainly = (
     if (errorCode === 'E1091' && name(second) !== undefined) {
         sentence = i18n.t(
             'You do not have access to enter data for {{program}}.',
-            { ...AS_IS, program: name(second) }
+            {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                program: name(second),
+            }
         )
     } else if (
         errorCode === 'E1029' &&
@@ -113,20 +115,26 @@ const plainly = (
         name(second) !== undefined
     ) {
         sentence = i18n.t('{{orgUnit}} is not set up for {{program}}.', {
-            ...AS_IS,
+            nsSeparator: '::',
+            interpolation: { escapeValue: false },
             orgUnit: name(first),
             program: name(second),
         })
     } else if (errorCode === 'E1000' && name(second) !== undefined) {
         sentence = i18n.t(
             'You do not have access to enter data at {{orgUnit}}.',
-            { ...AS_IS, orgUnit: name(second) }
+            {
+                nsSeparator: '::',
+                interpolation: { escapeValue: false },
+                orgUnit: name(second),
+            }
         )
     }
     return sentence === undefined
         ? message
         : i18n.t('{{sentence}} ({{code}})', {
-              ...AS_IS,
+              nsSeparator: '::',
+              interpolation: { escapeValue: false },
               sentence,
               code: errorCode,
           })

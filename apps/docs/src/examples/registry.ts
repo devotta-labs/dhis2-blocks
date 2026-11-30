@@ -1,5 +1,9 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import calendarVisitsSource from './calendar/CalendarVisits.tsx?raw'
+import orgUnitSelectorSidebarSource from './org-unit-switcher/OrgUnitSwitcherSidebar.tsx?raw'
+import orgUnitSelectorStatesSource from './org-unit-switcher/OrgUnitSwitcherStates.tsx?raw'
+import orgUnitSelectorStubSource from './org-unit-switcher/stubClient.ts?raw'
+import { OrgUnitSwitcherSidebarPlaceholder } from './org-unit-switcher/OrgUnitSwitcherPlaceholders'
 import contextSelectorBasicSource from './context-selector/ContextSelectorBasic.tsx?raw'
 import contextSelectorStatesSource from './context-selector/ContextSelectorStates.tsx?raw'
 import valueInputFormSource from './dhis2-value-input/ValueInputForm.tsx?raw'
@@ -35,18 +39,17 @@ import popoverDetailsSource from './ui/PopoverDetails.tsx?raw'
 import radioGroupDescriptionSource from './ui/RadioGroupDescription.tsx?raw'
 import radioGroupOutcomeSource from './ui/RadioGroupOutcome.tsx?raw'
 import selectPeriodSource from './ui/SelectPeriod.tsx?raw'
+import sidebarAppSource from './ui/SidebarApp.tsx?raw'
 import spinnerSizesSource from './ui/SpinnerSizes.tsx?raw'
 import switchSettingsSource from './ui/SwitchSettings.tsx?raw'
 import tableRecordsSource from './ui/TableRecords.tsx?raw'
 import textareaNotesSource from './ui/TextareaNotes.tsx?raw'
 import toggleGroupViewSource from './ui/ToggleGroupView.tsx?raw'
 import tooltipHintSource from './ui/TooltipHint.tsx?raw'
-import sidebarBasicSource from './sidebar/SidebarBasic.tsx?raw'
 import { TimelinePlaceholder } from './timeline/TimelinePlaceholder'
 import timelineCaseHistorySource from './timeline/TimelineCaseHistory.tsx?raw'
 import timelineEntryPartsSource from './timeline/TimelineEntryParts.tsx?raw'
 import timelineOwnDataSource from './timeline/TimelineOwnData.tsx?raw'
-import sidebarControlledSource from './sidebar/SidebarControlled.tsx?raw'
 import spreadsheetTargetsSource from './spreadsheet/TargetsGrid.tsx?raw'
 import trackerDataEntryCohortAncSource from './tracker-data-entry/CohortAncRegister.tsx?raw'
 import trackerDataEntryEventProgramSource from './tracker-data-entry/EventProgramGrid.tsx?raw'
@@ -98,20 +101,12 @@ const examples = [
         minHeight: 640,
     },
     {
-        slug: 'sidebar/basic',
-        title: 'Sidebar navigation',
+        slug: 'sidebar/app',
+        title: 'App navigation',
         live: false,
-        Component: lazy(() => import('./sidebar/SidebarBasic')),
-        source: sidebarBasicSource,
-        minHeight: 680,
-    },
-    {
-        slug: 'sidebar/controlled',
-        title: 'Controlled sidebar',
-        live: false,
-        Component: lazy(() => import('./sidebar/SidebarControlled')),
-        source: sidebarControlledSource,
-        minHeight: 360,
+        Component: lazy(() => import('./ui/SidebarApp')),
+        source: sidebarAppSource,
+        minHeight: 600,
     },
     {
         slug: 'working-list/default',
@@ -191,6 +186,34 @@ const examples = [
         Component: lazy(() => import('./timeline/TimelineEntryParts')),
         source: timelineEntryPartsSource,
         minHeight: 260,
+    },
+    {
+        slug: 'org-unit-switcher/sidebar',
+        title: 'Organisation unit switcher in a sidebar',
+        live: true,
+        Component: lazy(
+            () => import('./org-unit-switcher/OrgUnitSwitcherSidebar')
+        ),
+        source: orgUnitSelectorSidebarSource,
+        minHeight: 320,
+        Placeholder: OrgUnitSwitcherSidebarPlaceholder,
+    },
+    {
+        slug: 'org-unit-switcher/states',
+        title: 'One clinic and a few clinics, named by the app',
+        live: false,
+        Component: lazy(
+            () => import('./org-unit-switcher/OrgUnitSwitcherStates')
+        ),
+        source: orgUnitSelectorStatesSource,
+        sourceFiles: [
+            {
+                name: 'OrgUnitSwitcherStates.tsx',
+                code: orgUnitSelectorStatesSource,
+            },
+            { name: 'stubClient.ts', code: orgUnitSelectorStubSource },
+        ],
+        minHeight: 220,
     },
     {
         slug: 'context-selector/basic',
@@ -517,5 +540,6 @@ const examples = [
 
 export type ExampleSlug = (typeof examples)[number]['slug']
 
-export const getExample = (slug: string): ExampleDefinition | undefined =>
-    examples.find((example) => example.slug === slug)
+export const getExample: (slug: string) => ExampleDefinition | undefined = (
+    slug
+) => examples.find((example) => example.slug === slug)

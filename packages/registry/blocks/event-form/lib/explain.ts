@@ -10,7 +10,6 @@ import type {
     RuleReason,
 } from '@/components/program-rules'
 
-const AS_IS = { escapeValue: false }
 const SHOWN_REASONS = 3
 
 /** How the form shows a value in its explanations: in the system's calendar, an org unit by its name. */
@@ -35,19 +34,31 @@ export const displayWith = (
 
 /** What names an answer a rule read: its label, and where it came from when that is outside the form. */
 export const reasonLabel = ({ label, from }: RuleReason) => {
-    const options = { label, interpolation: AS_IS }
     if (from === undefined) {
         return label
     }
     if (from.kind === 'enrollment') {
-        return i18n.t('{{label}} (from the enrolment)', options)
+        return i18n.t('{{label}} (from the enrolment)', {
+            label,
+            interpolation: { escapeValue: false },
+        })
     }
     if (from.previous) {
-        return i18n.t('{{label}} (previous event)', options)
+        return i18n.t('{{label}} (previous event)', {
+            label,
+            interpolation: { escapeValue: false },
+        })
     }
     return from.stage === undefined
-        ? i18n.t('{{label}} (another event)', options)
-        : i18n.t('{{label}} ({{stage}})', { ...options, stage: from.stage })
+        ? i18n.t('{{label}} (another event)', {
+              label,
+              interpolation: { escapeValue: false },
+          })
+        : i18n.t('{{label}} ({{stage}})', {
+              label,
+              interpolation: { escapeValue: false },
+              stage: from.stage,
+          })
 }
 
 const listOf = (items: string[]) =>
@@ -60,12 +71,12 @@ const reasonsOf = (because: Blame['because']) => {
         return value === undefined
             ? i18n.t('{{label}} is not answered', {
                   label,
-                  interpolation: AS_IS,
+                  interpolation: { escapeValue: false },
               })
             : i18n.t('{{label}} is {{value}}', {
                   label,
                   value,
-                  interpolation: AS_IS,
+                  interpolation: { escapeValue: false },
               })
     })
     const more = because.length - SHOWN_REASONS
@@ -78,22 +89,43 @@ const reasonsOf = (because: Blame['because']) => {
 
 const ruleSentence = (blame: Blame, label: string) => {
     const rule = blame.ruleName
-    const options = { rule, label, interpolation: AS_IS }
     switch (blame.effect) {
         case 'assigned':
             return blame.value === undefined
-                ? i18n.t('Cleared by rule "{{rule}}"', options)
-                : i18n.t('Set by rule "{{rule}}"', options)
+                ? i18n.t('Cleared by rule "{{rule}}"', {
+                      rule,
+                      label,
+                      interpolation: { escapeValue: false },
+                  })
+                : i18n.t('Set by rule "{{rule}}"', {
+                      rule,
+                      label,
+                      interpolation: { escapeValue: false },
+                  })
         case 'required':
-            return i18n.t('Required by rule "{{rule}}"', options)
+            return i18n.t('Required by rule "{{rule}}"', {
+                rule,
+                label,
+                interpolation: { escapeValue: false },
+            })
         case 'options':
-            return i18n.t('Some options removed by rule "{{rule}}"', options)
+            return i18n.t('Some options removed by rule "{{rule}}"', {
+                rule,
+                label,
+                interpolation: { escapeValue: false },
+            })
         case 'message':
-            return i18n.t('Said by rule "{{rule}}"', options)
+            return i18n.t('Said by rule "{{rule}}"', {
+                rule,
+                label,
+                interpolation: { escapeValue: false },
+            })
         case 'hidden':
         case 'sectionHidden':
             return i18n.t('{{label}}: hidden by rule "{{rule}}"', {
-                ...options,
+                rule,
+                label,
+                interpolation: { escapeValue: false },
                 nsSeparator: '::',
             })
     }
@@ -107,31 +139,40 @@ export const blameLine = (blame: Blame, label: string) => {
             : i18n.t('{{sentence}} because {{reasons}}', {
                   sentence: ruleSentence(blame, label),
                   reasons: reasonsOf(blame.because),
-                  interpolation: AS_IS,
+                  interpolation: { escapeValue: false },
               })
     const hidden = blame.effect === 'hidden' || blame.effect === 'sectionHidden'
     if (!hidden || blame.value === undefined) {
         return sentence
     }
-    const options = { sentence, value: blame.value, interpolation: AS_IS }
     return blame.stored
         ? i18n.t(
               '{{sentence}}. Your answer "{{value}}" will be removed when you save.',
-              options
+              {
+                  sentence,
+                  value: blame.value,
+                  interpolation: { escapeValue: false },
+              }
           )
         : i18n.t(
               '{{sentence}}. Your answer "{{value}}" is not saved while it is hidden.',
-              options
+              {
+                  sentence,
+                  value: blame.value,
+                  interpolation: { escapeValue: false },
+              }
           )
 }
 
 const leadOf = (blame: Blame) => {
-    const options = { value: blame.value, interpolation: AS_IS }
     switch (blame.effect) {
         case 'assigned':
             return blame.value === undefined
                 ? i18n.t('Cleared')
-                : i18n.t('Set to {{value}}', options)
+                : i18n.t('Set to {{value}}', {
+                      value: blame.value,
+                      interpolation: { escapeValue: false },
+                  })
         case 'required':
             return i18n.t('Required')
         case 'options':
@@ -151,7 +192,7 @@ export const blameLead = (blame: Blame) =>
         : i18n.t('{{lead}} because {{reasons}}.', {
               lead: leadOf(blame),
               reasons: reasonsOf(blame.because),
-              interpolation: AS_IS,
+              interpolation: { escapeValue: false },
           })
 
 /**
@@ -178,11 +219,16 @@ export const ruleChanges = (
 ) =>
     [...context.form.fields.values()]
         .flatMap(({ id, label }) => {
-            const options = { label, interpolation: AS_IS }
             if (after.hidden.has(id) !== before.hidden.has(id)) {
                 return after.hidden.has(id)
-                    ? i18n.t('{{label}} hidden.', options)
-                    : i18n.t('{{label}} shown.', options)
+                    ? i18n.t('{{label}} hidden.', {
+                          label,
+                          interpolation: { escapeValue: false },
+                      })
+                    : i18n.t('{{label}} shown.', {
+                          label,
+                          interpolation: { escapeValue: false },
+                      })
             }
             if (after.hidden.has(id)) {
                 return []
@@ -191,8 +237,14 @@ export const ruleChanges = (
             if (after.required.has(id) !== before.required.has(id)) {
                 said.push(
                     after.required.has(id)
-                        ? i18n.t('{{label}} required.', options)
-                        : i18n.t('{{label}} not required.', options)
+                        ? i18n.t('{{label}} required.', {
+                              label,
+                              interpolation: { escapeValue: false },
+                          })
+                        : i18n.t('{{label}} not required.', {
+                              label,
+                              interpolation: { escapeValue: false },
+                          })
                 )
             }
             const assigned = after.assigned.get(id)
@@ -202,9 +254,13 @@ export const ruleChanges = (
             ) {
                 said.push(
                     assigned.value === undefined
-                        ? i18n.t('{{label}} cleared.', options)
+                        ? i18n.t('{{label}} cleared.', {
+                              label,
+                              interpolation: { escapeValue: false },
+                          })
                         : i18n.t('{{label}} set to {{value}}.', {
-                              ...options,
+                              label,
+                              interpolation: { escapeValue: false },
                               value: fieldDisplay(id, assigned.value, context),
                           })
                 )

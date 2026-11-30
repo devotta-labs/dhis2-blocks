@@ -11,15 +11,13 @@ export interface OptionScope {
     calendar: Dhis2Calendar
 }
 
-const AS_IS = { interpolation: { escapeValue: false } }
-
 const optionProblem = (
     option: CategoryOption,
     { orgUnits, eventDate, calendar }: OptionScope
 ) => {
     if (!option.canWrite) {
         return i18n.t('You cannot enter data for {{option}}', {
-            ...AS_IS,
+            interpolation: { escapeValue: false },
             option: option.name,
         })
     }
@@ -28,14 +26,14 @@ const optionProblem = (
         !option.orgUnitIds.some((id) => orgUnits.has(id))
     ) {
         return i18n.t('{{option}} is not used at this org unit', {
-            ...AS_IS,
+            interpolation: { escapeValue: false },
             option: option.name,
         })
     }
     const start = option.startDate && storedDay(option.startDate)
     if (eventDate && start && eventDate < start) {
         return i18n.t('{{option}} starts on {{date}}', {
-            ...AS_IS,
+            interpolation: { escapeValue: false },
             option: option.name,
             date: formatCalendarDate(start, calendar),
         })
@@ -43,7 +41,7 @@ const optionProblem = (
     const end = option.endDate && storedDay(option.endDate)
     if (eventDate && end && eventDate > end) {
         return i18n.t('{{option}} ended on {{date}}', {
-            ...AS_IS,
+            interpolation: { escapeValue: false },
             option: option.name,
             date: formatCalendarDate(end, calendar),
         })

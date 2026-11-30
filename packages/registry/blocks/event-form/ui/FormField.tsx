@@ -13,8 +13,6 @@ import { Why } from './Why'
 
 type Message = NonNullable<ValueInputProps['messages']>[number]
 
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
-
 const FILE_TYPES = new Set(['FILE_RESOURCE', 'IMAGE'])
 
 /** Everything one field shows, so a field renders only when its own part of the form changes. */
@@ -84,7 +82,11 @@ export const fieldModel = (
         } else {
             messages.push({
                 tone: 'info',
-                text: i18n.t('On completing: {{text}}', { ...AS_IS, text }),
+                text: i18n.t('On completing: {{text}}', {
+                    nsSeparator: '::',
+                    interpolation: { escapeValue: false },
+                    text,
+                }),
             })
         }
     }

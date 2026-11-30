@@ -8,13 +8,10 @@ import {
 } from '../api/metadata'
 import type { WorkingListSystemInfo } from '../api/systemInfo'
 import type { WorkingListConfiguration as InternalConfiguration } from '../domain/model'
-import {
-    workingListPageQueryOptions,
-    type WorkingListPage,
-} from '../query/fetchers'
+import { workingListPageQueryOptions } from '../query/fetchers'
 import { workingListQueryKeys } from '../query/keys'
 import type { FilterSerializationContext } from '../registry/valueTypes'
-import type { WorkingListTranslate } from '../ui/WorkingListText'
+
 import type {
     WorkingListConfiguration,
     WorkingListMeta,
@@ -40,7 +37,7 @@ interface UseWorkingListResultsOptions {
     serializationContext?: FilterSerializationContext
     systemInfo?: WorkingListSystemInfo
     locale: string
-    translate: WorkingListTranslate
+
     online: boolean
     stagePagination: (next: WorkingListPagination) => void
     store: WorkingListProviderStore
@@ -63,7 +60,6 @@ export const useWorkingListResults = ({
     serializationContext,
     systemInfo,
     locale,
-    translate,
     online,
     stagePagination,
     store,
@@ -90,11 +86,10 @@ export const useWorkingListResults = ({
                   capabilities,
                   fields,
                   serializationContext,
-                  translate,
               })
             : {
                   queryKey: [...workingListQueryKeys.all, 'records', 'idle'],
-                  queryFn: (): Promise<WorkingListPage> =>
+                  queryFn: () =>
                       Promise.reject(new Error('Results are not ready')),
               }),
         enabled: Boolean(resolvedConfiguration && fields),
@@ -108,7 +103,6 @@ export const useWorkingListResults = ({
         fields,
         systemInfo,
         locale,
-        translate,
     })
     const pageError = pageData && !online ? undefined : pageQuery.error
     const resultsError = pageError || references.error || undefined

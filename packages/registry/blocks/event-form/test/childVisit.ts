@@ -178,11 +178,7 @@ const option = (
 /** Where the Child visit org unit sits: what `organisationUnits/labOrgUnit1?fields=path` answers. */
 export const CHILD_VISIT_PATH = '/labCountry1/labDistrct1/labOrgUnit1'
 
-/**
- * A combination of two categories, Funding and Outreach type. NGO partner is limited to the org unit's district, Donor
- * project to another org unit, Pilot grant ended, Mobile clinic starts in 2026, and Campaign the user cannot write to.
- */
-export const CHILD_VISIT_COMBO = {
+const CHILD_VISIT_COMBO = {
     id: 'labCatCombo',
     isDefault: false,
     categories: [

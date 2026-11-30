@@ -1,7 +1,7 @@
 import { ErrorAlert } from '@/components/dhis2/ui/alert'
 import { Button } from '@/components/dhis2/ui/button'
 import React, { Component, type ErrorInfo, type ReactNode } from 'react'
-import i18n from '../../i18n'
+import i18n from '@dhis2/d2-i18n'
 
 interface ErrorBoundaryProps {
     children: ReactNode
@@ -17,13 +17,12 @@ export class ErrorBoundary extends Component<
 > {
     state: ErrorBoundaryState = {}
 
-    static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    static getDerivedStateFromError(error: Error) {
         return { error }
     }
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-        // Contract failures are intentionally visible during development. Avoid
-        // logging response payloads: the error and component stack are enough.
+        // WARNING: Keep DHIS2 response payloads out of logs. Log the error and component stack only.
         console.error(error, errorInfo.componentStack)
     }
 

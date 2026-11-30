@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import { ErrorAlert } from '@/components/dhis2/ui/alert'
 import { SharingDialog } from '@dhis2/ui'
 import React, { type ComponentProps, type ComponentType } from 'react'
@@ -5,7 +6,6 @@ import {
     getSharingType,
     type NormalizedSavedWorkingList,
 } from '../../../../api/savedLists'
-import { useWorkingListText } from '../../../WorkingListText'
 
 type SharingDialogCompatProps = Omit<
     ComponentProps<typeof SharingDialog>,
@@ -15,7 +15,6 @@ type SharingDialogCompatProps = Omit<
 }
 
 // SAFETY: DHIS2 servers require trackedEntityInstanceFilter for this metadata
-// type, while @dhis2/ui 10.17 exposes the narrower trackedEntityFilter union.
 const SharingDialogCompat =
     SharingDialog as ComponentType<SharingDialogCompatProps>
 
@@ -34,9 +33,6 @@ export const WorkingListSharingDialog = ({
     onError,
     onSave,
 }: WorkingListSharingDialogProps) => {
-    const t = useWorkingListText()
-    const i18n = { t }
-
     return (
         <>
             {error && (

@@ -49,11 +49,6 @@ export interface CellFormattingContext {
     formatNumber?: (value: number, valueType: Dhis2ValueType) => string
 }
 
-/**
- * Client-side value for FILE_RESOURCE and IMAGE cells, mirroring the Capture
- * app: the fileResource UID plus tracker-scoped download URLs. Display names
- * are resolved separately via resolveFileResourceName.
- */
 const WorkingListFileValueSchema = z.object({
     id: z.string(),
     url: z.string(),
@@ -62,7 +57,6 @@ const WorkingListFileValueSchema = z.object({
 
 export type WorkingListFileValue = z.infer<typeof WorkingListFileValueSchema>
 
-/** Client-side value for the assigned-user column, mirroring the Capture app. */
 const WorkingListUserValueSchema = z.object({
     id: z.string(),
     name: z.string(),
@@ -73,7 +67,6 @@ const WorkingListUserValueSchema = z.object({
 
 export type WorkingListUserValue = z.infer<typeof WorkingListUserValueSchema>
 
-/** Parses the raw tracker values accepted by registry formatting and decoding. */
 const WorkingListRawValueSchema = z.union([
     z.string(),
     z.number().finite(),
@@ -151,26 +144,10 @@ export interface ValueTypeDefinition {
     ): FilterValue
 }
 
-const interpolateTemplate = (
-    template: string,
-    values?: Record<string, string | number>
-) =>
-    template.replace(/\{\{(\w+)\}\}/g, (match, key: string) =>
-        values && key in values ? String(values[key]) : match
-    )
-
-/**
- * A server value failed its value-type contract. Carries the untranslated
- * message template and values so consumers can localize the message.
- */
+/** A server value failed its value-type contract. */
 export class ValueParseError extends Error {
-    readonly template: string
-    readonly values?: Record<string, string | number>
-
-    constructor(template: string, values?: Record<string, string | number>) {
-        super(interpolateTemplate(template, values))
+    constructor(message: string) {
+        super(message)
         this.name = 'ValueParseError'
-        this.template = template
-        this.values = values
     }
 }

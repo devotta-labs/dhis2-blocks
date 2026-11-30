@@ -44,7 +44,6 @@ test('an age is typed as a date of birth in the system calendar and date format,
         ok: true,
         value: '2020-02-29',
     })
-    // The format of the system, as for any date.
     expect(parseTyped(age, '2020-02-29', dayFirst)).toMatchObject({
         ok: false,
         problem: { message: 'Enter a valid date' },
@@ -253,7 +252,6 @@ test.each([
     ['INTEGER_ZERO_OR_POSITIVE', 'numeric'],
     ['PERCENTAGE', 'decimal'],
     ['UNIT_INTERVAL', 'decimal'],
-    // Phone keypads for numeric and decimal input have no minus key.
     ['INTEGER', undefined],
     ['INTEGER_NEGATIVE', undefined],
     ['NUMBER', undefined],

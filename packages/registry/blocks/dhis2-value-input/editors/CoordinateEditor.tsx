@@ -18,6 +18,11 @@ type Texts = Record<Axis, string>
 
 const AXES: ReadonlyArray<Axis> = ['latitude', 'longitude']
 
+const rangeMessage = (axis: Axis) =>
+    axis === 'latitude'
+        ? i18n.t('Enter a latitude between -90 and 90')
+        : i18n.t('Enter a longitude between -180 and 180')
+
 const DECIMAL_COMMA = /^\s*-?\d+,\d+\s*$/
 
 const wholeIn = (text: string, settings: ValueSettings) => {
@@ -57,7 +62,6 @@ const read = (texts: Texts, settings: ValueSettings) => {
     }
 }
 
-/** The two fields' texts, each change reported; a refused save marks the fields that are wrong. */
 const useCoordinate = ({
     value,
     settings,
@@ -65,11 +69,6 @@ const useCoordinate = ({
     report,
 }: Pick<PopupEditorProps, 'value' | 'settings' | 'save' | 'report'>) => {
     const id = useId()
-    const messages = {
-        latitude: i18n.t('Enter a latitude between -90 and 90'),
-        longitude: i18n.t('Enter a longitude between -180 and 180'),
-    }
-    // The stored value is [lng,lat]; one that is not shows empty fields.
     const [texts, setTexts] = useState<Texts>(() => {
         const read = value === undefined ? undefined : parseCoordinate(value)
         return {
@@ -77,7 +76,6 @@ const useCoordinate = ({
             longitude: read?.longitude ?? '',
         }
     })
-    // The fields a refused save found wrong, until the next change.
     const [shown, setShown] = useState<ReadonlyArray<Axis>>([])
     const [beforeFill, setBeforeFill] = useState<Texts>()
 
@@ -90,8 +88,7 @@ const useCoordinate = ({
             wrong.length === 0
                 ? undefined
                 : {
-                      message: messages[wrong[0]],
-                      // As a coordinate is typed in a cell or pasted.
+                      message: rangeMessage(wrong[0]),
                       text: `${next.latitude.trim()}, ${next.longitude.trim()}`,
                   }
         )
@@ -135,12 +132,11 @@ const useCoordinate = ({
         setShown(wrong)
         document.getElementById(`${id}-${wrong[0]}`)?.focus()
     }
-    return { id, messages, texts, shown, change, paste, undo, spread, commit }
+    return { id, texts, shown, change, paste, undo, spread, commit }
 }
 
-/** One axis: its label, its field, and the message of a refused save. Classes size it for a dialog or a form. */
 const CoordinateAxis = ({
-    editor: { id, messages, texts, shown, change, paste, undo, spread, commit },
+    editor: { id, texts, shown, change, paste, undo, spread, commit },
     axis,
     describedBy,
     invalid = false,
@@ -156,18 +152,15 @@ const CoordinateAxis = ({
     inputClassName?: string
     problemClassName: string
 }) => {
-    const labels = {
-        latitude: i18n.t('Latitude'),
-        longitude: i18n.t('Longitude'),
-    }
     const wrong = shown.includes(axis)
     return (
         <div className={cn('flex flex-col gap-1', className)}>
-            <Label htmlFor={`${id}-${axis}`}>{labels[axis]}</Label>
+            <Label htmlFor={`${id}-${axis}`}>
+                {axis === 'latitude' ? i18n.t('Latitude') : i18n.t('Longitude')}
+            </Label>
             <Input
                 id={`${id}-${axis}`}
                 value={texts[axis]}
-                // Signed decimals, in order on a right-to-left page too.
                 dir="ltr"
                 autoComplete="off"
                 spellCheck={false}
@@ -191,7 +184,7 @@ const CoordinateAxis = ({
                     role="alert"
                     className={cn('text-dhis2-destructive', problemClassName)}
                 >
-                    {messages[axis]}
+                    {rangeMessage(axis)}
                 </p>
             ) : null}
         </div>

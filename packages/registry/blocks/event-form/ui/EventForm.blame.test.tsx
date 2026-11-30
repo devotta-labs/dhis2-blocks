@@ -147,9 +147,9 @@ test('a field hidden by a rule is listed, closed until pressed, at the end of it
 test('a field shown again is not marked, and its showing is said', async () => {
     await open()
     await userEvent.click(radio('Male'))
-    await expect.element(radio('Yes')).not.toBeInTheDocument()
+    await expect.element(button('Yes')).not.toBeInTheDocument()
     await userEvent.click(radio('Female'))
-    await expect.element(radio('Yes')).toBeVisible()
+    await expect.element(button('Yes')).toBeVisible()
     expect(
         page.getByRole('button', { name: /Pregnant: why$/ }).query()
     ).toBeNull()

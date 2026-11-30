@@ -1,9 +1,10 @@
+import i18n from '@dhis2/d2-i18n'
 import { CalendarInput } from '@dhis2/ui'
 import { IconCross16 } from '@dhis2/ui-icons'
 import React, { useState } from 'react'
 import type { z } from 'zod'
 import { toMultiCalendarIdentifier } from '../../registry/transformers'
-import { useWorkingListText } from '../WorkingListText'
+
 import {
     CalendarSelectionSchema,
     type CalendarValidationFeedback,
@@ -27,7 +28,6 @@ export const CalendarRangeFields = ({
     calendarContext: FilterCalendarContext
     onChange: (start: string | undefined, end: string | undefined) => void
 }) => {
-    const translate = useWorkingListText()
     const calendar = toMultiCalendarIdentifier(calendarContext.calendar)
     const [startValidation, setStartValidation] =
         useState<CalendarValidationFeedback>()
@@ -54,10 +54,6 @@ export const CalendarRangeFields = ({
         )
     }
 
-    // CalendarInput's own `clearable` renders a boxed "Clear" text button;
-    // we render a compact icon inside the input instead. It clears the
-    // committed selection along with the visible text (the input syncs to
-    // the `date` prop).
     const clearButton = (position: 'start' | 'end') => {
         const validation =
             position === 'start' ? startValidation : endValidation
@@ -70,8 +66,8 @@ export const CalendarRangeFields = ({
                         : ''
                 }`}
                 data-test={`date-range-${position}-clear`}
-                aria-label={translate('Clear')}
-                title={translate('Clear')}
+                aria-label={i18n.t('Clear')}
+                title={i18n.t('Clear')}
                 onClick={() =>
                     handleSelection(
                         null,

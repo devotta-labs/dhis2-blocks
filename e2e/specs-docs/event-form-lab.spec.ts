@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test } from './docs.fixture'
 
 test.describe('event form lab', () => {
     test('says what a rule read outside the form, and where it came from, as text', async ({

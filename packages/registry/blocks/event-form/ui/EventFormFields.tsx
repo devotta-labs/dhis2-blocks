@@ -13,8 +13,6 @@ import { AreaField, LocationField } from './LocationField'
 
 const DATE: Field = { valueType: 'DATE' }
 
-const AS_IS = { interpolation: { escapeValue: false } }
-
 const hiddenTitle = (count: number) =>
     count === 1
         ? i18n.t('{{count}} question hidden by rules', { count })
@@ -120,7 +118,7 @@ export const EventFormFields = () => {
                             key={section.id}
                             formId={formId}
                             title={i18n.t('"{{section}}" hidden by rules', {
-                                ...AS_IS,
+                                interpolation: { escapeValue: false },
                                 section: section.name,
                             })}
                             hidden={[

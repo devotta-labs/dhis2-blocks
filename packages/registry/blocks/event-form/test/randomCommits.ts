@@ -24,9 +24,9 @@ import {
     RMNCH,
     rmnchInput,
     rmnchResponses,
-} from '@/components/program-rules/__tests__/rmnch'
-import rmnchEnrollment from '@/components/program-rules/__tests__/fixtures/rmnch/enrollment.json'
-import rmnchStages from '@/components/tracker-data-entry/sources/__tests__/fixtures/rmnch-program.json'
+} from '@/components/program-rules/test/rmnch'
+import rmnchEnrollment from '@/components/program-rules/test/fixtures/rmnch/enrollment.json'
+import rmnchStages from '@/components/tracker-data-entry/sources/test/fixtures/rmnch-program.json'
 import {
     CHILD_VISIT,
     CHILD_VISIT_RULES,

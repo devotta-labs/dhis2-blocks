@@ -1,10 +1,6 @@
 import * as engine from '@dhis2/rule-engine'
 import { Result } from 'better-result'
-import {
-    currentEventVariable,
-    programMetadata,
-    rule,
-} from '../__tests__/metadata'
+import { currentEventVariable, programMetadata, rule } from '../test/metadata'
 import { buildRuleContext } from './buildContext'
 import { evaluateEventRules } from './evaluate'
 import { runRules, settleRules } from './overlay'

@@ -3,7 +3,7 @@ import { Spinner } from '@/components/dhis2/ui/spinner'
 import { OrganisationUnitTree } from '@dhis2/ui'
 import type { ComponentType, MouseEvent } from 'react'
 import React, { useCallback, useMemo, useState } from 'react'
-import i18n from '../../i18n'
+import i18n from '@dhis2/d2-i18n'
 import type { OrganisationUnitReference } from '../organisationUnitScope'
 import {
     buildOrganisationUnitTreeFilter,
@@ -201,8 +201,7 @@ const OrganisationUnitSearchResults = ({
 
     const TreeComponent = treeComponent ?? Dhis2OrganisationUnitTree
     const visibleRoots = searchRoots ?? roots
-    // Keep the key stable while search pages append so expanded branches
-    // survive; remount only when the term or the browse-mode root set changes.
+
     const stableTreeKey = searchRoots
         ? treeKey
         : `${treeKey}-${visibleRoots.map((root) => root.id).join('-')}`

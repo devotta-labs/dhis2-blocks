@@ -56,12 +56,7 @@
             "entry": [
                 "d2.config.js",
                 "src/AppWrapper.tsx",
-                "src/workingListTranslationCatalog.ts",
-                "src/sidebarTranslationCatalog.ts",
-                "src/dataEntryTranslationCatalog.ts",
-                "src/trackedEntityFinderTranslationCatalog.ts",
-                "src/**/*.{test,spec}.{ts,tsx}",
-                "src/**/__tests__/**/*.{ts,tsx}"
+                "src/**/*.test.{ts,tsx}"
             ],
             "project": ["src/**/*.{ts,tsx,css}"],
             "includeEntryExports": true,
@@ -75,38 +70,6 @@
                     "namespaceMembers"
                 ],
                 "src/AppWrapper.tsx": [
-                    "exports",
-                    "types",
-                    "nsExports",
-                    "nsTypes",
-                    "enumMembers",
-                    "namespaceMembers"
-                ],
-                "src/workingListTranslationCatalog.ts": [
-                    "exports",
-                    "types",
-                    "nsExports",
-                    "nsTypes",
-                    "enumMembers",
-                    "namespaceMembers"
-                ],
-                "src/sidebarTranslationCatalog.ts": [
-                    "exports",
-                    "types",
-                    "nsExports",
-                    "nsTypes",
-                    "enumMembers",
-                    "namespaceMembers"
-                ],
-                "src/dataEntryTranslationCatalog.ts": [
-                    "exports",
-                    "types",
-                    "nsExports",
-                    "nsTypes",
-                    "enumMembers",
-                    "namespaceMembers"
-                ],
-                "src/trackedEntityFinderTranslationCatalog.ts": [
                     "exports",
                     "types",
                     "nsExports",
@@ -138,9 +101,8 @@
                 "components/*.{ts,tsx}",
                 "blocks/*/index.ts",
                 "blocks/timeline/dhis2/index.ts",
-                "**/*.{test,spec}.{ts,tsx}",
-                "**/__tests__/**/*.{ts,tsx}",
-                "**/test/**/*.{ts,tsx}"
+                "**/*.test.{ts,tsx}",
+                "**/test/public-surface.ts"
             ],
             "project": [
                 "components/**/*.{ts,tsx,css}",

@@ -17,7 +17,7 @@ import {
 } from '../api/savedLists'
 import type { WorkingListConfiguration as InternalConfiguration } from '../domain/model'
 import { workingListQueryKeys } from '../query/keys'
-import { WorkingListTextProvider } from '../ui/WorkingListText'
+
 import {
     publicConfigurationFingerprint,
     resolveSelectedSavedListId,
@@ -68,9 +68,11 @@ const assertPagination = (pagination: WorkingListPagination) => {
     }
 }
 
-const idleMutation = (): WorkingListMutationStatus => ({ status: 'idle' })
+const idleMutation: () => WorkingListMutationStatus = () => ({ status: 'idle' })
 
-const initialMeta = (pagination: WorkingListPagination): WorkingListMeta => ({
+const initialMeta: (pagination: WorkingListPagination) => WorkingListMeta = (
+    pagination
+) => ({
     lifecycle: { status: 'pending' },
     selection: { status: 'pending' },
     activeConfiguration: { status: 'unavailable' },
@@ -87,10 +89,10 @@ const initialMeta = (pagination: WorkingListPagination): WorkingListMeta => ({
     fields: [],
 })
 
-const asSavedView = (
+const asSavedView: (
     list: NormalizedSavedWorkingList,
     generated: boolean
-): WorkingListSavedView => ({
+) => WorkingListSavedView = (list, generated) => ({
     id: list.id,
     name: list.name,
     generated,
@@ -140,7 +142,6 @@ const WorkingListProviderInstance = ({
 
     const {
         online,
-        translate,
         locale,
         program,
         systemInfo,
@@ -317,7 +318,6 @@ const WorkingListProviderInstance = ({
         serializationContext,
         systemInfo,
         locale,
-        translate,
         online,
         stagePagination,
         store,
@@ -452,7 +452,6 @@ const WorkingListProviderInstance = ({
                 setMutation,
                 stagePagination,
                 store,
-                translate,
                 updateStore,
                 validateAndCommit,
             }),
@@ -465,7 +464,6 @@ const WorkingListProviderInstance = ({
             setMutation,
             stagePagination,
             store,
-            translate,
             updateStore,
             validateAndCommit,
         ]
@@ -513,7 +511,6 @@ const WorkingListProviderInstance = ({
             orgUnitId,
             online,
             locale,
-            translate,
             program,
             systemInfo,
             capabilities,
@@ -573,7 +570,6 @@ const WorkingListProviderInstance = ({
             serializationContext,
             store,
             systemInfo,
-            translate,
             usingGeneratedLists,
         ]
     )
@@ -588,7 +584,5 @@ const WorkingListProviderInstance = ({
 }
 
 export const WorkingListProvider = (props: WorkingListProviderProps) => (
-    <WorkingListTextProvider>
-        <WorkingListProviderInstance key={props.programId} {...props} />
-    </WorkingListTextProvider>
+    <WorkingListProviderInstance key={props.programId} {...props} />
 )

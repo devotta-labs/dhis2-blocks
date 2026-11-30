@@ -26,7 +26,7 @@ import {
     type Probe,
     type Row,
 } from './event-form-performance.support'
-import { expect, test } from './fixtures'
+import { expect, test } from './docs.fixture'
 
 test.use({
     viewport: VIEWPORT,

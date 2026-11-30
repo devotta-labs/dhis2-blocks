@@ -17,7 +17,7 @@ import type {
     CellFormattingContext,
     FilterSerializationContext,
 } from '../registry/valueTypes'
-import type { WorkingListTranslate } from '../ui/WorkingListText'
+
 import {
     canCommitMutationBaseline,
     isCurrentSelection,
@@ -84,7 +84,7 @@ interface CreateWorkingListActionsOptions {
     ) => void
     stagePagination: (next: WorkingListPagination) => void
     store: WorkingListProviderStore
-    translate: WorkingListTranslate
+
     updateStore: (
         update: (
             current: WorkingListProviderStoreState
@@ -96,9 +96,11 @@ interface CreateWorkingListActionsOptions {
     ) => ReturnType<WorkingListActionImplementation['setColumns']>
 }
 
-const idleMutation = (): WorkingListMutationStatus => ({ status: 'idle' })
+const idleMutation: () => WorkingListMutationStatus = () => ({ status: 'idle' })
 
-export const createWorkingListActions = ({
+export const createWorkingListActions: (
+    options: CreateWorkingListActionsOptions
+) => WorkingListActionImplementation = ({
     runtimeRef,
     selectionToken,
     capabilities,
@@ -109,10 +111,9 @@ export const createWorkingListActions = ({
     setMutation,
     stagePagination,
     store,
-    translate,
     updateStore,
     validateAndCommit,
-}: CreateWorkingListActionsOptions): WorkingListActionImplementation => ({
+}) => ({
     setFilter(filter: AppliedFilter) {
         const runtime = runtimeRef.current
         if (!runtime.activeState)
@@ -490,7 +491,7 @@ export const createWorkingListActions = ({
             setMutation('delete', idleMutation())
         }
     },
-    downloadVisibleRows(): Result<void, DownloadVisibleRowsError> {
+    downloadVisibleRows() {
         const runtime = runtimeRef.current
         if (
             !runtime.activeState ||
@@ -516,7 +517,6 @@ export const createWorkingListActions = ({
                 columns: runtime.activeState.configuration.columns,
                 fields,
                 formattingContext: runtime.formattingContext,
-                translate,
                 fileName: `${runtime.program.displayName}-working-list.csv`,
             })
             return Result.ok()

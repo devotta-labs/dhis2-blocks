@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import { z } from 'zod'
 import type { WorkingListCapabilities } from '../api/capabilities'
 import type { SavedValueFilter } from '../api/schemas'
@@ -11,7 +12,6 @@ import type {
 import type {
     CellDisplayValue,
     CellFormattingContext,
-    WorkingListFileValue,
     WorkingListRawValue,
 } from './valueTypeContracts'
 import {
@@ -54,9 +54,9 @@ export type SavedScalarApiOperator =
     | 'le'
     | 'in'
 
-export const apiToOperator = (
+export const apiToOperator: (
     operator: SavedScalarApiOperator
-): FilterOperator => {
+) => FilterOperator = (operator) => {
     const operators = {
         like: 'like',
         sw: 'startsWith',
@@ -73,9 +73,9 @@ export const apiToOperator = (
     return result
 }
 
-export const emptyOperators = (
+export const emptyOperators: (
     capabilities: WorkingListCapabilities
-): FilterOperator[] =>
+) => FilterOperator[] = (capabilities) =>
     capabilities.emptyValueFilters ? ['empty', 'notEmpty'] : []
 
 export const ensureEmptyValue = (filter: AppliedFilter) => {
@@ -92,17 +92,17 @@ export const serializeEmptySaved = (filter: AppliedFilter) => {
     return { null: filter.value.isEmpty }
 }
 
-export const parseEmptySaved = (
+export const parseEmptySaved: (
     filter: SavedValueFilter
-): FilterValue | undefined =>
+) => FilterValue | undefined = (filter) =>
     filter.null === true || filter.null === false
         ? { kind: 'empty', isEmpty: filter.null }
         : undefined
 
-export const textOperators = (
+export const textOperators: (
     field: WorkingListField,
     capabilities: WorkingListCapabilities
-): FilterOperator[] => {
+) => FilterOperator[] = (field, capabilities) => {
     if (field.optionSetId || field.options?.length) {
         return ['in', ...emptyOperators(capabilities)]
     }
@@ -166,21 +166,20 @@ export const formatText = (
     return option?.displayName ?? context?.resolveDisplayName?.(raw) ?? raw
 }
 
-/** Direct-download fallback for values that never got tracker-scoped URLs. */
 const fileResourceFallbackUrl = (id: string) =>
     `/api/fileResources/${encodeURIComponent(id)}/data`
 
-const toFileValue = (value: WorkingListRawValue): WorkingListFileValue =>
+const toFileValue = (value: WorkingListRawValue) =>
     isWorkingListFileValue(value)
         ? value
         : { id: String(value), url: fileResourceFallbackUrl(String(value)) }
 
-export const textDisplay = (input: {
+export const textDisplay: (input: {
     valueType: Dhis2ValueType
     value: WorkingListRawValue
     field: WorkingListField
     context?: CellFormattingContext
-}): CellDisplayValue => {
+}) => CellDisplayValue = (input) => {
     const { valueType, value, field, context } = input
     if (value === undefined || value === null || value === '') {
         return { kind: 'empty', text: '' }
@@ -188,8 +187,6 @@ export const textDisplay = (input: {
     if (valueType === 'FILE_RESOURCE') {
         const file = toFileValue(value)
         const name = context?.resolveFileResourceName?.(file.id)
-        // Capture parity: a file whose resource name cannot be resolved
-        // renders as an empty cell instead of a dead link.
         return name
             ? { kind: 'file', text: name, href: file.url }
             : { kind: 'empty', text: '' }
@@ -270,10 +267,9 @@ const parseText = (value: WorkingListRawValue) => {
     const result = z.string().safeParse(value)
     if (!result.success) {
         throw new ValueParseError(
-            'Expected a string value, received {{type}}',
-            {
+            i18n.t('Expected a string value, received {{type}}', {
                 type: rawValueType(value),
-            }
+            })
         )
     }
     return result.data
@@ -287,9 +283,11 @@ export const parseDhis2Uid = (
 ) => {
     const parsed = parseText(value)
     if (!UID_PATTERN.test(parsed)) {
-        throw new ValueParseError('{{valueType}} requires a DHIS2 UID', {
-            valueType,
-        })
+        throw new ValueParseError(
+            i18n.t('{{valueType}} requires a DHIS2 UID', {
+                valueType,
+            })
+        )
     }
     return parsed
 }
@@ -351,14 +349,17 @@ export const parseDateValue = (
             !(valueType === 'DATE' && isValidIsoDateTime(parsed))
         ) {
             throw new ValueParseError(
-                '{{valueType}} requires a valid YYYY-MM-DD date',
-                { valueType }
+                i18n.t('{{valueType}} requires a valid YYYY-MM-DD date', {
+                    valueType,
+                })
             )
         }
         return parsed
     }
     if (!isValidIsoDateTime(parsed)) {
-        throw new ValueParseError('DATETIME requires a valid ISO date and time')
+        throw new ValueParseError(
+            i18n.t('DATETIME requires a valid ISO date and time')
+        )
     }
     return parsed
 }
@@ -366,9 +367,8 @@ export const parseDateValue = (
 export const parseTimeValue = (value: WorkingListRawValue) => {
     const parsed = parseText(value)
     if (!isValidTime(parsed)) {
-        // No colon in the message: i18next treats ':' as a namespace separator.
         throw new ValueParseError(
-            'TIME requires a 24-hour time, optionally with seconds'
+            i18n.t('TIME requires a 24-hour time, optionally with seconds')
         )
     }
     return parsed
@@ -383,14 +383,14 @@ export const parseTextValue = (
         case 'LETTER':
             if ([...parsed].length !== 1) {
                 throw new ValueParseError(
-                    'LETTER requires exactly one character'
+                    i18n.t('LETTER requires exactly one character')
                 )
             }
             break
         case 'EMAIL':
             if (!z.email().safeParse(parsed).success) {
                 throw new ValueParseError(
-                    'EMAIL contains an invalid email address'
+                    i18n.t('EMAIL contains an invalid email address')
                 )
             }
             break
@@ -401,7 +401,9 @@ export const parseTextValue = (
                     throw new Error('Unsupported URL protocol')
                 }
             } catch {
-                throw new ValueParseError('URL contains an invalid HTTP(S) URL')
+                throw new ValueParseError(
+                    i18n.t('URL contains an invalid HTTP(S) URL')
+                )
             }
             break
         }
@@ -410,7 +412,9 @@ export const parseTextValue = (
             try {
                 coordinateInput = JSON.parse(parsed)
             } catch {
-                throw new ValueParseError('COORDINATE is not valid JSON')
+                throw new ValueParseError(
+                    i18n.t('COORDINATE is not valid JSON')
+                )
             }
             const coordinate = z
                 .tuple([z.number().finite(), z.number().finite()])
@@ -421,7 +425,7 @@ export const parseTextValue = (
                 Math.abs(coordinate.data[1]) > 90
             ) {
                 throw new ValueParseError(
-                    'COORDINATE requires [longitude, latitude]'
+                    i18n.t('COORDINATE requires [longitude, latitude]')
                 )
             }
             break
@@ -439,7 +443,7 @@ export const parseTextValue = (
                 parsed.split(',').some((entry) => entry.length === 0)
             ) {
                 throw new ValueParseError(
-                    'MULTI_TEXT contains an empty option code'
+                    i18n.t('MULTI_TEXT contains an empty option code')
                 )
             }
             break
@@ -448,10 +452,10 @@ export const parseTextValue = (
             try {
                 geoJson = JSON.parse(parsed)
             } catch {
-                throw new ValueParseError('GEOJSON is not valid JSON')
+                throw new ValueParseError(i18n.t('GEOJSON is not valid JSON'))
             }
             if (!z.record(z.string(), z.json()).safeParse(geoJson).success) {
-                throw new ValueParseError('GEOJSON requires an object')
+                throw new ValueParseError(i18n.t('GEOJSON requires an object'))
             }
             break
         }

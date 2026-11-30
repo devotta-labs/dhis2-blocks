@@ -53,7 +53,9 @@ const fields: FieldCatalog = new Map(
     ])
 )
 
-const record = (attributes: TrackedEntity['attributes']): TrackedEntity => ({
+const record: (attributes: TrackedEntity['attributes']) => TrackedEntity = (
+    attributes
+) => ({
     trackedEntity: 'Entity00001',
     attributes,
     programOwners: [{ orgUnit: 'OrgUnit0001', program: 'Program0001' }],
@@ -149,19 +151,14 @@ describe('metadata-aware row normalization', () => {
         })
     })
 
-    it('localizes issue messages through the injected translator', () => {
+    it('interpolates value-type issue messages through the runtime', () => {
         const normalized = normalizeTrackedEntityValues(
             record([{ attribute: integerField.id, value: 'abc' }]),
-            fields,
-            {
-                translate: (message, values) =>
-                    `#${message}|${JSON.stringify(values ?? null)}`,
-            }
+            fields
         )
         expect(normalized.values[integerField.id]).toMatchObject({
             valid: false,
-            message:
-                '#Expected a finite {{valueType}} value|{"valueType":"INTEGER_POSITIVE"}',
+            message: 'Expected a finite INTEGER_POSITIVE value',
         })
     })
 
@@ -328,7 +325,6 @@ describe('metadata-aware row normalization', () => {
         expect(
             status((enrollment) => enrollment.status === 'COMPLETED')
         ).toEqual({ valid: true, value: '2026-11-02T00:00:00.000' })
-        // Without a match the active enrollment describes the row.
         expect(status(() => false)).toEqual({
             valid: true,
             value: '2026-01-05T00:00:00.000',
@@ -385,7 +381,9 @@ describe('metadata-aware event normalization', () => {
             field,
         ])
     )
-    const event = (dataValues: TrackerEvent['dataValues']): TrackerEvent => ({
+    const event: (dataValues: TrackerEvent['dataValues']) => TrackerEvent = (
+        dataValues
+    ) => ({
         event: 'EventAaaaa1',
         program: 'Program0001',
         programStage: 'StageAaaaa1',

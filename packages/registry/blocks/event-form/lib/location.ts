@@ -102,8 +102,6 @@ export const formatDistance = (km: number) =>
               maximumFractionDigits: km < 10 ? 1 : 0,
           }).format(km)
 
-const AS_IS = { interpolation: { escapeValue: false } }
-
 /**
  * What a location says against its org unit: how far it is from a point org unit, warning past `farKm`, or whether it
  * is inside an org unit's area. Nothing when either has no geometry.
@@ -128,13 +126,17 @@ export const plausibility = (
                       tone: 'warning',
                       text: i18n.t(
                           'This point is {{distance}} from {{name}}. Check the latitude and longitude are the right way round.',
-                          { ...AS_IS, distance, name: orgUnit.name }
+                          {
+                              interpolation: { escapeValue: false },
+                              distance,
+                              name: orgUnit.name,
+                          }
                       ),
                   }
                 : {
                       tone: 'info',
                       text: i18n.t('{{distance}} from {{name}}', {
-                          ...AS_IS,
+                          interpolation: { escapeValue: false },
                           distance,
                           name: orgUnit.name,
                       }),
@@ -146,14 +148,14 @@ export const plausibility = (
             ? {
                   tone: 'info',
                   text: i18n.t('Inside {{name}}', {
-                      ...AS_IS,
+                      interpolation: { escapeValue: false },
                       name: orgUnit.name,
                   }),
               }
             : {
                   tone: 'warning',
                   text: i18n.t('Outside {{name}}', {
-                      ...AS_IS,
+                      interpolation: { escapeValue: false },
                       name: orgUnit.name,
                   }),
               }

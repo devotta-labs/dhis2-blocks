@@ -10,8 +10,6 @@ import {
 import { blameLead, reasonLabel } from '../lib/explain'
 import type { Blame } from '@/components/program-rules'
 
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
-
 const Explanation = ({
     blame,
     formId,
@@ -30,7 +28,8 @@ const Explanation = ({
                 <ul className="m-0 flex list-none flex-col items-start p-0">
                     {blame.because.map((reason) => {
                         const answer = i18n.t('{{label}}: {{value}}', {
-                            ...AS_IS,
+                            nsSeparator: '::',
+                            interpolation: { escapeValue: false },
                             label: reasonLabel(reason),
                             value: reason.value ?? i18n.t('not answered'),
                         })
@@ -62,7 +61,11 @@ const Explanation = ({
                 </ul>
             )}
             <p className="m-0 text-dhis2-muted-foreground">
-                {i18n.t('Rule: {{rule}}', { ...AS_IS, rule: blame.ruleName })}
+                {i18n.t('Rule: {{rule}}', {
+                    nsSeparator: '::',
+                    interpolation: { escapeValue: false },
+                    rule: blame.ruleName,
+                })}
             </p>
             <div className="flex flex-col items-start gap-1">
                 <Button
@@ -129,7 +132,8 @@ export const Why = ({
                         />
                     }
                     aria-label={i18n.t('{{marker}}, {{label}}: why', {
-                        ...AS_IS,
+                        nsSeparator: '::',
+                        interpolation: { escapeValue: false },
                         marker,
                         label,
                     })}
@@ -147,7 +151,11 @@ export const Why = ({
                 }}
             >
                 <PopoverTitle className="sr-only">
-                    {i18n.t('Why? {{label}}', { ...AS_IS, label })}
+                    {i18n.t('Why? {{label}}', {
+                        nsSeparator: '::',
+                        interpolation: { escapeValue: false },
+                        label,
+                    })}
                 </PopoverTitle>
                 {blames.map((blame, index) => (
                     // oxlint-disable-next-line react/no-array-index-key -- one rule can do two things to a field

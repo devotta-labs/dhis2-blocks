@@ -30,7 +30,7 @@ import { focusInto } from './focusInto'
 import {
     ChoiceInput,
     RADIO_LIMIT,
-    asRadios,
+    asGroup,
     offeredOptions,
     visibleCount,
 } from './kinds/ChoiceInput'
@@ -83,7 +83,6 @@ export interface ValueInputProps {
 export const editedElsewhere = () => i18n.t('Edit this field in its own form')
 
 interface PartProps {
-    /** A pop-up editor's: plain, see `ValueInput`. */
     plain: boolean
     id?: string
     className?: string
@@ -110,7 +109,6 @@ const Problem = ({ plain, ...props }: PartProps) =>
         <FieldError {...props} />
     )
 
-// A control as wide as the value it holds; the field is as wide as the host makes it.
 const WIDTHS = new Map<CellKind, string>([
     ['number', 'max-w-48'],
     ['time', 'max-w-32'],
@@ -118,14 +116,13 @@ const WIDTHS = new Map<CellKind, string>([
     ['dateTime', 'max-w-64'],
 ])
 
-const metaOf = ({ valueType, options }: Field): ValueMeta => ({
+const metaOf: (field: Field) => ValueMeta = ({ valueType, options }) => ({
     valueType,
     optionSet: options && {
         options: options.map(({ code, name }) => ({ code, displayName: name })),
     },
 })
 
-/** A read-only stored file's "Download", after an image's preview, which leaves when the image does not load. */
 const StoredFile = ({
     url,
     image,
@@ -152,7 +149,7 @@ const StoredFile = ({
 }
 
 /** A form control for any DHIS2 value type: labelled, described, and reporting a value only when it is committed. */
-export const ValueInput = ({
+export const ValueInput: (props: ValueInputProps) => ReactNode = ({
     field,
     settings,
     label,
@@ -168,10 +165,8 @@ export const ValueInput = ({
     valueName,
     storedFile,
     id: givenId,
-}: ValueInputProps): ReactNode => {
-    // One "no value" for every kind, as `onChange` reports it back (`null`) or a host keeps it (`undefined`).
+}) => {
     const value = givenValue ?? undefined
-    // The stored file's link, while the field holds that file: not once it is removed or replaced here.
     const fileUrl = storedFile?.value === value ? storedFile?.url : undefined
     const generatedId = useId()
     const id = givenId ?? generatedId
@@ -180,7 +175,6 @@ export const ValueInput = ({
     const dated = kind === 'date' || kind === 'dateTime'
     const choice =
         kind === 'boolean' || kind === 'trueOnly' || kind === 'option'
-    // A pop-up type with no editor registered is shown read-only, as in the data entry grid.
     const popup =
         kind === 'popup' && formEditorFor(field.valueType) !== undefined
     const edited = typed || dated || choice || popup || kind === 'search'
@@ -196,7 +190,6 @@ export const ValueInput = ({
         () => options && offeredOptions(options, hiddenOptions, value),
         [options, hiddenOptions, value]
     )
-    // The same list for the same options, so the draft's key is built once: a host may build `field` on every render.
     const offered =
         offeredList === options ? field : { ...field, options: offeredList }
     const draft = useDraft({
@@ -206,17 +199,14 @@ export const ValueInput = ({
         onChange,
         readOnly: reason !== undefined,
     })
-    // A pop-up editor names and describes its own controls, so its field's parts are plain: in a Field, Base UI would
-    // link them a second time. An editor of one control (a text area, a combobox of chips) is a field with a label; one
-    // of several (an age, a coordinate, a list of boxes, a file) is a fieldset with a legend.
     const editor = drawnEditable && popup
     const oneControl =
         field.valueType === 'LONG_TEXT' ||
         (field.valueType === 'MULTI_TEXT' &&
             visibleCount(field.options ?? [], hiddenOptions) > RADIO_LIMIT)
-    const radios =
+    const grouped =
         (kind === 'boolean' || kind === 'option') &&
-        asRadios(field, hiddenOptions)
+        asGroup(field, hiddenOptions)
     const fieldKey = useMemo(
         () => keyOf(field, settings),
         // oxlint-disable-next-line react-hooks/exhaustive-deps -- the parts `keyOf` reads; a host may build `field` and `settings` anew on every render
@@ -238,10 +228,6 @@ export const ValueInput = ({
     const invalid =
         problem !== undefined || messages.some(({ tone }) => tone === 'error')
     const labelId = `${id}-label`
-    // A rule's error or warning that appears once the field is on the page is said, an error at once (as the house
-    // announcer asks); those it opens with are read with the field. Information is not said: a rule may update it on
-    // every commit.
-    // Written out, so the effect runs when what is said changes, not for each array a host builds.
     const sayable = JSON.stringify(
         messages.flatMap(({ tone, text }) =>
             tone === 'info' ? [] : [[tone, TONES[tone].say(text)]]
@@ -272,6 +258,7 @@ export const ValueInput = ({
     }, [sayable])
     const describedBy = [
         description === undefined ? '' : `${id}-description`,
+        reason === undefined ? '' : `${id}-reason`,
         problem === undefined ? '' : `${id}-problem`,
         ...messages.map((_, index) => `${id}-message-${index}`),
     ]
@@ -280,9 +267,7 @@ export const ValueInput = ({
 
     const file =
         field.valueType === 'FILE_RESOURCE' || field.valueType === 'IMAGE'
-    // Ids whose names the host may know.
     const named = kind === 'search' || file
-    // One piece of text, so the mark follows the last word however the label wraps.
     const title = (
         <span>
             {label}
@@ -294,8 +279,7 @@ export const ValueInput = ({
                     *
                 </span>
             ) : null}
-            {editor && required ? (
-                // An editor's controls cannot say it, so its name does.
+            {(editor || kind === 'boolean') && required ? (
                 <span className="sr-only"> {i18n.t('required')}</span>
             ) : null}
         </span>
@@ -372,6 +356,8 @@ export const ValueInput = ({
                 id={id}
                 title={title}
                 titleAside={labelAside}
+                describedBy={describedBy || undefined}
+                invalid={invalid}
                 field={field}
                 value={value}
                 hiddenOptions={hiddenOptions}
@@ -446,6 +432,7 @@ export const ValueInput = ({
             ) : null}
             {reason === undefined ? null : (
                 <FieldDescription
+                    id={`${id}-reason`}
                     className={
                         readOnly !== undefined && readOnlyReason !== 'visible'
                             ? 'sr-only'
@@ -473,7 +460,6 @@ export const ValueInput = ({
             ))}
         </>
     )
-    // Not a control: focus given to its id goes on to its first control.
     const focusable = {
         id,
         tabIndex: -1,
@@ -512,7 +498,6 @@ export const ValueInput = ({
         )
     }
     if (kind === 'trueOnly') {
-        // The house checkbox: the box, then its label and what describes it.
         return (
             <FieldRoot invalid={invalid} orientation="horizontal">
                 {control}
@@ -525,7 +510,7 @@ export const ValueInput = ({
     }
     return (
         <FieldRoot invalid={invalid}>
-            {radios
+            {grouped
                 ? null
                 : besideLabel(<FieldLabel id={labelId}>{title}</FieldLabel>)}
             {control}

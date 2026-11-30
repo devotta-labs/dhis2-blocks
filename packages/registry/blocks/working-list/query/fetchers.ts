@@ -25,7 +25,6 @@ import {
     normalizeTrackedEntityValues,
     type NormalizedEvent,
     type NormalizedTrackedEntity,
-    type RowIssueTranslate,
     type TrackedEntityEnrollment,
     type WorkingListRowIssue,
 } from './normalizeRows'
@@ -70,8 +69,6 @@ export interface FetchWorkingListPageInput {
     capabilities: WorkingListCapabilities
     fields: FieldCatalog
     serializationContext?: FilterSerializationContext
-    /** Localizes data-quality issue messages. Defaults to DHIS2 i18n. */
-    translate?: RowIssueTranslate
     range?: WorkingListDateRange
     signal?: AbortSignal
 }
@@ -137,11 +134,9 @@ const enrollmentMatcher = (
         isWithin(enrollment.occurredAt, occurred)
 }
 
-export const fetchWorkingListPage = async ({
-    client,
-    signal,
-    ...input
-}: FetchWorkingListPageInput): Promise<WorkingListPage> => {
+export const fetchWorkingListPage: (
+    options: FetchWorkingListPageInput
+) => Promise<WorkingListPage> = async ({ client, signal, ...input }) => {
     const request = serializeWorkingListRequest(input)
     const { configuration } = input
     if (configuration.mode === 'trackedEntity') {
@@ -161,7 +156,6 @@ export const fetchWorkingListPage = async ({
                 normalizeTrackedEntityValues(trackedEntity, input.fields, {
                     programId: input.context.programId,
                     matchesEnrollment,
-                    translate: input.translate,
                 })
             )
         } catch (error) {
@@ -202,7 +196,6 @@ export const fetchWorkingListPage = async ({
         events = eventsResponse.events.map((event) =>
             normalizeEventValues(event, input.fields, {
                 programStageId: configuration.programStageId,
-                translate: input.translate,
             })
         )
     } catch (error) {
@@ -229,7 +222,6 @@ export const fetchWorkingListPage = async ({
                         input.fields,
                         {
                             programId: input.context.programId,
-                            translate: input.translate,
                         }
                     )
                     return [normalized.trackedEntity.trackedEntity, normalized]

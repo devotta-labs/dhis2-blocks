@@ -20,7 +20,6 @@ export const RESOURCES = ['programs', 'system/info', 'tracker/trackedEntities']
 /** The resources the network's Fails and Hangs choices apply to. */
 export const RECORDS = ['tracker/trackedEntities']
 
-/** An error shaped like the ones app-runtime throws for an HTTP failure. */
 /** What the lab's DHIS2 answers; how slowly, or whether at all, is the lab network's call. */
 export const answer =
     ({ program, server }: Pick<LabSettings, 'program' | 'server'>) =>
@@ -32,7 +31,6 @@ export const answer =
                 }
                 return programJson(program)
             case 'system/info':
-                // 2.43 matches each code of a multi-select; older ones can't.
                 return {
                     calendar: server.calendar,
                     dateFormat: 'YYYY-MM-DD',

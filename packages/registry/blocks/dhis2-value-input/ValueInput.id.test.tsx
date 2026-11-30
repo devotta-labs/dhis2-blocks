@@ -8,7 +8,7 @@ const NUMBER: Field = { valueType: 'NUMBER' }
 const BOOLEAN: Field = { valueType: 'BOOLEAN' }
 const COORDINATE: Field = { valueType: 'COORDINATE' }
 const LABEL = 'Temperature'
-const multiSelect = (count: number): Field => ({
+const multiSelect = (count: number) => ({
     valueType: 'MULTI_TEXT',
     options: Array.from({ length: count }, (_, index) => ({
         code: `O${index + 1}`,
@@ -16,7 +16,6 @@ const multiSelect = (count: number): Field => ({
     })),
 })
 
-/** A field with the id `given`, as a host that links to or focuses it gives one. */
 const mount = async (props: Partial<ValueInputProps>) => {
     const onChange = vi.fn()
     await render(
@@ -36,13 +35,13 @@ const mount = async (props: Partial<ValueInputProps>) => {
 test.each([
     ['a typed field', NUMBER, undefined, 'textbox', LABEL],
     [
-        'an empty radio group, at its first radio',
+        'an empty Yes/No, at its first button',
         BOOLEAN,
         undefined,
-        'radio',
+        'button',
         'Yes',
     ],
-    ['a radio group, at its checked radio', BOOLEAN, 'false', 'radio', 'No'],
+    ['a Yes/No, at its pressed button', BOOLEAN, 'false', 'button', 'No'],
     [
         'a pop-up field, at its first input',
         COORDINATE,
@@ -70,13 +69,12 @@ test.each([
         const { onChange } = await mount({ field, value })
         document.getElementById('given')?.focus()
         await expect.element(page.getByRole(role, { name })).toHaveFocus()
-        // Focus alone picks nothing, in an empty radio group too.
         expect(onChange).not.toHaveBeenCalled()
     }
 )
 
 test.each([
-    ['a radio group', BOOLEAN, 'radiogroup'],
+    ['a Yes/No', BOOLEAN, 'group'],
     ['a pop-up field', COORDINATE, 'group'],
 ] as const)(
     'the id given is on %s, which the label names',

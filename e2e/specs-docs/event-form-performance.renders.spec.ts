@@ -19,7 +19,7 @@ import {
     timed,
     VIEWPORT,
 } from './event-form-performance.support'
-import { test } from './fixtures'
+import { test } from './docs.fixture'
 
 test.use({
     viewport: VIEWPORT,

@@ -46,14 +46,6 @@ export interface WorkingListRowIssue {
     raw?: unknown
 }
 
-export type RowIssueTranslate = (
-    message: string,
-    values?: Record<string, string | number | boolean | undefined>
-) => string
-
-const defaultTranslate: RowIssueTranslate = (message, values) =>
-    i18n.t(message, values)
-
 export interface NormalizedTrackedEntity {
     trackedEntity: TrackedEntity
     values: WorkingListRowValues
@@ -66,7 +58,6 @@ export interface NormalizedEvent {
     issues: ReadonlyArray<WorkingListRowIssue>
 }
 
-/** System columns keep today's fail-fast contract: a bad value throws. */
 const parseSystemValue = (
     value: WorkingListRawValue,
     field?: WorkingListField
@@ -77,26 +68,23 @@ const parseSystemValue = (
           )
         : ParsedTrackerScalarSchema.parse(value)
 
-const missingRequiredCell = (
-    translate: RowIssueTranslate
-): WorkingListCellValue => ({
+const missingRequiredCell: () => WorkingListCellValue = () => ({
     valid: false,
     raw: undefined,
-    message: translate('A required value is missing'),
+    message: i18n.t('A required value is missing'),
 })
 
-const dataValueCell = (
+const dataValueCell: (
     raw: WorkingListRawValue,
     context: {
         field?: WorkingListField
         required: boolean
-        translate: RowIssueTranslate
     }
-): WorkingListCellValue => {
-    const { field, required, translate } = context
+) => WorkingListCellValue = (raw, context) => {
+    const { field, required } = context
     if (raw === undefined || raw === '') {
         return required
-            ? missingRequiredCell(translate)
+            ? missingRequiredCell()
             : { valid: true, value: undefined }
     }
     if (!field) {
@@ -106,7 +94,7 @@ const dataValueCell = (
             : {
                   valid: false,
                   raw,
-                  message: translate('The value has an unsupported type'),
+                  message: i18n.t('The value has an unsupported type'),
               }
     }
     try {
@@ -126,7 +114,7 @@ const dataValueCell = (
                 return {
                     valid: false,
                     raw,
-                    message: translate('{{value}} is not a known option', {
+                    message: i18n.t('{{value}} is not a known option', {
                         value: unknown,
                     }),
                 }
@@ -139,8 +127,8 @@ const dataValueCell = (
             raw,
             message:
                 error instanceof ValueParseError
-                    ? translate(error.template, error.values)
-                    : translate('The value has an unsupported type'),
+                    ? error.message
+                    : i18n.t('The value has an unsupported type'),
         }
     }
 }
@@ -149,12 +137,11 @@ type FileUrlRecordContext =
     | { type: 'trackedEntity'; trackedEntityId: string; programId?: string }
     | { type: 'event'; eventId: string }
 
-/** Tracker-scoped download URLs, mirroring Capture's buildUrlByElementType. */
-const trackerFileUrls = (input: {
+const trackerFileUrls: (input: {
     record: FileUrlRecordContext
     fieldId: string
     valueType: 'FILE_RESOURCE' | 'IMAGE'
-}): Pick<WorkingListFileValue, 'url' | 'previewUrl'> => {
+}) => Pick<WorkingListFileValue, 'url' | 'previewUrl'> = (input) => {
     const { record, fieldId, valueType } = input
     const kind = valueType === 'IMAGE' ? 'image' : 'file'
     if (record.type === 'trackedEntity') {
@@ -175,12 +162,11 @@ const trackerFileUrls = (input: {
         : { url: base }
 }
 
-/** Replaces a valid FILE_RESOURCE/IMAGE UID with its Capture-style object. */
-const withFileValue = (
+const withFileValue: (
     cell: WorkingListCellValue,
     field: WorkingListField | undefined,
     record: FileUrlRecordContext
-): WorkingListCellValue => {
+) => WorkingListCellValue = (cell, field, record) => {
     const fileId = cell.valid ? z.string().min(1).safeParse(cell.value) : null
     if (
         !field ||
@@ -202,10 +188,10 @@ const withFileValue = (
     }
 }
 
-const collectIssues = (
+const collectIssues: (
     values: Record<string, WorkingListCellValue>,
     fields: FieldCatalog
-): WorkingListRowIssue[] =>
+) => WorkingListRowIssue[] = (values, fields) =>
     Object.entries(values).flatMap(([fieldId, cell]) =>
         cell.valid
             ? []
@@ -225,13 +211,15 @@ export type TrackedEntityEnrollment = NonNullable<
 
 export interface NormalizeTrackedEntityOptions {
     programId?: string
-    /** Whether an enrollment satisfies the request's enrollment filters. */
+    /**
+     * Whether an enrollment satisfies the request's enrollment filters.
+     * The row uses the matching enrollment if available, favoring active and
+     * then latest enrollments. If none match, it uses the same order across
+     * the program's enrollments.
+     */
     matchesEnrollment?: (enrollment: TrackedEntityEnrollment) => boolean
-    translate?: RowIssueTranslate
 }
 
-// A program can enroll a tracked entity more than once. The row describes the
-// enrollment the request matched, the active one first, then the latest.
 const rowEnrollment = (
     enrollments: readonly TrackedEntityEnrollment[],
     { programId, matchesEnrollment }: NormalizeTrackedEntityOptions
@@ -253,12 +241,11 @@ const rowEnrollment = (
  * Validate and type every metadata-known tracked-entity value at the query
  * boundary. System columns fail fast; data values collect per-cell issues.
  */
-export const normalizeTrackedEntityValues = (
+export const normalizeTrackedEntityValues: (
     trackedEntity: TrackedEntity,
     fields: FieldCatalog,
-    options: NormalizeTrackedEntityOptions = {}
-): NormalizedTrackedEntity => {
-    const translate = options.translate ?? defaultTranslate
+    options?: NormalizeTrackedEntityOptions
+) => NormalizedTrackedEntity = (trackedEntity, fields, options = {}) => {
     const values: Record<string, WorkingListCellValue> = {}
     const recordContext: FileUrlRecordContext = {
         type: 'trackedEntity',
@@ -272,7 +259,6 @@ export const normalizeTrackedEntityValues = (
             dataValueCell(attribute.value, {
                 field,
                 required: field?.required === true,
-                translate,
             }),
             field,
             recordContext
@@ -284,7 +270,7 @@ export const normalizeTrackedEntityValues = (
             !(field.id in values)
         ) {
             values[field.id] = field.required
-                ? missingRequiredCell(translate)
+                ? missingRequiredCell()
                 : { valid: true, value: undefined }
         }
     }
@@ -347,19 +333,17 @@ export const normalizeTrackedEntityValues = (
 
 export interface NormalizeEventOptions {
     programStageId?: string
-    translate?: RowIssueTranslate
 }
 
 /**
  * Validate and type every metadata-known event value at the query boundary.
  * System columns fail fast; data values collect per-cell issues.
  */
-export const normalizeEventValues = (
+export const normalizeEventValues: (
     event: TrackerEvent,
     fields: FieldCatalog,
-    options: NormalizeEventOptions = {}
-): NormalizedEvent => {
-    const translate = options.translate ?? defaultTranslate
+    options?: NormalizeEventOptions
+) => NormalizedEvent = (event, fields, options = {}) => {
     const stageId = event.programStage ?? options.programStageId
     const values: Record<string, WorkingListCellValue> = {}
 
@@ -376,7 +360,6 @@ export const normalizeEventValues = (
             dataValueCell(dataValue.value, {
                 field,
                 required: field !== undefined && requiredInStage(field),
-                translate,
             }),
             field,
             recordContext
@@ -390,7 +373,7 @@ export const normalizeEventValues = (
             !(field.id in values)
         ) {
             values[field.id] = requiredInStage(field)
-                ? missingRequiredCell(translate)
+                ? missingRequiredCell()
                 : { valid: true, value: undefined }
         }
     }

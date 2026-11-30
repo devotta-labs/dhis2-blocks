@@ -15,8 +15,6 @@ type Message = NonNullable<ValueInputProps['messages']>[number]
 const COORDINATE: Field = { valueType: 'COORDINATE' }
 const TEXT: Field = { valueType: 'TEXT' }
 
-const AS_IS = { interpolation: { escapeValue: false } }
-
 const degrees = (value: number) => String(Number(value.toFixed(6)))
 
 const refusal = (error: GeolocationPositionError) => {
@@ -168,7 +166,7 @@ export const LocationField = memo(
                                 }}
                             >
                                 {i18n.t('At {{name}}', {
-                                    ...AS_IS,
+                                    interpolation: { escapeValue: false },
                                     name: orgUnit.name,
                                 })}
                             </Button>

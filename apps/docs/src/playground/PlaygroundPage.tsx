@@ -53,6 +53,11 @@ const LABS = {
             ({ OrgUnitSwitcherLab }) => ({ default: OrgUnitSwitcherLab })
         )
     ),
+    'event-form': lazy(() =>
+        import('./event-form/EventFormLab').then(({ EventFormLab }) => ({
+            default: EventFormLab,
+        }))
+    ),
     'tally-sheet': lazy(() =>
         import('./tally-sheet/TallySheetLab').then(({ TallySheetLab }) => ({
             default: TallySheetLab,

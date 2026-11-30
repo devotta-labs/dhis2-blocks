@@ -4,6 +4,7 @@ import {
     searchJson,
     type LabSettings,
 } from './labData'
+import { httpError } from '../network'
 
 /** One request as the finder sends it through app-runtime. */
 export interface LabRequest {
@@ -18,11 +19,6 @@ export const RESOURCES = ['programs', 'system/info', 'tracker/trackedEntities']
 
 /** The resources the network's Fails and Hangs choices apply to. */
 export const RECORDS = ['tracker/trackedEntities']
-
-const httpError = (status: number, message: string) =>
-    Object.assign(new Error(message), {
-        details: { httpStatusCode: status, message },
-    })
 
 /** What the lab's DHIS2 answers; how slowly, or whether at all, is the lab network's call. */
 export const answer =

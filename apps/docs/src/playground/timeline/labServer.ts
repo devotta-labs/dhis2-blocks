@@ -1,3 +1,4 @@
+import { httpError } from '../network'
 import {
     generateLabData,
     LAB_PERSON,
@@ -67,11 +68,6 @@ export const labNetwork = (settings: LabSettings, data: LabData) => ({
         ),
     },
 })
-
-const httpError = (status: number, message: string) =>
-    Object.assign(new Error(message), {
-        details: { httpStatusCode: status, message },
-    })
 
 const paged = <T>(items: readonly T[], params: LabRequest['params'] = {}) => {
     const page = Number(params.page ?? 1)

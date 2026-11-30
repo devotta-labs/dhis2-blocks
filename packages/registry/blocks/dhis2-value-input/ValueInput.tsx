@@ -19,6 +19,7 @@ import {
     FieldLabel,
     FieldLegend,
     FieldSet,
+    FieldTitle,
 } from '@/components/dhis2/ui/field'
 import { Input } from '@/components/dhis2/ui/input'
 import { Textarea } from '@/components/dhis2/ui/textarea'
@@ -37,9 +38,9 @@ import { DateInput, dateFormatHint } from './kinds/DateInput'
 import { EditorInput, useEditorCommits } from './kinds/EditorInput'
 import { SearchInput, unknownName } from './kinds/SearchInput'
 import { READ_ONLY_CLASS, TypedInput } from './kinds/TypedInput'
+import { MessageText, TONES } from './messageText'
+import type { Tone } from './messageText'
 import { keyOf, useDraft } from './useDraft'
-
-type Tone = 'error' | 'warning' | 'info'
 
 export interface ValueInputProps {
     /** Another value type, field mask or option set is another field, and replaces what was typed. */
@@ -54,6 +55,16 @@ export interface ValueInputProps {
     required?: boolean
     /** Why the field cannot be edited; absent means it can. */
     readOnly?: string
+    /**
+     * Where the `readOnly` reason is given: under the field (`'visible'`, the default), or only in the control's
+     * accessible description (`'described'`), for a host that shows it another way, such as a marker in `labelAside`;
+     * Tab then passes the control for that, which a script can still focus. `'held'` describes it too and keeps
+     * the field drawn as when it can be edited, its pop-up editor, search or calendar button there but inert, for a host that locks it
+     * for a moment, such as while it saves, so nothing moves.
+     */
+    readOnlyReason?: 'visible' | 'described' | 'held'
+    /** Shown on the label's row, after the label, such as a host's marker; not part of the control's name. */
+    labelAside?: ReactNode
     /** Option codes a rule hides. */
     hiddenOptions?: ReadonlySet<string>
     /** Rule or host messages, shown under the field. */
@@ -70,36 +81,6 @@ export interface ValueInputProps {
 
 /** Why a value type no control edits is read-only, as the data entry grid says it too. */
 export const editedElsewhere = () => i18n.t('Edit this field in its own form')
-
-const TONES = {
-    error: {
-        border: 'border-dhis2-destructive-indicator',
-        say: (message: string) =>
-            i18n.t('Error: {{message}}', {
-                nsSeparator: '::',
-                interpolation: { escapeValue: false },
-                message,
-            }),
-    },
-    warning: {
-        border: 'border-dhis2-warning-indicator',
-        say: (message: string) =>
-            i18n.t('Warning: {{message}}', {
-                nsSeparator: '::',
-                interpolation: { escapeValue: false },
-                message,
-            }),
-    },
-    info: {
-        border: 'border-dhis2-neutral-indicator',
-        say: (message: string) =>
-            i18n.t('Information: {{message}}', {
-                nsSeparator: '::',
-                interpolation: { escapeValue: false },
-                message,
-            }),
-    },
-} satisfies Record<Tone, { border: string; say: (message: string) => string }>
 
 interface PartProps {
     plain: boolean
@@ -177,6 +158,8 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
     onChange,
     required = false,
     readOnly,
+    readOnlyReason = 'visible',
+    labelAside,
     messages = [],
     hiddenOptions,
     valueName,
@@ -196,6 +179,12 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
         kind === 'popup' && formEditorFor(field.valueType) !== undefined
     const edited = typed || dated || choice || popup || kind === 'search'
     const reason = readOnly ?? (edited ? undefined : editedElsewhere())
+    const held = readOnly !== undefined && readOnlyReason === 'held'
+    const drawnEditable = reason === undefined || held
+    const tabIndex =
+        readOnly !== undefined && readOnlyReason === 'described'
+            ? -1
+            : undefined
     const options = field.options
     const offeredList = useMemo(
         () => options && offeredOptions(options, hiddenOptions, value),
@@ -210,7 +199,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
         onChange,
         readOnly: reason !== undefined,
     })
-    const editor = reason === undefined && popup
+    const editor = drawnEditable && popup
     const oneControl =
         field.valueType === 'LONG_TEXT' ||
         (field.valueType === 'MULTI_TEXT' &&
@@ -240,9 +229,9 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
         problem !== undefined || messages.some(({ tone }) => tone === 'error')
     const labelId = `${id}-label`
     const sayable = JSON.stringify(
-        messages
-            .filter(({ tone }) => tone !== 'info')
-            .map(({ tone, text }) => [tone, TONES[tone].say(text)])
+        messages.flatMap(({ tone, text }) =>
+            tone === 'info' ? [] : [[tone, TONES[tone].say(text)]]
+        )
     )
     const said = useRef(new Set<string>())
     const opened = useRef(true)
@@ -295,6 +284,19 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
             ) : null}
         </span>
     )
+    const besideLabel = (label: ReactNode) =>
+        labelAside === undefined ? (
+            label
+        ) : (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {label}
+                {labelAside}
+            </div>
+        )
+    const legendRow =
+        labelAside === undefined
+            ? null
+            : besideLabel(<FieldTitle aria-hidden="true">{title}</FieldTitle>)
     let control: ReactNode
     if (editor) {
         control = (
@@ -311,7 +313,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 commits={commits}
             />
         )
-    } else if (reason === undefined && kind === 'search') {
+    } else if (drawnEditable && kind === 'search') {
         control = (
             <SearchInput
                 id={id}
@@ -330,8 +332,10 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 settings={settings}
                 draft={draft}
                 readOnly={reason !== undefined}
+                held={held}
                 required={required}
                 className={WIDTHS.get(kind)}
+                tabIndex={tabIndex}
             />
         )
     } else if (typed) {
@@ -343,6 +347,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 readOnly={reason !== undefined}
                 required={required}
                 className={WIDTHS.get(kind)}
+                tabIndex={tabIndex}
             />
         )
     } else if (choice) {
@@ -350,6 +355,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
             <ChoiceInput
                 id={id}
                 title={title}
+                titleAside={labelAside}
                 describedBy={describedBy || undefined}
                 invalid={invalid}
                 field={field}
@@ -360,6 +366,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 readOnly={reason !== undefined}
                 required={required}
                 onChange={onChange}
+                tabIndex={tabIndex}
             />
         )
     } else {
@@ -376,6 +383,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                         id={id}
                         dir="auto"
                         readOnly
+                        tabIndex={tabIndex}
                         aria-required={required || undefined}
                         value={shown}
                         className={READ_ONLY_CLASS}
@@ -385,6 +393,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                         id={id}
                         type="text"
                         readOnly
+                        tabIndex={tabIndex}
                         aria-required={required || undefined}
                         value={shown}
                         dir={textDirectionFor(field)}
@@ -401,6 +410,13 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
             </>
         )
     }
+    if (held && (editor || kind === 'search')) {
+        control = (
+            <div className="contents" {...{ inert: '' }}>
+                {control}
+            </div>
+        )
+    }
 
     const parts = (
         <>
@@ -409,14 +425,20 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                     {description}
                 </Description>
             )}
-            {reason === undefined &&
-            (kind === 'date' || kind === 'dateTime') ? (
+            {drawnEditable && (kind === 'date' || kind === 'dateTime') ? (
                 <FieldDescription>
                     {dateFormatHint(kind, settings)}
                 </FieldDescription>
             ) : null}
             {reason === undefined ? null : (
-                <FieldDescription id={`${id}-reason`}>
+                <FieldDescription
+                    id={`${id}-reason`}
+                    className={
+                        readOnly !== undefined && readOnlyReason !== 'visible'
+                            ? 'sr-only'
+                            : undefined
+                    }
+                >
                     {reason}
                 </FieldDescription>
             )}
@@ -433,7 +455,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                     id={`${id}-message-${index}`}
                     className={cn('border-s-2 ps-1.5', TONES[tone].border)}
                 >
-                    {TONES[tone].say(text)}
+                    <MessageText tone={tone} text={text} />
                 </Description>
             ))}
         </>
@@ -453,9 +475,14 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 data-invalid={invalid || undefined}
                 className="gap-2 data-invalid:text-dhis2-destructive"
             >
-                <FieldLegend id={labelId} variant="label">
+                <FieldLegend
+                    id={labelId}
+                    variant="label"
+                    className={labelAside === undefined ? undefined : 'sr-only'}
+                >
                     {title}
                 </FieldLegend>
+                {legendRow}
                 {control}
                 {parts}
             </FieldSet>
@@ -464,7 +491,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
     if (editor) {
         return (
             <FieldRoot invalid={invalid} {...focusable}>
-                <FieldLabel id={labelId}>{title}</FieldLabel>
+                {besideLabel(<FieldLabel id={labelId}>{title}</FieldLabel>)}
                 {control}
                 {parts}
             </FieldRoot>
@@ -475,7 +502,7 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
             <FieldRoot invalid={invalid} orientation="horizontal">
                 {control}
                 <FieldContent>
-                    <FieldLabel id={labelId}>{title}</FieldLabel>
+                    {besideLabel(<FieldLabel id={labelId}>{title}</FieldLabel>)}
                     {parts}
                 </FieldContent>
             </FieldRoot>
@@ -483,7 +510,9 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
     }
     return (
         <FieldRoot invalid={invalid}>
-            {grouped ? null : <FieldLabel id={labelId}>{title}</FieldLabel>}
+            {grouped
+                ? null
+                : besideLabel(<FieldLabel id={labelId}>{title}</FieldLabel>)}
             {control}
             {parts}
         </FieldRoot>

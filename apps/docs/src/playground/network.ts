@@ -5,6 +5,8 @@ export interface NetworkRequest {
     params?: object
     /** A mutation's kind; reads leave it out. */
     type?: 'create' | 'update' | 'replace' | 'delete'
+    /** What a mutation sends. */
+    data?: unknown
 }
 
 interface Endpoint {
@@ -34,7 +36,7 @@ export type Log = (
     update: (entries: RequestLogEntry[]) => RequestLogEntry[]
 ) => void
 
-const httpError = (status: number, message: string) =>
+export const httpError = (status: number, message: string) =>
     Object.assign(new Error(message), {
         details: { httpStatusCode: status, message },
     })

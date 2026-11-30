@@ -41,6 +41,16 @@ import type {
     UseEventsRulesResult,
     UseProgramRulesOptions,
     UseProgramRulesResult,
+    Blame,
+    BlameContext,
+    RuleForm,
+    RuleOutcome,
+    RuleOutsideRead,
+    RuleReason,
+    RuleSettled,
+    RuleSettleEvent,
+    RuleValueMeta,
+    RuleValues,
 } from '../index'
 import {
     assignedVariable,
@@ -63,6 +73,13 @@ import {
     useProgramRuleContext,
     useProgramRuleEvaluator,
     useProgramRules,
+    EVENT_DATE,
+    explain,
+    fieldDisplay,
+    outsideReads,
+    overlay,
+    runRules,
+    settleRules,
 } from '../index'
 
 export type SupportedProgramRulesTypes = [
@@ -108,6 +125,16 @@ export type SupportedProgramRulesTypes = [
     UseProgramRulesResult,
     ExpressionReference,
     HookEnrollmentInput,
+    Blame,
+    BlameContext,
+    RuleForm,
+    RuleOutcome,
+    RuleOutsideRead,
+    RuleReason,
+    RuleSettled,
+    RuleSettleEvent,
+    RuleValueMeta,
+    RuleValues,
 ]
 
 export const evaluateLoaded = async (
@@ -295,3 +322,40 @@ export const usePersonRules = () => {
         ]).effects ?? new Map()
     )
 }
+
+export const settleForm = (
+    last: RuleSettled | undefined,
+    entered: RuleValues,
+    event: RuleSettleEvent,
+    form: RuleForm,
+    context: RuleContext,
+    evaluate: (event: RuleEventInput) => RuleEvaluation
+) => {
+    const settled = settleRules(last, entered, event, {
+        context,
+        evaluate,
+        form,
+        optionGroups: context.optionGroupOptions,
+        maxRuns: 4,
+    })
+    return (settled.isOk() ? settled.value.outcome : undefined) satisfies
+        | RuleOutcome
+        | undefined
+}
+export const coldOutcome = (
+    entered: RuleValues,
+    form: RuleForm,
+    evaluate: (values: RuleValues) => RuleEvaluation
+) => runRules(entered, evaluate, form, new Map(), 4)
+export const laidOver = (form: RuleForm) =>
+    overlay({}, emptyEffects(), form, new Map()) satisfies RuleOutcome
+export const blamesOf = (outcome: RuleOutcome, context: BlameContext) =>
+    explain(outcome, context) satisfies ReadonlyMap<string, readonly Blame[]>
+export const firstReason = (blame: Blame) =>
+    blame.because[0] satisfies RuleReason | undefined
+export const readsOutside = (context: RuleContext, input: EventRuleInput) =>
+    [...outsideReads(context, input).values()] satisfies RuleOutsideRead[]
+export const dateMeta: RuleValueMeta = { valueType: 'DATE' }
+export const dateKey: string = EVENT_DATE
+export const displayed = (context: BlameContext, form: RuleForm) =>
+    fieldDisplay('w4ky6EkVahL', '2026-01-01', { ...context, form })

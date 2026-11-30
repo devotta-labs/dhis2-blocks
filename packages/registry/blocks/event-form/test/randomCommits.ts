@@ -46,7 +46,7 @@ import { EVENT_DATE } from '../lib/validate'
 const TODAY = '2026-11-16'
 const SEED = Number(process.env.EVENT_FORM_SEED ?? 20261116)
 const SEQUENCES = Number(process.env.EVENT_FORM_SEQUENCES ?? 2000)
-const SEQUENCES_PER_TEST = 25
+const SEQUENCES_PER_TEST = 10
 const LONGEST = 30
 
 const random = (seed: number) => {

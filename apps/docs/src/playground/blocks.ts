@@ -9,6 +9,7 @@ export const PLAYGROUND_BLOCKS = [
     { slug: 'tracker-data-entry', title: 'Tracker Data Entry' },
     { slug: 'org-unit-switcher', title: 'Organisation Unit Switcher' },
     { slug: 'event-form', title: 'Event Form' },
+    { slug: 'location-input', title: 'Location Input' },
 ] as const
 
 export type PlaygroundSlug = (typeof PLAYGROUND_BLOCKS)[number]['slug']

@@ -134,6 +134,10 @@ const router = createBrowserRouter([
                         './pages/blocks/event-form.mdx'
                     ),
                     docRoute(
+                        '/blocks/tally-sheet',
+                        './pages/blocks/tally-sheet.mdx'
+                    ),
+                    docRoute(
                         '/blocks/observation-cards',
                         './pages/blocks/observation-cards.mdx'
                     ),

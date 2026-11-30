@@ -63,6 +63,11 @@ const LABS = {
             ({ LocationInputLab }) => ({ default: LocationInputLab })
         )
     ),
+    'tally-sheet': lazy(() =>
+        import('./tally-sheet/TallySheetLab').then(({ TallySheetLab }) => ({
+            default: TallySheetLab,
+        }))
+    ),
 } satisfies Record<PlaygroundSlug, ComponentType>
 
 const isPlaygroundSlug = (slug?: string): slug is PlaygroundSlug =>

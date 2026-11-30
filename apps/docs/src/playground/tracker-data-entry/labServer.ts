@@ -8,6 +8,7 @@ import {
     type LabPerson,
     type LabSettings,
 } from './labData'
+import { httpError } from '../network'
 
 /** One request as the block sends it through app-runtime. */
 export interface LabRequest {
@@ -86,11 +87,6 @@ export const RESOURCES = [
 export const RECORDS = ['tracker']
 
 const REFUSAL = 'The lab’s DHIS2 refuses every change to this row.'
-
-const httpError = (status: number, message: string) =>
-    Object.assign(new Error(message), {
-        details: { httpStatusCode: status, message },
-    })
 
 const ids = (value?: string) => value?.split(',')
 

@@ -75,6 +75,7 @@ export const offeredOptions = (
 export const ChoiceInput = ({
     id,
     title,
+    titleAside,
     describedBy,
     invalid,
     field,
@@ -85,10 +86,13 @@ export const ChoiceInput = ({
     readOnly,
     required,
     onChange,
+    tabIndex,
 }: {
     id: string
     /** A group's name, shown above it. */
     title: ReactNode
+    /** Shown beside the title, such as a host's marker; not part of the group's name. */
+    titleAside?: ReactNode
     /** The ids of what describes the field, for the Yes/No buttons' group: a field's own controls are linked by the field. */
     describedBy: string | undefined
     /** Shown on the Yes/No buttons, which the field cannot mark itself. */
@@ -102,9 +106,12 @@ export const ChoiceInput = ({
     readOnly: boolean
     required: boolean
     onChange(value: string | null): void
+    /** For a read-only choice: its controls' place in the Tab order. */
+    tabIndex?: number
 }) => {
     const box = useRef<HTMLDivElement>(null)
     const titleId = useId()
+    const skipped = tabIndex === undefined ? {} : { tabIndex }
     const kind = cellKind(field)
     const options = useMemo(
         () => (kind === 'boolean' ? yesNo() : (field.options ?? NO_OPTIONS)),
@@ -122,6 +129,7 @@ export const ChoiceInput = ({
                 id={id}
                 checked={value === 'true'}
                 readOnly={readOnly}
+                {...skipped}
                 aria-required={required || undefined}
                 onCheckedChange={(checked) => onChange(checked ? 'true' : null)}
             />
@@ -161,6 +169,7 @@ export const ChoiceInput = ({
                 value={value}
                 invalid={invalid}
                 readOnly={readOnly}
+                tabIndex={tabIndex}
                 onChange={(next) => {
                     if (next !== null || !required) {
                         onChange(next)
@@ -186,7 +195,7 @@ export const ChoiceInput = ({
             >
                 {offered.map(({ code, name, description }) => (
                     <FieldItem key={code}>
-                        <RadioGroupItem value={code} />
+                        <RadioGroupItem value={code} {...skipped} />
                         {description === undefined ? (
                             <FieldLabel className="cursor-pointer">
                                 {name}
@@ -206,6 +215,15 @@ export const ChoiceInput = ({
             </RadioGroup>
         ) : undefined
     const group = yesNoButtons ?? radios
+    const titleRow =
+        titleAside === undefined ? (
+            <FieldTitle id={titleId}>{title}</FieldTitle>
+        ) : (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <FieldTitle id={titleId}>{title}</FieldTitle>
+                {titleAside}
+            </div>
+        )
     return (
         <div ref={box} className="flex flex-col gap-2">
             {group === undefined ? (
@@ -216,9 +234,10 @@ export const ChoiceInput = ({
                     draft={draft}
                     readOnly={readOnly}
                     required={required}
+                    skipped={skipped}
                 />
             ) : (
-                <FieldTitle id={titleId}>{title}</FieldTitle>
+                titleRow
             )}
             {group}
             {value !== undefined && !known ? (

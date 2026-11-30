@@ -18,6 +18,7 @@ export const YesNoButtons = ({
     value,
     invalid,
     readOnly,
+    tabIndex,
     onChange,
 }: {
     id: string
@@ -27,6 +28,8 @@ export const YesNoButtons = ({
     value: string | undefined
     invalid: boolean
     readOnly: boolean
+    /** For read-only buttons: their place in the Tab order. */
+    tabIndex?: number
     onChange(value: string | null): void
 }) => (
     <ToggleGroup
@@ -50,6 +53,7 @@ export const YesNoButtons = ({
             <ToggleGroupItem
                 key={code}
                 value={code}
+                {...(tabIndex === undefined ? {} : { tabIndex })}
                 className="min-w-16 group-data-invalid/yes-no:not-data-pressed:border-dhis2-destructive-border group-data-readonly/yes-no:pointer-events-none"
             >
                 {name}

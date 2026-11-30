@@ -3,6 +3,7 @@ import { playwright } from '@vitest/browser-playwright'
 import { fileURLToPath } from 'node:url'
 import { configDefaults, defineConfig, type Plugin } from 'vitest/config'
 import { downloadCommands } from './test/download-commands.test-utils'
+import { geolocationCommands } from './test/geolocation.test-utils'
 
 const resolve = {
     alias: [
@@ -99,7 +100,7 @@ const browserTestOptions = (contextOptions: BrowserContextOptions = {}) => ({
     browser: {
         enabled: true,
         headless: true,
-        commands: downloadCommands,
+        commands: { ...downloadCommands, ...geolocationCommands },
         provider: playwright({ contextOptions }),
         instances: [{ browser: 'chromium' as const }],
     },
@@ -120,6 +121,8 @@ export default defineConfig({
                         '--localstorage-file=:memory:',
                     ],
                     include: ['{components,blocks}/**/*.test.ts'],
+                    onConsoleLog: (log: string) =>
+                        !/ raised an (error|unexpected exception): /.test(log),
                     exclude: [...configDefaults.exclude, THEME_TEST],
                 },
             },

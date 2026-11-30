@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import type { useDataEngine } from '@dhis2/app-runtime'
 import type {
     EditorProblem,
@@ -55,3 +55,9 @@ export const hint: string = dateFormatHint('date', {
 })
 export const control = (props: ValueInputProps) =>
     createElement(ValueInput, props)
+export const marked = (props: ValueInputProps, marker: ReactNode) =>
+    createElement(ValueInput, {
+        ...props,
+        labelAside: marker,
+        readOnlyReason: 'described',
+    })

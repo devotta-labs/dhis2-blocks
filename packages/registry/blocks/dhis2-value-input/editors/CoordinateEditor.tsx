@@ -1,9 +1,12 @@
 import i18n from '@dhis2/d2-i18n'
 import { useId, useState } from 'react'
+import type { ClipboardEvent, KeyboardEvent } from 'react'
 import {
     coordinateNumber,
     parseCoordinate,
+    parseTyped,
 } from '@/components/dhis2-value-types'
+import type { ValueSettings } from '@/components/dhis2-value-types'
 import { cn } from '@/components/dhis2/ui/cn'
 import { Input } from '@/components/dhis2/ui/input'
 import { Label } from '@/components/dhis2/ui/label'
@@ -20,9 +23,30 @@ const rangeMessage = (axis: Axis) =>
         ? i18n.t('Enter a latitude between -90 and 90')
         : i18n.t('Enter a longitude between -180 and 180')
 
-const read = (texts: Texts) => {
+const DECIMAL_COMMA = /^\s*-?\d+,\d+\s*$/
+
+const wholeIn = (text: string, settings: ValueSettings) => {
+    if (DECIMAL_COMMA.test(text)) {
+        return undefined
+    }
+    const typed = parseTyped({ valueType: 'COORDINATE' }, text, settings)
+    return typed.ok && typed.value !== undefined
+        ? parseCoordinate(typed.value)
+        : undefined
+}
+
+const read = (texts: Texts, settings: ValueSettings) => {
     if (AXES.every((axis) => texts[axis].trim() === '')) {
         return { value: null, wrong: [] }
+    }
+    for (const axis of AXES) {
+        const whole = wholeIn(texts[axis], settings)
+        if (whole !== undefined) {
+            return {
+                value: `[${whole.longitude},${whole.latitude}]`,
+                wrong: [],
+            }
+        }
     }
     const numbers = {
         latitude: coordinateNumber('latitude', texts.latitude),
@@ -40,9 +64,10 @@ const read = (texts: Texts) => {
 
 const useCoordinate = ({
     value,
+    settings,
     save,
     report,
-}: Pick<PopupEditorProps, 'value' | 'save' | 'report'>) => {
+}: Pick<PopupEditorProps, 'value' | 'settings' | 'save' | 'report'>) => {
     const id = useId()
     const [texts, setTexts] = useState<Texts>(() => {
         const read = value === undefined ? undefined : parseCoordinate(value)
@@ -52,12 +77,12 @@ const useCoordinate = ({
         }
     })
     const [shown, setShown] = useState<ReadonlyArray<Axis>>([])
+    const [beforeFill, setBeforeFill] = useState<Texts>()
 
-    const change = (axis: Axis, text: string) => {
-        const next = { ...texts, [axis]: text }
+    const show = (next: Texts) => {
         setTexts(next)
         setShown([])
-        const { value: reading, wrong } = read(next)
+        const { value: reading, wrong } = read(next, settings)
         report(
             reading,
             wrong.length === 0
@@ -68,8 +93,38 @@ const useCoordinate = ({
                   }
         )
     }
+    const change = (axis: Axis, text: string) => {
+        setBeforeFill(undefined)
+        show({ ...texts, [axis]: text })
+    }
+    const paste = (event: ClipboardEvent) => {
+        const whole = wholeIn(event.clipboardData.getData('text'), settings)
+        if (whole !== undefined) {
+            event.preventDefault()
+            setBeforeFill(texts)
+            show(whole)
+        }
+    }
+    const undo = (event: KeyboardEvent) => {
+        if (
+            beforeFill !== undefined &&
+            (event.ctrlKey || event.metaKey) &&
+            !event.shiftKey &&
+            event.key.toLowerCase() === 'z'
+        ) {
+            event.preventDefault()
+            setBeforeFill(undefined)
+            show(beforeFill)
+        }
+    }
+    const spread = (axis: Axis) => {
+        const whole = wholeIn(texts[axis], settings)
+        if (whole !== undefined) {
+            setTexts(whole)
+        }
+    }
     const commit = () => {
-        const { value: reading, wrong } = read(texts)
+        const { value: reading, wrong } = read(texts, settings)
         if (wrong.length === 0) {
             save(reading)
             return
@@ -77,11 +132,11 @@ const useCoordinate = ({
         setShown(wrong)
         document.getElementById(`${id}-${wrong[0]}`)?.focus()
     }
-    return { id, texts, shown, change, commit }
+    return { id, texts, shown, change, paste, undo, spread, commit }
 }
 
 const CoordinateAxis = ({
-    editor: { id, texts, shown, change, commit },
+    editor: { id, texts, shown, change, paste, undo, spread, commit },
     axis,
     describedBy,
     invalid = false,
@@ -115,7 +170,12 @@ const CoordinateAxis = ({
                     describedBy
                 )}
                 onChange={({ target }) => change(axis, target.value)}
-                onKeyDown={saveOnCtrlEnter(commit)}
+                onPaste={paste}
+                onBlur={() => spread(axis)}
+                onKeyDown={(event) => {
+                    undo(event)
+                    saveOnCtrlEnter(commit)(event)
+                }}
                 className={cn('rtl:text-right', inputClassName)}
             />
             {wrong ? (
@@ -132,8 +192,10 @@ const CoordinateAxis = ({
 }
 
 /**
- * A coordinate as a latitude and a longitude field (no map, no location from the device), saved as `[lng,lat]`. Each
- * change is reported, not saved: Save, Ctrl+Enter or ⌘+Enter saves it, and numbers out of range keep the editor open
+ * A coordinate as a latitude and a longitude field (no map, no location from the device), saved as `[lng,lat]`. A whole
+ * coordinate typed or pasted in either field (`8.4871, -13.2356`, `8°29'13.6"N 13°14'08.2"W`, a maps link) fills both,
+ * at once when pasted, replacing what they held (undo brings it back), and when the field is left when typed. One
+ * number with a decimal comma (`8,48`) is that axis's number, not a pair. Each change is reported, not saved: Save, Ctrl+Enter or ⌘+Enter saves it, and numbers out of range keep the editor open
  * with a message for each field that is wrong. Both fields empty save no value.
  */
 export const CoordinateEditor = (props: PopupEditorProps) => {

@@ -53,6 +53,11 @@ const LABS = {
             ({ OrgUnitSwitcherLab }) => ({ default: OrgUnitSwitcherLab })
         )
     ),
+    'event-form': lazy(() =>
+        import('./event-form/EventFormLab').then(({ EventFormLab }) => ({
+            default: EventFormLab,
+        }))
+    ),
 } satisfies Record<PlaygroundSlug, ComponentType>
 
 const isPlaygroundSlug = (slug?: string): slug is PlaygroundSlug =>

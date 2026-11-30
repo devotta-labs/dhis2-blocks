@@ -58,6 +58,11 @@ const LABS = {
             default: EventFormLab,
         }))
     ),
+    'location-input': lazy(() =>
+        import('./location-input/LocationInputLab').then(
+            ({ LocationInputLab }) => ({ default: LocationInputLab })
+        )
+    ),
     'tally-sheet': lazy(() =>
         import('./tally-sheet/TallySheetLab').then(({ TallySheetLab }) => ({
             default: TallySheetLab,

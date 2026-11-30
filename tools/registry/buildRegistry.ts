@@ -176,11 +176,15 @@ const resolveRelative = (from: string, specifier: string) =>
         join(dirname(from), specifier + suffix)
     ).find((path) => existsSync(path) && SOURCE_FILE.test(path))
 
+const definitelyTypedPackage = (name: string) =>
+    `@types/${name.startsWith('@') ? name.slice(1).replace('/', '__') : name}`
+
 const itemDependencies = (
     item: SourceItem,
     owners: Map<string, SourceItem>,
     names: Set<string>,
-    versions: Record<string, string>
+    versions: Record<string, string>,
+    typeVersions: Record<string, string>
 ) => {
     const external = new Set<string>()
     const internal = new Set<string>([THEME_ITEM])
@@ -239,16 +243,27 @@ const itemDependencies = (
         }
         return `${dependency}@${version}`
     })
+    const devDependencies = [...external].sort().flatMap((dependency) => {
+        const types = definitelyTypedPackage(dependency)
+        const version = typeVersions[types]
+        return version ? [`${types}@${version}`] : []
+    })
     return {
         ...(dependencies.length > 0 && {
             dependencies,
+        }),
+        ...(devDependencies.length > 0 && {
+            devDependencies,
         }),
         ...(internal.size > 0 && {
             registryDependencies: [...internal]
                 .map((name) => ADDRESS_PREFIX + name)
                 .sort(),
         }),
-    } satisfies Pick<RegistryItem, 'dependencies' | 'registryDependencies'>
+    } satisfies Pick<
+        RegistryItem,
+        'dependencies' | 'devDependencies' | 'registryDependencies'
+    >
 }
 
 const buildRegistry = () => {
@@ -262,9 +277,8 @@ const buildRegistry = () => {
             item.files.map((file) => [file.source, item] as const)
         )
     )
-    const { dependencies: versions } = JSON.parse(
-        readFileSync(join(SOURCE_ROOT, 'package.json'), 'utf8')
-    )
+    const { dependencies: versions, devDependencies: typeVersions } =
+        JSON.parse(readFileSync(join(SOURCE_ROOT, 'package.json'), 'utf8'))
     const themeLayers = parseTheme(
         readFileSync(join(COMPONENTS_DIR, 'theme.css'), 'utf8')
     )
@@ -295,7 +309,13 @@ const buildRegistry = () => {
                         title: item.metadata.title,
                         description: item.metadata.description,
                     }),
-                    ...itemDependencies(item, owners, names, versions),
+                    ...itemDependencies(
+                        item,
+                        owners,
+                        names,
+                        versions,
+                        typeVersions
+                    ),
                     files: item.files.map(({ source, target }) => ({
                         path: toPosix(relative(REPO_ROOT, source)),
                         type: fileType,

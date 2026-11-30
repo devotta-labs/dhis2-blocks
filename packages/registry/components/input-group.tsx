@@ -52,6 +52,12 @@ function InputGroupAddon({
             data-align={align}
             className={cn(inputGroupAddonVariants({ align }), className)}
             onClick={(event) => {
+                const clickedThroughPortal =
+                    !(event.target instanceof Node) ||
+                    !event.currentTarget.contains(event.target)
+                if (clickedThroughPortal) {
+                    return
+                }
                 if (
                     event.target instanceof Element &&
                     event.target.closest('button')

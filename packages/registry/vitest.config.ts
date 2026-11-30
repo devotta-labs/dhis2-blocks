@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { configDefaults, defineConfig, type Plugin } from 'vitest/config'
 import { downloadCommands } from './test/download-commands.test-utils'
 import { geolocationCommands } from './test/geolocation.test-utils'
+import { networkCommands } from './test/network.test-utils'
 
 const resolve = {
     alias: [
@@ -86,6 +87,7 @@ const browserProject = {
             '@tanstack/react-query',
             'better-result',
             'class-variance-authority',
+            'leaflet',
             'recharts',
             'vitest-browser-react',
             'zod',
@@ -100,7 +102,11 @@ const browserTestOptions = (contextOptions: BrowserContextOptions = {}) => ({
     browser: {
         enabled: true,
         headless: true,
-        commands: { ...downloadCommands, ...geolocationCommands },
+        commands: {
+            ...downloadCommands,
+            ...geolocationCommands,
+            ...networkCommands,
+        },
         provider: playwright({ contextOptions }),
         instances: [{ browser: 'chromium' as const }],
     },

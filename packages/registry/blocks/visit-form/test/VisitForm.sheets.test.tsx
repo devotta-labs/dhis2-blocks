@@ -22,6 +22,7 @@ const twoForms = async (look?: 'rules' | 'sheets') => {
         { events: { [CHILD]: [savedChildVisit, scheduledFollowUp] } },
         {
             addEventId: SCHEDULED,
+            printHeader: 'Amina Diallo · Kaliyo Health Centre',
             children: (
                 <>
                     <VisitFormDate />
@@ -92,4 +93,20 @@ test('with rules, neither Saved nor the counts are beside a heading', async () =
         )
         .toBeVisible()
     expect(row(FOLLOW_UP_FORM)).not.toContain('To fix')
+})
+
+test("each sheet carries the visit's printHeader, for its printed page", async () => {
+    await twoForms('sheets')
+    for (const form of [CHILD_FORM, FOLLOW_UP_FORM]) {
+        expect(formOf(form).element().firstElementChild?.textContent).toBe(
+            'Amina Diallo · Kaliyo Health Centre'
+        )
+    }
+})
+
+test('with rules no form carries the printHeader', async () => {
+    await twoForms('rules')
+    expect(
+        page.getByText('Amina Diallo · Kaliyo Health Centre').elements()
+    ).toEqual([])
 })

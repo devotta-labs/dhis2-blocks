@@ -106,7 +106,7 @@ const NextVisit = () => {
 
 const Page = () => {
     return (
-        <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)] print:block">
             <div className="flex flex-col gap-2 md:sticky md:top-4 md:self-start">
                 <VisitFormOutline
                     after={[

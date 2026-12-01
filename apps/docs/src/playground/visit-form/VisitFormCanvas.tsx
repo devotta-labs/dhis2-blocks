@@ -130,12 +130,14 @@ const Visit = ({
                 <h2 className="m-0 text-lg font-semibold">Visit</h2>
                 <VisitFormPrint />
             </div>
-            <p className="m-0 hidden text-sm print:block">
-                {personName} · {clinicName}
-            </p>
+            {look === 'sheets' ? null : (
+                <p className="m-0 hidden text-sm print:block">
+                    {personName} · {clinicName}
+                </p>
+            )}
             <div
                 className={cn(
-                    'grid gap-6',
+                    'grid gap-6 print:block',
                     outline && wide && 'grid-cols-[14rem_minmax(0,1fr)]'
                 )}
             >
@@ -205,6 +207,7 @@ export const VisitFormCanvas = ({
                 onSaved={onSaved}
                 onDirtyChange={onDirtyChange}
                 source={source}
+                printHeader={`${visit.personName} · ${visit.clinicName}`}
                 className="max-w-none"
             >
                 <Visit {...visit} wide={wide} />

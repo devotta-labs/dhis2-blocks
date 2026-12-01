@@ -190,6 +190,7 @@ const Entry = ({
         values,
         printing,
         dateOf,
+        printHeader,
     } = useVisitFormContext()
     const controller = useEventFormController()
     useEffect(() => bind(entry.key, controller), [bind, entry.key, controller])
@@ -263,6 +264,11 @@ const Entry = ({
                     : 'flex flex-col gap-4 border-t border-dhis2-border pt-4'
             }
         >
+            {sheets && printHeader ? (
+                <div className="hidden text-sm print:block print:pb-1">
+                    {printHeader}
+                </div>
+            ) : null}
             <div
                 className={
                     sheets
@@ -425,7 +431,8 @@ const Entry = ({
  *
  * `look` sets the forms apart: `rules` (the default) draws a rule above each heading; `sheets` draws each form as its
  * own sheet, the programme beside the name, `Saved` or its counts beside the heading, a folded one stacked on a
- * second sheet. In print each sheet starts a page. Either way each form's day is on its heading row.
+ * second sheet. In print each sheet starts a page, under the visit's `printHeader`, and the visit date prints only on
+ * the sheets. Either way each form's day is on its heading row.
  */
 export const VisitFormForms = ({
     look = 'rules',
@@ -437,6 +444,7 @@ export const VisitFormForms = ({
     const { entries } = useVisitFormContext()
     return entries.length === 0 ? null : (
         <div
+            data-look={look}
             className={
                 look === 'sheets' ? 'flex flex-col gap-3' : 'flex flex-col'
             }

@@ -191,7 +191,7 @@ count, with `host` of the host's own entries, such as for a host that leaves the
     onDateChange={setDate}
     className="max-w-5xl"
 >
-    <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+    <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)] print:block">
         <div className="flex flex-col gap-2 md:sticky md:top-4 md:self-start">
             <VisitFormOutline
                 after={[
@@ -223,7 +223,8 @@ about unsaved changes, is the host's navigation.
 ## Printing
 
 In print each form is its `EventFormSummary`: its heading, then what was recorded, its fields, feedback and notes
-being for the screen only. The visit date prints as text (`Visit date: …`). The outline, the add menu, the feedback,
+being for the screen only. The visit date prints as text (`Visit date: …`). With `look="sheets"` each sheet starts a
+page headed by the visit's `printHeader`, such as her name and the clinic, and its own date, in place of that line. The outline, the add menu, the feedback,
 the actions, a form's chevron, **Edit** and **Remove**, and what a form asks above its fields do not print. The
 browser's own print prints the forms that are open as records; a folded form prints its heading alone, and a saved
 form not opened prints nothing under its heading.

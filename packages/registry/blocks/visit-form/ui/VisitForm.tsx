@@ -47,6 +47,8 @@ export interface VisitFormProps {
     history?(programId: string, eventId: string): EventFormHistory
     /** Content placed beside a form's heading and read with it, such as how late the form is. */
     formNote?(form: VisitFormNoteFor): ReactNode
+    /** Who and where, printed at the top of each printed sheet, such as her name and the clinic. */
+    printHeader?: ReactNode
     /** Called after DHIS2 has saved the visit. */
     onSaved?(saved: VisitFormSaved): void
     /** Called when the visit gains or loses changes it has not saved. */
@@ -89,7 +91,7 @@ const Ready = <Loaded,>({
             <VisitFormValuesContext.Provider value={value.values}>
                 <div
                     className={cn(
-                        'flex max-w-2xl flex-col gap-6',
+                        'group/visit flex max-w-2xl flex-col gap-6',
                         props.className
                     )}
                 >

@@ -85,6 +85,7 @@ export interface VisitFormValue {
     values: VisitFormValueStore
     history?(programId: string, eventId: string): EventFormHistory
     formNote?(form: VisitFormNoteFor): ReactNode
+    printHeader?: ReactNode
     /** Each open form's latest outline, by entry key. */
     outlines: ReadonlyMap<string, EventFormOutlineState>
     setOutline(key: string, outline: EventFormOutlineState): void

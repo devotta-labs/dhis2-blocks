@@ -160,6 +160,32 @@ describe('rowSends', () => {
         })
     })
 
+    it('a moved booking keeps its follow-up, option combo, location and assigned user', () => {
+        const held = {
+            followUp: true,
+            attributeOptionCombo: 'aoc00000001',
+            geometry: { type: 'Point', coordinates: [-11.1, 8.4] },
+            assignedUser: { uid: 'user0000001' },
+        }
+        const [stored, ...rest] = record.events
+        const kept = {
+            ...base,
+            visit: {
+                ...visit,
+                record: {
+                    ...record,
+                    events: [{ ...stored, ...held }, ...rest],
+                },
+            },
+        }
+        const sent = rowSends({
+            ...kept,
+            row: bookedRow,
+            edit: { date: '2026-12-05' },
+        })
+        expect(sent.ok && sent.events[0]).toMatchObject(held)
+    })
+
     it('an auto booking is laid over by id', () => {
         const auto = { ...booked, eventId: 'auto0000001', auto: true }
         expect(

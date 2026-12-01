@@ -54,10 +54,7 @@ describe('blame in forced colours', () => {
             })
             .element()
         expect(getComputedStyle(marker).color).not.toBe(canvas())
-        await userEvent.click(
-            page.getByRole('textbox', { name: 'Temperature (°C)' })
-        )
-        await userEvent.keyboard('{Tab}')
+        marker.focus()
         await expect.poll(() => document.activeElement).toBe(marker)
         expect(getComputedStyle(marker).outlineStyle).toBe('solid')
     })

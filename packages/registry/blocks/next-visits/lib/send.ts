@@ -48,8 +48,8 @@ const whole = (
         scheduledAt: string
         status: ScheduledEventPayload['status']
     }
-) =>
-    ({
+) => {
+    const event: ScheduledEventPayload = {
         event: booking.eventId,
         program: programId,
         programStage: booking.programStageId,
@@ -58,7 +58,21 @@ const whole = (
         scheduledAt,
         status,
         dataValues: booking.auto ? [] : (stored?.dataValues ?? []),
-    }) satisfies ScheduledEventPayload
+    }
+    if (stored?.followUp !== undefined) {
+        event.followUp = stored.followUp
+    }
+    if (stored?.attributeOptionCombo !== undefined) {
+        event.attributeOptionCombo = stored.attributeOptionCombo
+    }
+    if (stored?.geometry !== undefined) {
+        event.geometry = stored.geometry
+    }
+    if (stored?.assignedUser !== undefined) {
+        event.assignedUser = stored.assignedUser
+    }
+    return event
+}
 
 const storedEvent = (record: PersonRecord, eventId: string) =>
     record.events.find(({ event }) => event === eventId)

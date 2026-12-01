@@ -15,7 +15,7 @@ const NOTE_FIELDS = 'notes[note,value,storedAt,storedBy,createdBy]'
 
 const PERSON_FIELDS = `trackedEntity,trackedEntityType,attributes[attribute,value],enrollments[enrollment,program,orgUnit,status,enrolledAt,occurredAt,completedAt,updatedAt,attributes[attribute,value],${NOTE_FIELDS}]`
 
-const EVENT_FIELDS = `event,status,program,programStage,enrollment,orgUnit,occurredAt,scheduledAt,completedBy,createdAt,updatedAt,dataValues[dataElement,value],${NOTE_FIELDS}`
+const EVENT_FIELDS = `event,status,program,programStage,enrollment,orgUnit,occurredAt,scheduledAt,completedBy,createdAt,updatedAt,followUp,attributeOptionCombo,geometry,assignedUser[uid,username],dataValues[dataElement,value],${NOTE_FIELDS}`
 
 const PROGRAMS_STALE_TIME = 3 * 60 * 60_000
 

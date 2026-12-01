@@ -186,6 +186,25 @@ test('a refusal from the source says what it says and names the form', async () 
         .toBeVisible()
 })
 
+test('a save the source throws on says so and leaves Save free to try again', async () => {
+    await renderVisit(
+        {},
+        { source: sourceOf(unsaved, () => undefined), children: parts }
+    )
+    await editable(FORM)
+    await userEvent.fill(
+        formOf(FORM).getByRole('textbox', { name: 'Phone number' }),
+        '555'
+    )
+    await weigh(FORM, '12')
+    await userEvent.click(save())
+    await expect
+        .element(page.getByRole('alert').filter({ hasText: "Didn't save" }))
+        .toHaveTextContent('The visit could not be sent')
+    await expect.element(save()).toHaveTextContent('Save')
+    await expect.element(save()).not.toHaveAttribute('data-disabled')
+})
+
 class Caught extends Component<
     { children: ReactNode },
     { message: string | undefined }

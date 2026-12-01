@@ -35,7 +35,7 @@ test('a read-only reason given as described only is not shown, and still describ
         .toHaveClass('sr-only')
 })
 
-test('Tab passes a control whose read-only reason is described only, to the host’s marker, and a script can still focus it', async () => {
+test('Tab stops on a control whose read-only reason is described only, which says the reason', async () => {
     const draw = (label: string, props: Partial<ValueInputProps> = {}) => (
         <ValueInput
             field={NUMBER}
@@ -52,29 +52,19 @@ test('Tab passes a control whose read-only reason is described only, to the host
             {draw('Dose', {
                 readOnly: 'Set by a rule',
                 readOnlyReason: 'described',
-                labelAside: <button type="button">Set automatically</button>,
-            })}
-            {draw('Pregnant', {
-                field: { valueType: 'BOOLEAN' },
-                value: 'false',
-                readOnly: 'Set by a rule',
-                readOnlyReason: 'described',
             })}
             {draw('Total', { readOnly: 'Set by a rule' })}
         </>
     )
     await userEvent.click(page.getByRole('textbox', { name: 'Before' }))
     await userEvent.keyboard('{Tab}')
-    await expect
-        .element(page.getByRole('button', { name: 'Set automatically' }))
-        .toHaveFocus()
+    const dose = page.getByRole('textbox', { name: 'Dose' })
+    await expect.element(dose).toHaveFocus()
+    await expect.element(dose).toHaveAccessibleDescription('Set by a rule')
     await userEvent.keyboard('{Tab}')
     await expect
         .element(page.getByRole('textbox', { name: 'Total' }))
         .toHaveFocus()
-    const dose = page.getByRole('textbox', { name: 'Dose' })
-    dose.element().focus()
-    await expect.element(dose).toHaveFocus()
 })
 
 test.each([

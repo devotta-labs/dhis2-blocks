@@ -92,7 +92,13 @@ const SheetStatus = ({
     )
 }
 
-const EntryDate = ({ entry }: { entry: VisitEntry }) => {
+const EntryDate = ({
+    entry,
+    look,
+}: {
+    entry: VisitEntry
+    look: VisitFormFormsLook
+}) => {
     const { formId, date, settings, dateOf, setEntryDate } =
         useVisitFormContext()
     const [open, setOpen] = useState(false)
@@ -150,13 +156,15 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
                     />
                 </PopoverContent>
             </Popover>
-            <span className="hidden text-sm text-dhis2-muted-foreground print:inline">
-                {i18n.t('Date: {{date}}', {
-                    nsSeparator: '::',
-                    interpolation: AS_IS,
-                    date: formatted,
-                })}
-            </span>
+            {look === 'sheets' || day !== date ? (
+                <span className="hidden text-sm text-dhis2-muted-foreground print:inline">
+                    {i18n.t('Date: {{date}}', {
+                        nsSeparator: '::',
+                        interpolation: AS_IS,
+                        date: formatted,
+                    })}
+                </span>
+            ) : null}
         </>
     )
 }
@@ -337,7 +345,7 @@ const Entry = ({
                         sections={outlines.get(key)?.sections ?? []}
                     />
                 ) : null}
-                <EntryDate entry={entry} />
+                <EntryDate entry={entry} look={look} />
                 {noteId === undefined ? null : (
                     <div
                         id={noteId}

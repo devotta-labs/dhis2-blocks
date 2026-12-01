@@ -1,7 +1,7 @@
 import { Combobox as ComboboxPrimitive } from '@base-ui/react'
 import i18n from '@dhis2/d2-i18n'
 import { IconAdd16 } from '@dhis2/ui-icons'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/dhis2/ui/button'
 import {
     Combobox,
@@ -76,6 +76,7 @@ const DropdownAdd = ({
     const opened = useRef(false)
     const added = useRef(false)
     const [query, setQuery] = useState('')
+    useEffect(() => () => setAdding(false), [setAdding])
     const typedOnTrigger = (
         event: Parameters<
             NonNullable<ComboboxPrimitive.Trigger.Props['onKeyDown']>

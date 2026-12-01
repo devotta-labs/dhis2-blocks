@@ -100,7 +100,7 @@ test('the marker says why in words, names the rule, shows its condition on reque
     await expect.element(textbox('Weight (kg)')).toHaveFocus()
 })
 
-test('a set field is read-only, its reason in its description, and Tab passes it for its marker', async () => {
+test('a set field is read-only, its reason in its description, and Tab goes to it, passing its marker', async () => {
     await open()
     await enter('Weight (kg)', '150')
     const dose = textbox('Paracetamol dose (mg)')
@@ -120,13 +120,9 @@ test('a set field is read-only, its reason in its description, and Tab passes it
         )
     await userEvent.click(textbox('Temperature (°C)'))
     await userEvent.keyboard('{Tab}')
-    await expect
-        .element(button('Set automatically, Paracetamol dose (mg): why'))
-        .toHaveFocus()
+    await expect.element(dose).toHaveFocus()
     await userEvent.keyboard('{Tab}')
-    await expect
-        .element(button('Set automatically, Daily total (mg): why'))
-        .toHaveFocus()
+    await expect.element(textbox('Daily total (mg)')).toHaveFocus()
 })
 
 test('a field hidden by a rule is listed, closed until pressed, at the end of its section', async () => {

@@ -34,7 +34,7 @@ read outside the form as plain text with where it came from (`Birth date (from t
 `Smoking (Care at birth): Yes`), the rule's name, and its condition behind `Show rule`. Rule messages show under the
 field without the rule's name, a warning or an error after the word `Warning:` or `Error:`; a field the rules only give
 messages has no marker. A set field is read-only, its reason (`Set by rule "Paracetamol dose" because Weight (kg) is
-150`) read with it by screen readers, and Tab passes it for its marker. Fields and sections a rule hid are listed at the
+150`) read with it by screen readers. Tab goes field to field, passing the markers, which a pointer opens. Fields and sections a rule hid are listed at the
 end of their section, closed until pressed. A field or section a rule stops hiding simply appears. After each change,
 screen readers hear what the rules changed (`Pregnant shown.`). With `blame="off"` the rules apply the same, a set field
 reads `Set by a program rule`, hidden fields simply leave the form, and the changes are still announced. An empty

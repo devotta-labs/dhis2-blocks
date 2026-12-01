@@ -57,10 +57,12 @@ export const useVisitForm = (
     const dateOf = ({
         key,
         occurredAt,
+        saved,
     }: {
         key: string
         occurredAt?: string
-    }) => ownDates.get(key) ?? occurredAt ?? date
+        saved: boolean
+    }) => ownDates.get(key) ?? occurredAt ?? (saved ? '' : date)
     const setEntryDate = (key: string, day: string) => {
         const entry = entries.find((each) => each.key === key)
         if (entry === undefined) return
@@ -300,16 +302,26 @@ export const useVisitForm = (
 
         sending.current = true
         setBusy(attempt)
-        const result = await session.save({
-            status,
-            forms: toSend.map(({ entry, event }) => ({
-                key: entry.key,
-                event,
-            })),
-            contributed: sent.map(({ result }) => result),
-        })
-        sending.current = false
-        setBusy(undefined)
+        const result = await session
+            .save({
+                status,
+                forms: toSend.map(({ entry, event }) => ({
+                    key: entry.key,
+                    event,
+                })),
+                contributed: sent.map(({ result }) => result),
+            })
+            .catch(() => ({
+                ok: false as const,
+                forms: new Map(),
+                parts: [],
+                keys: [],
+                lines: [i18n.t('The visit could not be sent')],
+            }))
+            .finally(() => {
+                sending.current = false
+                setBusy(undefined)
+            })
 
         if (result.ok) {
             for (const { entry } of toSend) {

@@ -22,6 +22,7 @@ export const useVisitForm = (
         onDateChange,
         history,
         formNote,
+        printHeader,
         onSaved,
         onDirtyChange,
         onCancel,
@@ -30,7 +31,7 @@ export const useVisitForm = (
 ) => {
     const { entries, addable, asks, settings, reads } = session
     const formId = useId()
-    const [adding, setAdding] = useState(session.entries.length === 0)
+    const [adding, setAdding] = useState(false)
     const [focus, setFocus] = useState<{ key: string; seq: number }>()
     const focusKey = focus?.key
     const setFocusKey = (key: string) =>
@@ -56,10 +57,12 @@ export const useVisitForm = (
     const dateOf = ({
         key,
         occurredAt,
+        saved,
     }: {
         key: string
         occurredAt?: string
-    }) => ownDates.get(key) ?? occurredAt ?? date
+        saved: boolean
+    }) => ownDates.get(key) ?? occurredAt ?? (saved ? '' : date)
     const setEntryDate = (key: string, day: string) => {
         const entry = entries.find((each) => each.key === key)
         if (entry === undefined) return
@@ -299,16 +302,26 @@ export const useVisitForm = (
 
         sending.current = true
         setBusy(attempt)
-        const result = await session.save({
-            status,
-            forms: toSend.map(({ entry, event }) => ({
-                key: entry.key,
-                event,
-            })),
-            contributed: sent.map(({ result }) => result),
-        })
-        sending.current = false
-        setBusy(undefined)
+        const result = await session
+            .save({
+                status,
+                forms: toSend.map(({ entry, event }) => ({
+                    key: entry.key,
+                    event,
+                })),
+                contributed: sent.map(({ result }) => result),
+            })
+            .catch(() => ({
+                ok: false as const,
+                forms: new Map(),
+                parts: [],
+                keys: [],
+                lines: [i18n.t('The visit could not be sent')],
+            }))
+            .finally(() => {
+                sending.current = false
+                setBusy(undefined)
+            })
 
         if (result.ok) {
             for (const { entry } of toSend) {
@@ -368,6 +381,7 @@ export const useVisitForm = (
         values,
         history,
         formNote,
+        printHeader,
         outlines,
         setOutline,
         ...unfolded,

@@ -24,6 +24,7 @@ export type VisitLoad<Loaded> =
     | { status: 'failed'; message: string }
     | {
           status: 'ready'
+          /** The same value from render to render while it is the same read; a new one says the visit was read again. */
           loaded: Loaded
           /** Shown above the visit, as a warning. */
           notice?: string

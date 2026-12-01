@@ -78,7 +78,7 @@ export interface EventFormValue extends Omit<Loaded, 'mayUncomplete'> {
     /** The sections and what each holds now, as `onOutlineChange` reports it. */
     outline: EventFormOutlineState
     /** The level of the section headings. */
-    headingLevel: 2 | 3 | 4
+    headingLevel: 2 | 3 | 4 | 5
     /** How far from a point org unit a point is before the form warns; absent, the distance is said with no warning. */
     locationWarnKm?: number
     /** The location maps' background, as `EventForm`'s `mapTiles`. */

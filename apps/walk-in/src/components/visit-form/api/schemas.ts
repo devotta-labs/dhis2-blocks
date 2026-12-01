@@ -127,6 +127,12 @@ const EventSchema = z.object({
     completedBy: z.string().nullish(),
     createdAt: z.string().nullish(),
     updatedAt: z.string().nullish(),
+    followUp: z.boolean().nullish(),
+    attributeOptionCombo: z.string().nullish(),
+    geometry: z.object({ type: z.string(), coordinates: z.json() }).nullish(),
+    assignedUser: z
+        .object({ uid: z.string(), username: z.string().nullish() })
+        .nullish(),
     notes: listOf(NoteSchema),
     dataValues: listOf(
         z.object({ dataElement: z.string(), value: z.string().nullish() })
@@ -159,6 +165,18 @@ const toEvent = (event: z.infer<typeof EventSchema>, program: string) => {
         if (value) {
             personEvent[key] = value
         }
+    }
+    if (event.followUp != null) {
+        personEvent.followUp = event.followUp
+    }
+    if (event.attributeOptionCombo) {
+        personEvent.attributeOptionCombo = event.attributeOptionCombo
+    }
+    if (event.geometry) {
+        personEvent.geometry = event.geometry
+    }
+    if (event.assignedUser) {
+        personEvent.assignedUser = { uid: event.assignedUser.uid }
     }
     return personEvent
 }

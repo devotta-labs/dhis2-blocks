@@ -92,7 +92,8 @@ const Explanation = ({
 
 /**
  * What each rule did to `label`, in a popover: why, the answers it read (each one on the page a way to its field), the
- * rule's name and its condition. Opened by `marker` beside the field's label, or by `Why?` in a list of hidden questions.
+ * rule's name and its condition. Opened by `marker` beside the field's label, which Tab passes so it goes field to field,
+ * or by `Why?` in a list of hidden questions.
  */
 export const Why = ({
     label,
@@ -128,6 +129,7 @@ export const Why = ({
                         <Button
                             variant="secondary"
                             size="sm"
+                            tabIndex={-1}
                             className="h-6 rounded-full px-2 text-xs tracking-normal"
                         />
                     }

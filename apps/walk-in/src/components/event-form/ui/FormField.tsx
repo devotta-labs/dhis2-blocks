@@ -28,7 +28,7 @@ interface FieldModel {
     value?: string
     required: boolean
     readOnly?: string
-    /** Where the reason shows: only in the control's description for a set field's marker, which Tab stops on instead, or while the form saves. */
+    /** Where the reason shows: only in the control's description for a set field, whose marker shows it, or while the form saves. */
     readOnlyReason: NonNullable<ValueInputProps['readOnlyReason']>
     hiddenOptions?: ReadonlySet<string>
     messages: readonly Message[]

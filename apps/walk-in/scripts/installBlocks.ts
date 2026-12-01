@@ -20,6 +20,7 @@ const BLOCKS = [
     'dhis2-value-input',
     'event-form',
     'visit-form',
+    'visit-viewer',
     'alert-dialog',
     'alert',
     'badge',

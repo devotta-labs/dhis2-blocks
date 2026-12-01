@@ -7,7 +7,10 @@ const DATE = { valueType: 'DATE' }
 
 const AS_IS = { escapeValue: false }
 
-/** The visit's date, which new forms take; a saved form keeps its own. In print, the date as text. */
+/**
+ * The visit's date, which new forms take; a saved form keeps its own. In print, the date as text, unless the forms are
+ * sheets, which print their own.
+ */
 export const VisitFormDate = () => {
     const { formId, date, onDateChange, settings } = useVisitFormContext()
     const formatted = formatDhis2Value(date, DATE, {
@@ -35,7 +38,7 @@ export const VisitFormDate = () => {
                     }
                 />
             </div>
-            <p className="m-0 hidden text-sm print:block">
+            <p className="m-0 hidden text-sm print:block print:group-has-[[data-look=sheets]]/visit:hidden">
                 {i18n.t('Visit date: {{date}}', {
                     nsSeparator: '::',
                     interpolation: AS_IS,

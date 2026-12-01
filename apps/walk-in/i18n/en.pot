@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T09:24:40.924Z\n"
-"PO-Revision-Date: 2026-12-01T09:24:40.925Z\n"
+"POT-Creation-Date: 2026-12-01T11:27:58.674Z\n"
+"PO-Revision-Date: 2026-12-01T11:27:58.675Z\n"
 
 msgid "Choose a clinic"
 msgstr "Choose a clinic"
@@ -515,9 +515,6 @@ msgstr "Sections of {{stage}}"
 msgid "{{sections}} hidden by rules"
 msgstr "{{sections}} hidden by rules"
 
-msgid "File attached"
-msgstr "File attached"
-
 msgid "Nothing recorded"
 msgstr "Nothing recorded"
 
@@ -565,6 +562,9 @@ msgstr "{{marker}}, {{label}}: why"
 
 msgid "Why? {{label}}"
 msgstr "Why? {{label}}"
+
+msgid "File attached"
+msgstr "File attached"
 
 msgid "Undone, {{count}} points"
 msgid_plural "Undone, {{count}} points"
@@ -1426,17 +1426,17 @@ msgstr "The visit could not be loaded"
 msgid "Nothing to save"
 msgstr "Nothing to save"
 
-msgid "No form to add"
-msgstr "No form to add"
-
-msgid "No form matches"
-msgstr "No form matches"
-
 msgid "Add a form"
 msgstr "Add a form"
 
+msgid "No form to add"
+msgstr "No form to add"
+
 msgid "Find a form"
 msgstr "Find a form"
+
+msgid "No form matches"
+msgstr "No form matches"
 
 msgid "Visit date"
 msgstr "Visit date"
@@ -1516,8 +1516,37 @@ msgstr[1] "{{count}} forms"
 msgid "{{form}}: {{text}}"
 msgstr "{{form}}: {{text}}"
 
+msgid "The visit could not be sent"
+msgstr "The visit could not be sent"
+
 msgid "Visit saved"
 msgstr "Visit saved"
+
+msgid "Next visits"
+msgstr "Next visits"
+
+msgid "Nothing recorded on this date"
+msgstr "Nothing recorded on this date"
+
+msgid "{{count}} to look at"
+msgid_plural "{{count}} to look at"
+msgstr[0] "{{count}} to look at"
+msgstr[1] "{{count}} to look at"
+
+msgid "by {{user}}"
+msgstr "by {{user}}"
+
+msgid "Dated {{date}}"
+msgstr "Dated {{date}}"
+
+msgid "Next visit {{date}}"
+msgstr "Next visit {{date}}"
+
+msgid "Visit on {{date}}"
+msgstr "Visit on {{date}}"
+
+msgid "1 form"
+msgstr "1 form"
 
 msgid "Find a person"
 msgstr "Find a person"
@@ -1644,18 +1673,6 @@ msgstr "Visit at {{clinic}}"
 
 msgid "What you entered on this visit has not been saved."
 msgstr "What you entered on this visit has not been saved."
-
-msgid "Completed by {{user}}"
-msgstr "Completed by {{user}}"
-
-msgid "Nothing recorded on this date"
-msgstr "Nothing recorded on this date"
-
-msgid "Visit on {{date}}"
-msgstr "Visit on {{date}}"
-
-msgid "1 form"
-msgstr "1 form"
 
 msgid "Edit visit"
 msgstr "Edit visit"

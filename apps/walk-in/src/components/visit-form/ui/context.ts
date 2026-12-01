@@ -60,7 +60,10 @@ export interface VisitFormValue {
     addStage(programStageId: string): void
     remove(key: string): void
     openEntry(key: string): void
-    /** The day a form's event is dated: its own when given one, else its stored day, else the visit's. */
+    /**
+     * The day a form's event is dated: its own when given one, else its stored day, else the visit's; empty for a saved
+     * form with no stored day, which keeps its own date field.
+     */
     dateOf(entry: VisitEntry): string
     /** Gives a form its own day; its stored day, or for a new form the visit's, makes it follow again. */
     setEntryDate(key: string, date: string): void
@@ -85,6 +88,7 @@ export interface VisitFormValue {
     values: VisitFormValueStore
     history?(programId: string, eventId: string): EventFormHistory
     formNote?(form: VisitFormNoteFor): ReactNode
+    printHeader?: ReactNode
     /** Each open form's latest outline, by entry key. */
     outlines: ReadonlyMap<string, EventFormOutlineState>
     setOutline(key: string, outline: EventFormOutlineState): void

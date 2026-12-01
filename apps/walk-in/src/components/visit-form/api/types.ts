@@ -1,3 +1,5 @@
+import type { TrackerEventPayload } from '@/components/event-form'
+
 export interface VisitStage {
     id: string
     name: string
@@ -48,6 +50,11 @@ export interface PersonEvent {
     completedBy?: string
     createdAt?: string
     updatedAt?: string
+    /** What an update of the event sends back as held, since an update replaces the event's own fields. */
+    followUp?: boolean
+    attributeOptionCombo?: string
+    geometry?: TrackerEventPayload['geometry']
+    assignedUser?: { uid: string; username?: string }
     dataValues: { dataElement: string; value: string }[]
     notes?: PersonNote[]
 }

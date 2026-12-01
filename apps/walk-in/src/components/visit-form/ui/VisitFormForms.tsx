@@ -34,7 +34,7 @@ const DATE = { valueType: 'DATE' }
 type VisitFormFormsLook = 'rules' | 'sheets'
 
 const STACKED =
-    'mb-1 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_0_-1px_var(--color-dhis2-background),0_4px_0_0_var(--color-dhis2-border)]'
+    'mb-1 shadow-[0_1px_2px_color-mix(in_srgb,var(--dhis2-foreground)_6%,transparent),0_4px_0_-1px_var(--dhis2-background),0_4px_0_0_var(--dhis2-border)]'
 
 const AskFields = ({ ask }: { ask: VisitAsk }) => {
     const { formId, settings, answer } = useVisitFormContext()
@@ -92,7 +92,13 @@ const SheetStatus = ({
     )
 }
 
-const EntryDate = ({ entry }: { entry: VisitEntry }) => {
+const EntryDate = ({
+    entry,
+    look,
+}: {
+    entry: VisitEntry
+    look: VisitFormFormsLook
+}) => {
     const { formId, date, settings, dateOf, setEntryDate } =
         useVisitFormContext()
     const [open, setOpen] = useState(false)
@@ -150,13 +156,15 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
                     />
                 </PopoverContent>
             </Popover>
-            <span className="hidden text-sm text-dhis2-muted-foreground print:inline">
-                {i18n.t('Date: {{date}}', {
-                    nsSeparator: '::',
-                    interpolation: AS_IS,
-                    date: formatted,
-                })}
-            </span>
+            {look === 'sheets' || day !== date ? (
+                <span className="hidden text-sm text-dhis2-muted-foreground print:inline">
+                    {i18n.t('Date: {{date}}', {
+                        nsSeparator: '::',
+                        interpolation: AS_IS,
+                        date: formatted,
+                    })}
+                </span>
+            ) : null}
         </>
     )
 }
@@ -164,10 +172,13 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
 const Entry = ({
     entry,
     look,
+    headingLevel,
 }: {
     entry: VisitEntry
     look: VisitFormFormsLook
+    headingLevel: 2 | 3
 }) => {
+    const Heading = headingLevel === 3 ? 'h3' : 'h2'
     const {
         formId,
         outlines,
@@ -187,6 +198,7 @@ const Entry = ({
         values,
         printing,
         dateOf,
+        printHeader,
     } = useVisitFormContext()
     const controller = useEventFormController()
     useEffect(() => bind(entry.key, controller), [bind, entry.key, controller])
@@ -260,6 +272,11 @@ const Entry = ({
                     : 'flex flex-col gap-4 border-t border-dhis2-border pt-4'
             }
         >
+            {sheets && printHeader ? (
+                <div className="hidden text-sm print:block print:pb-1">
+                    {printHeader}
+                </div>
+            ) : null}
             <div
                 className={
                     sheets
@@ -267,7 +284,7 @@ const Entry = ({
                         : 'flex flex-wrap items-center gap-1'
                 }
             >
-                <h2
+                <Heading
                     className={
                         sheets
                             ? 'm-0 flex min-w-48 flex-1 flex-wrap items-center gap-2 text-base font-semibold text-dhis2-foreground'
@@ -321,14 +338,14 @@ const Entry = ({
                             {entry.context}
                         </span>
                     ) : null}
-                </h2>
+                </Heading>
                 {sheets ? (
                     <SheetStatus
                         entry={entry}
                         sections={outlines.get(key)?.sections ?? []}
                     />
                 ) : null}
-                <EntryDate entry={entry} />
+                <EntryDate entry={entry} look={look} />
                 {noteId === undefined ? null : (
                     <div
                         id={noteId}
@@ -394,7 +411,7 @@ const Entry = ({
                         controller={controller}
                         history={earlier}
                         confirmSaved="off"
-                        headingLevel={3}
+                        headingLevel={headingLevel === 3 ? 4 : 3}
                         onOutlineChange={(outline) => setOutline(key, outline)}
                         onValuesChange={(held) => values.set(key, held)}
                         onDirtyChange={(dirty) => setFormDirty(key, dirty)}
@@ -416,27 +433,37 @@ const Entry = ({
 }
 
 /**
- * The visit's forms, stacked, each a section under an h2 of its name and programme, whose button folds it; a saved
- * one opens when asked. In print each form is its summary: what was recorded, or blank to fill by hand.
+ * The visit's forms, stacked, each a section under a heading of its name and programme, whose button folds it; a
+ * saved one opens when asked. `headingLevel` (2, the default, or 3) is that heading's level, the forms' own sections a
+ * level below. In print each form is its summary: what was recorded, or blank to fill by hand.
  *
  * `look` sets the forms apart: `rules` (the default) draws a rule above each heading; `sheets` draws each form as its
  * own sheet, the programme beside the name, `Saved` or its counts beside the heading, a folded one stacked on a
- * second sheet. In print each sheet starts a page. Either way each form's day is on its heading row.
+ * second sheet. In print each sheet starts a page, under the visit's `printHeader`, and the visit date prints only on
+ * the sheets. Either way each form's day is on its heading row.
  */
 export const VisitFormForms = ({
     look = 'rules',
+    headingLevel = 2,
 }: {
     look?: VisitFormFormsLook
+    headingLevel?: 2 | 3
 }) => {
     const { entries } = useVisitFormContext()
     return entries.length === 0 ? null : (
         <div
+            data-look={look}
             className={
                 look === 'sheets' ? 'flex flex-col gap-3' : 'flex flex-col'
             }
         >
             {entries.map((entry) => (
-                <Entry key={entry.key} entry={entry} look={look} />
+                <Entry
+                    key={entry.key}
+                    entry={entry}
+                    look={look}
+                    headingLevel={headingLevel}
+                />
             ))}
         </div>
     )

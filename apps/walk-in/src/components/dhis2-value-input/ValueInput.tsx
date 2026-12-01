@@ -57,8 +57,8 @@ export interface ValueInputProps {
     readOnly?: string
     /**
      * Where the `readOnly` reason is given: under the field (`'visible'`, the default), or only in the control's
-     * accessible description (`'described'`), for a host that shows it another way, such as a marker in `labelAside`;
-     * Tab then passes the control for that, which a script can still focus. `'held'` describes it too and keeps
+     * accessible description (`'described'`), for a host that shows it another way, such as a marker in `labelAside`.
+     * `'held'` describes it too and keeps
      * the field drawn as when it can be edited, its pop-up editor, search or calendar button there but inert, for a host that locks it
      * for a moment, such as while it saves, so nothing moves.
      */
@@ -181,10 +181,6 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
     const reason = readOnly ?? (edited ? undefined : editedElsewhere())
     const held = readOnly !== undefined && readOnlyReason === 'held'
     const drawnEditable = reason === undefined || held
-    const tabIndex =
-        readOnly !== undefined && readOnlyReason === 'described'
-            ? -1
-            : undefined
     const options = field.options
     const offeredList = useMemo(
         () => options && offeredOptions(options, hiddenOptions, value),
@@ -335,7 +331,6 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 held={held}
                 required={required}
                 className={WIDTHS.get(kind)}
-                tabIndex={tabIndex}
             />
         )
     } else if (typed) {
@@ -347,7 +342,6 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 readOnly={reason !== undefined}
                 required={required}
                 className={WIDTHS.get(kind)}
-                tabIndex={tabIndex}
             />
         )
     } else if (choice) {
@@ -366,7 +360,6 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                 readOnly={reason !== undefined}
                 required={required}
                 onChange={onChange}
-                tabIndex={tabIndex}
             />
         )
     } else {
@@ -383,7 +376,6 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                         id={id}
                         dir="auto"
                         readOnly
-                        tabIndex={tabIndex}
                         aria-required={required || undefined}
                         value={shown}
                         className={READ_ONLY_CLASS}
@@ -393,7 +385,6 @@ export const ValueInput: (props: ValueInputProps) => ReactNode = ({
                         id={id}
                         type="text"
                         readOnly
-                        tabIndex={tabIndex}
                         aria-required={required || undefined}
                         value={shown}
                         dir={textDirectionFor(field)}

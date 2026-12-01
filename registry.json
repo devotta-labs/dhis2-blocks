@@ -1474,6 +1474,11 @@
                     "target": "@components/event-form/ui/EventFormOutline.tsx"
                 },
                 {
+                    "path": "packages/registry/blocks/event-form/ui/EventFormSummary.tsx",
+                    "type": "registry:file",
+                    "target": "@components/event-form/ui/EventFormSummary.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/event-form/ui/FieldHistory.tsx",
                     "type": "registry:file",
                     "target": "@components/event-form/ui/FieldHistory.tsx"
@@ -3394,6 +3399,7 @@
             "title": "DHIS2 Visit Form",
             "description": "A visit form for a person at a clinic, across the registration programmes the clinic runs.",
             "dependencies": [
+                "@base-ui/react@^1.9.0",
                 "@dhis2/app-runtime@^3.15.1",
                 "@dhis2/d2-i18n@1.2.0",
                 "@dhis2/ui-icons@^10.17.0",
@@ -3406,12 +3412,15 @@
                 "devotta-labs/dhis2-blocks/alert",
                 "devotta-labs/dhis2-blocks/alert-dialog",
                 "devotta-labs/dhis2-blocks/announcer",
+                "devotta-labs/dhis2-blocks/badge",
                 "devotta-labs/dhis2-blocks/button",
                 "devotta-labs/dhis2-blocks/cn",
+                "devotta-labs/dhis2-blocks/combobox",
                 "devotta-labs/dhis2-blocks/dhis2-theme",
                 "devotta-labs/dhis2-blocks/dhis2-value-display",
                 "devotta-labs/dhis2-blocks/dhis2-value-input",
                 "devotta-labs/dhis2-blocks/dhis2-value-types",
+                "devotta-labs/dhis2-blocks/dropdown-menu",
                 "devotta-labs/dhis2-blocks/event-form",
                 "devotta-labs/dhis2-blocks/field",
                 "devotta-labs/dhis2-blocks/input",
@@ -3474,6 +3483,11 @@
                     "target": "@components/visit-form/lib/payload.ts"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/lib/places.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/places.ts"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/lib/reads.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/lib/reads.ts"
@@ -3494,9 +3508,29 @@
                     "target": "@components/visit-form/lib/send.ts"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/lib/trackerEntry.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/lib/trackerEntry.ts"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/lib/visit.ts",
                     "type": "registry:file",
                     "target": "@components/visit-form/lib/visit.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/source/tracker.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/source/tracker.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/source/trackerLoad.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/source/trackerLoad.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/source/types.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/source/types.ts"
                 },
                 {
                     "path": "packages/registry/blocks/visit-form/ui/VisitForm.tsx",
@@ -3529,9 +3563,19 @@
                     "target": "@components/visit-form/ui/VisitFormForms.tsx"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormNext.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormNext.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/ui/VisitFormOutline.tsx",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/VisitFormOutline.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/VisitFormPrint.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/VisitFormPrint.tsx"
                 },
                 {
                     "path": "packages/registry/blocks/visit-form/ui/VisitFormStatus.tsx",

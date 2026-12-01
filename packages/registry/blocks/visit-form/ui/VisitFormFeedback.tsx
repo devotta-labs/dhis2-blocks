@@ -31,7 +31,7 @@ export const VisitFormFeedback = () => {
         )),
     ]
     return (
-        <ErrorAlert title={title}>
+        <ErrorAlert title={title} className="print:hidden">
             {items.length === 0 ? undefined : items}
         </ErrorAlert>
     )

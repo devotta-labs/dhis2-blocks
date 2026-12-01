@@ -1,7 +1,7 @@
 import { storedDay } from '@/components/dhis2-value-display'
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { PersonRecord, VisitProgram } from '../api/types'
-import type { NewCare, VisitEntry } from '../ui/context'
+import type { NewCare, TrackerEntry } from './trackerEntry'
 import { isScheduled, scheduledById } from './addable'
 import { careEnrollment } from './newCare'
 
@@ -81,7 +81,7 @@ export const visitReads = ({
     date: string
     settings: ValueSettings
     record: PersonRecord
-    entries: readonly VisitEntry[]
+    entries: readonly TrackerEntry[]
     newCare: ReadonlyMap<string, NewCare>
     /** The clinic's programmes, which say what `addScheduled` adds. */
     programs: readonly VisitProgram[]

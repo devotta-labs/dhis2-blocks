@@ -1,8 +1,8 @@
 import i18n from '@dhis2/d2-i18n'
 import type { Dhis2Calendar } from '@/components/dhis2-value-display'
 import { newEnrollment } from './enrollment'
-import { INCIDENT } from '../ui/context'
-import type { NewCare } from '../ui/context'
+import { INCIDENT } from './trackerEntry'
+import type { NewCare } from './trackerEntry'
 
 /** What a new enrolment still needs, by `<programme id>/<field id>`. */
 export const newCareProblems = (newCare: ReadonlyMap<string, NewCare>) => {

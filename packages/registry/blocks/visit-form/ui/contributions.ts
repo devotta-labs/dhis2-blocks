@@ -100,21 +100,33 @@ export const useVisitFormContribution = (
     )
 }
 
+const NO_READS =
+    "This visit's source gives nothing to read: its session has no reads"
+
 /** Per programme, the enrolment the visit uses: the one she is in, or the one it is starting, its id already made. */
 export const useVisitFormEnrollments = (): VisitFormEnrollments => {
     const { reads } = useVisitFormContext()
+    if (reads === undefined) {
+        throw new Error(NO_READS)
+    }
     return reads.enrollments
 }
 
 /** Per programme, what the save leaves scheduled: her open scheduled events no form fills, and a new enrolment's own. */
 export const useVisitFormEvents = (): VisitFormEvents => {
     const { reads } = useVisitFormContext()
+    if (reads === undefined) {
+        throw new Error(NO_READS)
+    }
     return reads.events
 }
 
 /** The visit: its date, clinic, settings, the record it stands on and the forms on the page. */
 export const useVisitFormVisit = (): VisitFormVisit => {
     const { reads } = useVisitFormContext()
+    if (reads === undefined) {
+        throw new Error(NO_READS)
+    }
     return reads.visit
 }
 

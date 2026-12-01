@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { VisitFormActions } from '../ui/VisitFormActions'
+import { VisitFormNext } from '../ui/VisitFormNext'
+import { VisitFormStatus } from '../ui/VisitFormStatus'
 import { VisitFormAdd } from '../ui/VisitFormAdd'
 import { VisitFormDate } from '../ui/VisitFormDate'
 import { VisitFormForms } from '../ui/VisitFormForms'
-import { VisitFormOutline } from '../ui/VisitFormOutline'
+import { useVisitFormPlaces, VisitFormOutline } from '../ui/VisitFormOutline'
 import type { VisitFormOutlineEntry } from '../ui/VisitFormOutline'
 import { CHILD_FORM, FOLLOW_UP_FORM, weigh } from './parts'
 import {
@@ -106,7 +108,10 @@ const visit = (before = BEFORE) => (
         <VisitFormForms />
         <VisitFormAdd />
         <h2 id="host-next">Next visits</h2>
-        <VisitFormActions />
+        <VisitFormActions>
+            <VisitFormStatus />
+            <VisitFormNext />
+        </VisitFormActions>
     </>
 )
 
@@ -123,7 +128,7 @@ test('a nav named This visit lists before entries, each form, its sections, then
     await editable(FOLLOW_UP_FORM)
     await addForm(/^Child visit/)
     await expect.element(link(CHILD_FORM)).toBeVisible()
-    await expect.element(link('Measurements 1 left')).toBeVisible()
+    await expect.element(link('Measurements')).toBeVisible()
     const links = nav().getByRole('link').elements()
     expect(links.map((each) => each.firstChild?.textContent)).toEqual([
         'Due and overdue',
@@ -207,7 +212,7 @@ test('a jump to a folded form unfolds it and focuses its heading', async () => {
     await expect.element(link('Measurements')).toBeVisible()
 })
 
-test('badges and hidden-section lines as in EventFormOutline', async () => {
+test('badges for rule flags and To fix, none for required fields left, and hidden-section lines', async () => {
     await renderVisit(
         { sectionRules: true },
         { addEventId: SCHEDULED, children: visit() }
@@ -216,7 +221,9 @@ test('badges and hidden-section lines as in EventFormOutline', async () => {
     await editable(FOLLOW_UP_FORM)
     // Remarks hide until she is weighed.
     const line = nav().getByText('Remarks hidden by rules', { exact: true })
-    await expect.element(link('Measurements 1 left')).toBeVisible()
+    // A required field left is no badge.
+    await expect.element(link('Measurements')).toBeVisible()
+    expect(nav().getByText(/left/).query()).toBeNull()
     await expect.element(line).toBeVisible()
     expect(link('Remarks').query()).toBeNull()
 
@@ -251,18 +258,18 @@ test('the current entry follows scroll across forms and host entries', async () 
     await editable(FOLLOW_UP_FORM)
     await addForm(/^Child visit/)
     await expect.element(link(CHILD_FORM)).toBeVisible()
-    await expect.element(link('Measurements 1 left')).toBeVisible()
+    await expect.element(link('Measurements')).toBeVisible()
     // At the top: the first entry.
     await expect
         .element(link('Due and overdue 1'))
         .toHaveAttribute('aria-current', 'location')
-    for (const [target, name] of [
-        [FOLLOW_UP_FORM, FOLLOW_UP_FORM],
-        ['Measurements', 'Measurements 1 left'],
-        [CHILD_FORM, CHILD_FORM],
-        ['Next visits', 'Next visits'],
-    ] as const) {
-        scrolledTo(target)
+    for (const name of [
+        FOLLOW_UP_FORM,
+        'Measurements',
+        CHILD_FORM,
+        'Next visits',
+    ]) {
+        scrolledTo(name)
         await expect
             .element(link(name))
             .toHaveAttribute('aria-current', 'location')
@@ -273,6 +280,37 @@ test('the current entry follows scroll across forms and host entries', async () 
                 .filter((each) => each.hasAttribute('aria-current'))
         ).toHaveLength(1)
     }
+})
+
+/** Where the marked form's link goes, or undefined while no form is marked. */
+const marked = () =>
+    nav().element().querySelector('[data-current] a')?.getAttribute('href') ??
+    undefined
+
+test('the form holding the entry in view is marked, and no form is while a host entry is in view', async () => {
+    StubObserver.made = []
+    vi.stubGlobal('IntersectionObserver', StubObserver)
+    await renderVisit({}, { addEventId: SCHEDULED, children: visit() })
+    await loaded()
+    await editable(FOLLOW_UP_FORM)
+    await addForm(/^Child visit/)
+    await expect.element(link('Measurements')).toBeVisible()
+    expect(marked()).toBeUndefined()
+
+    const followUp = link(FOLLOW_UP_FORM).element().getAttribute('href')
+    scrolledTo('Measurements')
+    await expect.poll(marked).toBe(followUp)
+    // Only the section is the location; its form is marked, not current.
+    expect(link(FOLLOW_UP_FORM).element().hasAttribute('aria-current')).toBe(
+        false
+    )
+
+    scrolledTo(CHILD_FORM)
+    await expect
+        .poll(marked)
+        .toBe(link(CHILD_FORM).element().getAttribute('href'))
+    scrolledTo('Next visits')
+    await expect.poll(marked).toBeUndefined()
 })
 
 /** A host's Next visits, whose heading shows only once asked, as one shows once its query answers. */
@@ -355,10 +393,208 @@ test('long names wrap', async () => {
     )
     await loaded()
     await editable(FOLLOW_UP_FORM)
-    await expect.element(link('Measurements 1 left')).toBeVisible()
+    await expect.element(link('Measurements')).toBeVisible()
     const element = nav().element()
     expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth)
     expect(element.clientWidth).toBeLessThanOrEqual(360)
     const root = document.documentElement
     expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+})
+
+test('there is no outline with no form, and one from the first form on', async () => {
+    await renderVisit(
+        { events: {} },
+        {
+            children: (
+                <>
+                    <VisitFormOutline />
+                    <VisitFormDate />
+                    <VisitFormForms />
+                    <VisitFormAdd />
+                </>
+            ),
+        }
+    )
+    await loaded()
+    expect(nav().query()).toBeNull()
+    // One form with no named sections: its heading is the one place.
+    await addForm(/^Child visit/)
+    await editable(CHILD_FORM)
+    await expect.element(link(CHILD_FORM)).toBeVisible()
+})
+
+/** A part showing how many places the visit has. */
+const Places = () => {
+    const places = useVisitFormPlaces()
+    return <p data-testid="places">{places}</p>
+}
+
+test('useVisitFormPlaces counts one for a short form and more for a sectioned one', async () => {
+    await renderVisit(
+        { events: {} },
+        {
+            children: (
+                <>
+                    <Places />
+                    <VisitFormDate />
+                    <VisitFormForms />
+                    <VisitFormAdd />
+                </>
+            ),
+        }
+    )
+    await loaded()
+    await addForm(/^Child visit/)
+    await editable(CHILD_FORM)
+    await expect.element(page.getByTestId('places')).toHaveTextContent('1')
+    // Its heading, Measurements and Remarks.
+    await addForm(/^Follow-up/)
+    await editable(FOLLOW_UP_FORM)
+    await expect.element(page.getByTestId('places')).toHaveTextContent('4')
+})
+
+test('a host can find the outline by its slot', async () => {
+    await renderVisit(
+        {},
+        {
+            addEventId: SCHEDULED,
+            children: (
+                <>
+                    <VisitFormOutline />
+                    <VisitFormForms />
+                </>
+            ),
+        }
+    )
+    await editable(FOLLOW_UP_FORM)
+    // The form's heading, Measurements and Remarks.
+    await expect.element(link('Remarks')).toBeVisible()
+    expect(nav().element().getAttribute('data-slot')).toBe('visit-form-outline')
+})
+
+test("a folded form's link carries its sections' counts, and loses them unfolded", async () => {
+    await renderVisit(
+        { sectionRules: true },
+        { addEventId: SCHEDULED, children: visit() }
+    )
+    await loaded()
+    await weigh(FOLLOW_UP_FORM, '120')
+    await expect.element(link('Measurements 1 flag')).toBeVisible()
+    await expect.element(link(FOLLOW_UP_FORM)).toBeVisible()
+
+    await userEvent.click(toggle(FOLLOW_UP_FORM))
+    await expect.element(link(`${FOLLOW_UP_FORM} 1 flag`)).toBeVisible()
+    expect(link('Measurements 1 flag').query()).toBeNull()
+
+    await userEvent.click(toggle(FOLLOW_UP_FORM))
+    await expect.element(link('Measurements 1 flag')).toBeVisible()
+    await expect.element(link(FOLLOW_UP_FORM)).toBeVisible()
+})
+
+test('onJump is called after each jump, from a host entry, a form and a section', async () => {
+    const landed: (string | undefined)[] = []
+    const onJump = vi.fn(() => landed.push(document.activeElement?.id))
+    await renderVisit(
+        {},
+        {
+            addEventId: SCHEDULED,
+            children: (
+                <>
+                    <VisitFormOutline
+                        before={BEFORE}
+                        after={AFTER}
+                        onJump={onJump}
+                    />
+                    <h2 id="host-due">Due and overdue</h2>
+                    <VisitFormForms />
+                    <h2 id="host-next">Next visits</h2>
+                </>
+            ),
+        }
+    )
+    await editable(FOLLOW_UP_FORM)
+    await userEvent.click(link('Due and overdue 1'))
+    await userEvent.click(link(FOLLOW_UP_FORM))
+    await userEvent.click(link('Measurements'))
+    expect(onJump).toHaveBeenCalledTimes(3)
+    expect(landed).toEqual([
+        'host-due',
+        toggle(FOLLOW_UP_FORM).element().id,
+        heading3('Measurements').element().id,
+    ])
+})
+
+/**
+ * A Child visit, then a Follow-up, both new and weighed `kg` if given, with the outline listing the current form's
+ * sections.
+ */
+const currentOnly = async (kg?: string) => {
+    await renderVisit(
+        { events: {}, sectionRules: true },
+        {
+            children: (
+                <>
+                    <VisitFormOutline
+                        before={BEFORE}
+                        after={AFTER}
+                        sections="current"
+                    />
+                    <VisitFormDate />
+                    <h2 id="host-due">Due and overdue</h2>
+                    <VisitFormForms />
+                    <VisitFormAdd />
+                    <h2 id="host-next">Next visits</h2>
+                    <VisitFormActions>
+                        <VisitFormStatus />
+                        <VisitFormNext />
+                    </VisitFormActions>
+                    {/* Room to scroll each form's heading to the top. */}
+                    <div className="h-[200vh]" />
+                </>
+            ),
+        }
+    )
+    await loaded()
+    await addForm(/^Child visit/)
+    await editable(CHILD_FORM)
+    await addForm(/^Follow-up/)
+    await editable(FOLLOW_UP_FORM)
+    if (kg !== undefined) {
+        await weigh(CHILD_FORM, kg)
+        await weigh(FOLLOW_UP_FORM, kg)
+    }
+    // Adding moves focus to the new heading, which may scroll it into view: start from the top.
+    scrollTo(0, 0)
+}
+
+test('with sections="current", only the form in view lists its sections, the others their counts summed', async () => {
+    // Over 100 kg is flagged.
+    await currentOnly('150')
+    // Nothing scrolled past yet: the first form is current, and Follow-up is its heading alone.
+    await expect.element(link(`${FOLLOW_UP_FORM} 1 flag`)).toBeVisible()
+    expect(link('Measurements 1 flag').query()).toBeNull()
+    expect(link('Remarks').query()).toBeNull()
+    await expect.element(link(CHILD_FORM)).toBeVisible()
+
+    await userEvent.click(link(`${FOLLOW_UP_FORM} 1 flag`))
+    await expect.element(link('Measurements 1 flag')).toBeVisible()
+    await expect.element(link('Remarks')).toBeVisible()
+    await expect.element(link(FOLLOW_UP_FORM)).toBeVisible()
+    // Child visit, no longer current, is its heading with its counts.
+    await expect.element(link(`${CHILD_FORM} 1 flag`)).toBeVisible()
+})
+
+test('with sections="current", a form with something to fix keeps its sections listed', async () => {
+    await currentOnly()
+    await expect.element(link(FOLLOW_UP_FORM)).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'Save' }))
+    await expect.element(link('Measurements To fix')).toBeVisible()
+    await expect.element(link(FOLLOW_UP_FORM)).toBeVisible()
+    // Listed for what it holds, not for being in view.
+    const current = nav()
+        .getByRole('link')
+        .elements()
+        .find((each) => each.hasAttribute('aria-current'))
+    expect(current?.firstChild?.textContent).not.toBe(FOLLOW_UP_FORM)
+    expect(current?.firstChild?.textContent).not.toBe('Measurements')
 })

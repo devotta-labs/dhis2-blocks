@@ -1,7 +1,5 @@
-import { useDataEngine } from '@dhis2/app-runtime'
 import i18n from '@dhis2/d2-i18n'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import {
     Alert,
@@ -11,25 +9,20 @@ import {
 import { cn } from '@/components/dhis2/ui/cn'
 import { Skeleton } from '@/components/dhis2/ui/skeleton'
 import type { EventFormHistory } from '@/components/event-form'
-import { createVisitFormClient } from '../api/client'
-import type { DataEngineLike, VisitFormClient } from '../api/client'
-import type { PersonRecord } from '../api/types'
+import type { VisitFormClient } from '../api/client'
+import { createTrackerVisitSource } from '../source/tracker'
+import type { VisitSource, VisitSubject } from '../source/types'
 import type { VisitFormNoteFor } from './context'
-import { visitRecord } from '../lib/record'
-import {
-    personRecordQueryOptions,
-    visitProgramsQueryOptions,
-    visitSettingsQueryOptions,
-} from '../api/queries'
 import { VisitFormValuesContext } from './contributions'
 import { VisitFormContext } from './context'
 import { useVisitForm } from './useVisitForm'
-import type { VisitLoaded } from './useVisitForm'
 import { VisitFormActions } from './VisitFormActions'
 import { VisitFormAdd } from './VisitFormAdd'
 import { VisitFormDate } from './VisitFormDate'
 import { VisitFormFeedback } from './VisitFormFeedback'
 import { VisitFormForms } from './VisitFormForms'
+import { VisitFormNext } from './VisitFormNext'
+import { VisitFormStatus } from './VisitFormStatus'
 
 export interface VisitFormSaved {
     /** The visit's events DHIS2 saved, and the parts', without the ones scheduled with a new enrolment. */
@@ -60,7 +53,9 @@ export interface VisitFormProps {
     onDirtyChange?(dirty: boolean): void
     /** Called by the footer's Cancel, which shows only with it; leaving, and asking about changes, is the host's. */
     onCancel?(): void
-    /** Reads the person and the clinic's programmes; the default is app-runtime's engine. */
+    /** What decides the visit's forms and saves them; DHIS2's tracker by default. Read when the visit opens. */
+    source?: VisitSource
+    /** The default source's reads of the person and the clinic's programmes; the default is app-runtime's engine. */
     client?: VisitFormClient
     /** The parts, placed; without them the date, the forms, the add menu, the feedback and the actions. */
     children?: ReactNode
@@ -76,14 +71,19 @@ const VisitSkeleton = () => (
     </div>
 )
 
-const Ready = ({
+const Ready = <Loaded,>({
     props,
+    source,
+    subject,
     loaded,
 }: {
     props: VisitFormProps
-    loaded: VisitLoaded
+    source: VisitSource<Loaded>
+    subject: VisitSubject
+    loaded: Loaded
 }) => {
-    const value = useVisitForm(props, loaded)
+    const session = source.useSession(subject, loaded)
+    const value = useVisitForm(props, session)
     return (
         <VisitFormContext.Provider value={value}>
             <VisitFormValuesContext.Provider value={value.values}>
@@ -99,7 +99,10 @@ const Ready = ({
                             <VisitFormForms />
                             <VisitFormAdd />
                             <VisitFormFeedback />
-                            <VisitFormActions />
+                            <VisitFormActions>
+                                <VisitFormStatus />
+                                <VisitFormNext />
+                            </VisitFormActions>
                         </>
                     )}
                 </div>
@@ -109,107 +112,40 @@ const Ready = ({
 }
 
 const Root = (props: VisitFormProps) => {
-    const engine = useDataEngine()
-    const client = useMemo(
-        () =>
-            props.client ??
-            createVisitFormClient({
-                query: (query, options) =>
-                    // SAFETY: the visit form's query is app-runtime's data-query shape, and the client validates every response with its schema.
-                    engine.query(
-                        query as Parameters<typeof engine.query>[0],
-                        options
-                    ) as ReturnType<DataEngineLike['query']>,
-            }),
-        [props.client, engine]
+    // Read when the visit opens, so a source made inline does not swap hooks under it.
+    const [source] = useState(
+        () => props.source ?? createTrackerVisitSource({ client: props.client })
     )
-    const settings = useQuery(visitSettingsQueryOptions(client))
-    const programs = useQuery(
-        visitProgramsQueryOptions(client, props.orgUnitId)
-    )
-    const record = useQuery(
-        personRecordQueryOptions(client, props.trackedEntityId)
-    )
-    // Only programmes of her tracked entity type can hold her.
-    const hers = useMemo(
-        () =>
-            programs.data?.filter(
-                ({ trackedEntityType }) =>
-                    trackedEntityType === record.data?.trackedEntityType
-            ),
-        [programs.data, record.data?.trackedEntityType]
-    )
-    // The record the visit stands on, and the read it came from: a programme a later read misses keeps its events.
-    const [held, setHeld] = useState<{
-        read: PersonRecord
-        record: PersonRecord
-    }>()
-    if (
-        record.data !== undefined &&
-        hers !== undefined &&
-        record.data !== held?.read
-    ) {
-        const next = visitRecord(
-            held?.record,
-            record.data,
-            hers.map(({ id }) => id)
-        )
-        if (next !== undefined) {
-            setHeld({ read: record.data, record: next })
-        }
+    const subject: VisitSubject = {
+        trackedEntityId: props.trackedEntityId,
+        orgUnitId: props.orgUnitId,
+        date: props.date,
+        addEventId: props.addEventId,
+        offerStage: props.offerStage,
     }
-    // The visit's programmes the latest read could not read.
-    const unread =
-        record.data === undefined || hers === undefined
-            ? []
-            : hers.filter(({ id }) => record.data.unavailable.includes(id))
-    const unreadNames = unread.map(({ name }) => name).join(', ')
-    // Only a load that never brought data fails.
-    const error = [settings, programs, record].find(
-        ({ isLoadingError }) => isLoadingError
-    )?.error
-    if (error) {
+    const load = source.useLoad(subject)
+    if (load.status === 'failed') {
         return (
             <ErrorAlert title={i18n.t('The visit could not be loaded')}>
-                {error.message}
+                {load.message}
             </ErrorAlert>
         )
     }
-    if (held === undefined && unread.length > 0) {
-        return (
-            <ErrorAlert title={i18n.t('The visit could not be loaded')}>
-                {i18n.t('Her forms in {{programs}} could not be read.', {
-                    programs: unreadNames,
-                    interpolation: { escapeValue: false },
-                })}
-            </ErrorAlert>
-        )
-    }
-    if (settings.data === undefined || hers === undefined || !held) {
+    if (load.status === 'loading') {
         return <VisitSkeleton />
     }
     return (
         <>
-            {unread.length > 0 && (
+            {load.notice === undefined ? null : (
                 <Alert variant="warning">
-                    <AlertDescription>
-                        {i18n.t(
-                            'Her forms in {{programs}} could not be read again, so they may be out of date.',
-                            {
-                                programs: unreadNames,
-                                interpolation: { escapeValue: false },
-                            }
-                        )}
-                    </AlertDescription>
+                    <AlertDescription>{load.notice}</AlertDescription>
                 </Alert>
             )}
             <Ready
                 props={props}
-                loaded={{
-                    settings: settings.data,
-                    programs: hers,
-                    record: held.record,
-                }}
+                source={source}
+                subject={subject}
+                loaded={load.loaded}
             />
         </>
     )

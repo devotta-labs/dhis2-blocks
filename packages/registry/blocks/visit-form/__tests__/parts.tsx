@@ -12,6 +12,8 @@ import {
 import type { VisitFormEnrollments, VisitFormEvents } from '../ui/contributions'
 import { useVisitFormActions } from '../ui/useVisitFormActions'
 import { VisitFormActions } from '../ui/VisitFormActions'
+import { VisitFormNext } from '../ui/VisitFormNext'
+import { VisitFormStatus } from '../ui/VisitFormStatus'
 import { VisitFormAdd } from '../ui/VisitFormAdd'
 import { VisitFormDate } from '../ui/VisitFormDate'
 import { VisitFormFeedback } from '../ui/VisitFormFeedback'
@@ -144,7 +146,10 @@ export const parts = (part: ReactNode = <Part />) => (
         {part}
         <Read />
         <VisitFormFeedback />
-        <VisitFormActions />
+        <VisitFormActions>
+            <VisitFormStatus />
+            <VisitFormNext />
+        </VisitFormActions>
     </>
 )
 

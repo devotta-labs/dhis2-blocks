@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -12,7 +12,7 @@ import {
 } from '@/components/dhis2/ui/alert-dialog'
 import { Button } from '@/components/dhis2/ui/button'
 import { useVisitFormContext } from './context'
-import { VisitFormStatus } from './VisitFormStatus'
+import { useAnnounceHeld } from './VisitFormStatus'
 
 // The field keeps focus until the click: its commit on leaving moves the layout, which would move the button away.
 const keepFocus = (event: MouseEvent) => event.preventDefault()
@@ -21,10 +21,11 @@ const commitField = (event: MouseEvent<HTMLButtonElement>) =>
     event.currentTarget.focus()
 
 /**
- * How the visit stands, Cancel when the host passes `onCancel`, then Save and Complete for every new or changed form,
- * what they did, and one question before completing with warnings.
+ * `children` first, such as `VisitFormStatus` and `VisitFormNext`, then Cancel when the host passes `onCancel`, Save
+ * and Complete for every new or changed form, what they did, and one question before completing with warnings. A
+ * held-back Save or Complete announces how the visit stands, with or without `VisitFormStatus`.
  */
-export const VisitFormActions = () => {
+export const VisitFormActions = ({ children }: { children?: ReactNode }) => {
     const {
         formId,
         busy,
@@ -35,10 +36,11 @@ export const VisitFormActions = () => {
         confirmComplete,
         cancelComplete,
     } = useVisitFormContext()
+    useAnnounceHeld()
     return (
         <>
-            <div className="flex flex-wrap items-center gap-2">
-                <VisitFormStatus />
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+                {children}
                 {onCancel === undefined ? null : (
                     <Button type="button" variant="ghost" onClick={onCancel}>
                         {i18n.t('Cancel')}

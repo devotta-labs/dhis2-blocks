@@ -6,40 +6,12 @@ import type {
     EventFormOutlineState,
 } from '@/components/event-form'
 import type { ValueSettings } from '@/components/dhis2-value-types'
-import type { VisitAttribute, VisitProgram, VisitStage } from '../api/types'
-import type { AddableStage } from '../lib/addable'
 import type { VisitReads } from '../lib/reads'
+import type { VisitAddable, VisitAsk, VisitEntry } from '../source/types'
 import type {
     VisitFormContribution,
     VisitFormValueStore,
 } from './contributions'
-
-/** One stacked form. */
-export interface VisitEntry {
-    /** The stored event's uid, else the one made for the form, which its new event is created under. */
-    key: string
-    program: VisitProgram
-    stage: VisitStage
-    /** The stored event the form edits: one of this visit, or a scheduled one. */
-    eventId?: string
-    /** Her active enrolment; absent when the form starts her care. */
-    enrollmentId?: string
-    /** Whether DHIS2 holds this form's event as part of the visit; until then it can be removed. */
-    saved: boolean
-    /** Whether the form is shown: a saved one opens when asked. */
-    open: boolean
-}
-
-/** The enrolment a form in a programme she is not in brings with it. */
-export interface NewCare {
-    enrollmentId: string
-    /** The ids of the events it schedules by itself, by stage id. */
-    eventIds: Readonly<Record<string, string>>
-    program: VisitProgram
-    /** The mandatory attributes she has no value for. */
-    missing: readonly VisitAttribute[]
-    values: Readonly<Record<string, string>>
-}
 
 /** What stopped the last Save or Complete. */
 export interface VisitProblem {
@@ -67,23 +39,18 @@ export interface VisitFormNoteFor {
     eventId?: string
 }
 
-/** The incident date's key among a new enrolment's values. */
-export const INCIDENT = 'incidentDate'
-
 /** Internal: the parts read their visit through it. */
 export interface VisitFormValue {
     formId: string
-    trackedEntityId: string
-    orgUnitId: string
     date: string
     onDateChange?(date: string): void
     settings: ValueSettings
     entries: readonly VisitEntry[]
     /** What the add menu offers now. */
-    addable: readonly AddableStage[]
+    addable: readonly VisitAddable[]
     adding: boolean
     setAdding(adding: boolean): void
-    add(stage: AddableStage): void
+    add(id: string): void
     /**
      * Adds the form of a scheduled event of hers, or unfolds and focuses it when it is on the page. False when it did
      * neither: the event is not one `useVisitFormEvents` marks `addable`.
@@ -93,15 +60,17 @@ export interface VisitFormValue {
     addStage(programStageId: string): void
     remove(key: string): void
     openEntry(key: string): void
+    /** The day a form's event is dated: its own when given one, else its stored day, else the visit's. */
+    dateOf(entry: VisitEntry): string
+    /** Gives a form its own day; its stored day, or for a new form the visit's, makes it follow again. */
+    setEntryDate(key: string, date: string): void
     /** The key of the form to focus once it is shown, after it was added. */
     focusKey: string | undefined
     /** Counts each request to focus, so asking again for the form that has focus focuses it again. */
     focusSeq: number
-    /** By programme id. */
-    newCare: ReadonlyMap<string, NewCare>
-    setNewCareValue(programId: string, id: string, value: string): void
-    /** What is said under a new enrolment's fields, by `<programme id>/<field id>`. */
-    newCareErrors: ReadonlyMap<string, string>
+    /** What forms ask above their fields before the visit can be saved. */
+    asks: readonly VisitAsk[]
+    answer(askId: string, fieldId: string, value: string): void
     bind(key: string, controller: EventFormController): () => void
     setFormDirty(key: string, dirty: boolean): void
     /** Joins a part's contribution, by id, until the returned function is called. */
@@ -110,8 +79,8 @@ export interface VisitFormValue {
         part: { readonly current: VisitFormContribution }
     ): () => void
     markPartDirty(id: string, dirty: boolean): void
-    /** What the parts read of the visit. */
-    reads: VisitReads
+    /** What the parts read of the visit; absent when the source gives nothing to read. */
+    reads?: VisitReads
     /** Each open form's committed values, by entry key. */
     values: VisitFormValueStore
     history?(programId: string, eventId: string): EventFormHistory
@@ -132,6 +101,10 @@ export interface VisitFormValue {
     /** The warnings Complete asks about, while it asks. */
     confirming: readonly string[] | undefined
     save(status?: 'COMPLETED'): void
+    /** The print being prepared or shown: every form shows meanwhile, as a record or blank. */
+    printing: 'record' | 'blank' | undefined
+    /** Opens every form, waits for each to load, then prints. */
+    print(mode: 'record' | 'blank'): void
     onCancel?(): void
     confirmComplete(): void
     cancelComplete(): void
@@ -148,9 +121,9 @@ export const useVisitFormContext = (): VisitFormValue => {
 }
 
 /** The heading of a stacked form: the form's name, then its programme. */
-export const entryTitle = ({ stage, program }: VisitEntry) =>
-    `${stage.name} · ${program.name}`
+export const entryTitle = ({ title, context }: VisitEntry) =>
+    `${title} · ${context}`
 
-/** The id of a new enrolment's field. */
-export const newCareFieldId = (formId: string, programId: string, id: string) =>
-    `${formId}-${programId}-${id}`
+/** The id of an ask's field. */
+export const askFieldId = (formId: string, askId: string, fieldId: string) =>
+    `${formId}-${askId}-${fieldId}`

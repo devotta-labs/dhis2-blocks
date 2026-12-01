@@ -1,5 +1,5 @@
 import type { VisitProgram } from '../api/types'
-import type { NewCare } from '../ui/context'
+import type { NewCare } from './trackerEntry'
 import { newCareProblems } from './newCare'
 
 const program: VisitProgram = {

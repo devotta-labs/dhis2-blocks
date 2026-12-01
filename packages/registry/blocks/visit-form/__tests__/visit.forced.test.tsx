@@ -70,7 +70,10 @@ describe('visit form in forced colours', () => {
         )
         const nav = page.getByRole('navigation', { name: 'This visit' })
         // Its heading is above the line a third of the way down.
-        const current = nav.getByRole('link', { name: 'Measurements 1 left' })
+        const current = nav.getByRole('link', {
+            name: 'Measurements',
+            exact: true,
+        })
         await expect
             .element(current)
             .toHaveAttribute('aria-current', 'location')

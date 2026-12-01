@@ -45,7 +45,7 @@ test("an outline's jump scrolls at once for reduced motion", async () => {
     )
     const nav = page.getByRole('navigation', { name: 'This visit' })
     await userEvent.click(
-        nav.getByRole('link', { name: 'Measurements 1 left' })
+        nav.getByRole('link', { name: 'Measurements', exact: true })
     )
     await expect
         .element(page.getByRole('heading', { name: 'Measurements' }))

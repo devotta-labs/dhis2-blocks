@@ -12,7 +12,6 @@ import {
     SCHEDULED,
     savedChildVisit,
     scheduledFollowUp,
-    TODAY,
 } from './serve'
 
 test('a new visit starts with no forms and the add menu open', async () => {
@@ -27,7 +26,7 @@ test('a new visit starts with no forms and the add menu open', async () => {
         .toBeVisible()
 })
 
-test('a visit with saved events shows them collapsed and editable, each with its own date', async () => {
+test('a visit with saved events shows them collapsed and editable, each dated on its heading row', async () => {
     await renderVisit({ events: { [CHILD]: [savedChildVisit] } })
     await loaded()
     const saved = formOf('Child visit · Child health')
@@ -50,9 +49,17 @@ test('a visit with saved events shows them collapsed and editable, each with its
     await expect
         .element(saved.getByRole('textbox', { name: 'Weight (kg)' }))
         .toHaveValue('12')
+    // Its date is on its heading row, not among its fields.
     await expect
-        .element(saved.getByRole('textbox', { name: 'Report date' }))
-        .toHaveValue(TODAY)
+        .element(
+            saved.getByRole('button', {
+                name: 'Date of Child visit · Child health: Nov 16, 2026',
+            })
+        )
+        .toBeVisible()
+    expect(
+        saved.getByRole('textbox', { name: 'Report date' }).query()
+    ).toBeNull()
     expect(saved.getByRole('button', { name: /^Remove/ }).query()).toBeNull()
 })
 

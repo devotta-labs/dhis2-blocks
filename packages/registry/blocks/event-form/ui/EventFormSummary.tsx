@@ -101,8 +101,20 @@ const Flagged = ({
     </div>
 )
 
-const RowItem = ({ label, value, flags }: Omit<Row, 'key'>) => (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 border-b border-dhis2-border py-1 break-inside-avoid">
+const RowItem = ({
+    label,
+    value,
+    flags,
+    columns,
+}: Omit<Row, 'key'> & { columns: boolean }) => (
+    <div
+        className={cn(
+            'grid border-b border-dhis2-border py-1 break-inside-avoid',
+            columns
+                ? 'col-span-full grid-cols-subgrid'
+                : 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4'
+        )}
+    >
         <dt className="text-dhis2-muted-foreground">{label}</dt>
         <dd className="m-0 min-w-0 wrap-anywhere">
             {flags === undefined ? (
@@ -175,12 +187,19 @@ const blankAnswer = (
 export const EventFormSummary = ({
     blank = false,
     flags = false,
+    columns = false,
     className,
 }: {
     /** Lists every field the rules show with room to write, in place of what was recorded. */
     blank?: boolean
     /** Marks each answer the rules warn about or give an error, with the messages under it; not with `blank`. */
     flags?: boolean
+    /**
+     * Lays the record out for a screen of any width: the sections side by side in as many columns as fit, each label
+     * as wide as the labels need, and a label over its answer where a column is too narrow for both. Print is one
+     * column either way.
+     */
+    columns?: boolean
     className?: string
 }) => {
     const value = useEventFormContext()
@@ -267,12 +286,30 @@ export const EventFormSummary = ({
     })
 
     const list = (rows: readonly Row[]) => (
-        <dl className="m-0 flex flex-col">
+        <dl
+            className={
+                columns
+                    ? 'm-0 grid grid-cols-[fit-content(60%)_minmax(0,1fr)] gap-x-4 @max-[18rem]:grid-cols-1'
+                    : 'm-0 flex flex-col'
+            }
+        >
             {rows.map(({ key, ...row }) => (
-                <RowItem key={key} {...row} />
+                <RowItem key={key} columns={columns} {...row} />
             ))}
         </dl>
     )
+
+    const sectionBlocks = (sectionClass: string) =>
+        sections.map(({ section, rows }) => (
+            <div key={section.id} className={sectionClass}>
+                {section.name === undefined ? null : (
+                    <Heading className="m-0 mb-1 text-sm font-semibold">
+                        {section.name}
+                    </Heading>
+                )}
+                {list(rows)}
+            </div>
+        ))
 
     return (
         <div
@@ -288,23 +325,22 @@ export const EventFormSummary = ({
                 </p>
             ) : null}
             {dateRow === undefined ? null : (
-                <div className="mt-4 first:mt-0">{list([dateRow])}</div>
+                <div className={cn('mt-4 first:mt-0', columns && '@container')}>
+                    {list([dateRow])}
+                </div>
             )}
             {formFlags.length === 0 ? null : (
                 <div className="mt-4 first:mt-0">
                     <FlagLines flags={formFlags} marked />
                 </div>
             )}
-            {sections.map(({ section, rows }) => (
-                <div key={section.id} className="mt-4 first:mt-0">
-                    {section.name === undefined ? null : (
-                        <Heading className="m-0 mb-1 text-sm font-semibold">
-                            {section.name}
-                        </Heading>
-                    )}
-                    {list(rows)}
+            {columns ? (
+                <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] gap-x-8 gap-y-4 first:mt-0 print:block">
+                    {sectionBlocks('@container print:mt-4 print:first:mt-0')}
                 </div>
-            ))}
+            ) : (
+                sectionBlocks('mt-4 first:mt-0')
+            )}
         </div>
     )
 }

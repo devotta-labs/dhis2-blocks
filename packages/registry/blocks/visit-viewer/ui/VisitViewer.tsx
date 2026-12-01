@@ -129,7 +129,7 @@ const Ready = <Loaded,>({
         <VisitViewerContext.Provider value={value}>
             <div
                 data-slot="visit-viewer"
-                className={cn('flex max-w-2xl flex-col gap-4', props.className)}
+                className={cn('flex flex-col gap-4', props.className)}
             >
                 {props.children ?? (
                     <>

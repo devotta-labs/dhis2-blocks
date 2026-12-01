@@ -1,16 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
-import {
-    IconErrorFilled16,
-    IconErrorFilled24,
-    IconWarningFilled16,
-    IconWarningFilled24,
-} from '@dhis2/ui-icons'
-import { useId } from 'react'
-import {
-    Alert,
-    AlertDescription,
-    AlertTitle,
-} from '@/components/dhis2/ui/alert'
+import { IconErrorFilled16, IconWarningFilled16 } from '@dhis2/ui-icons'
+import { Alert, AlertDescription } from '@/components/dhis2/ui/alert'
 import { cn } from '@/components/dhis2/ui/cn'
 import type { EventFormFlag } from '@/components/event-form'
 import { useVisitViewerContext } from './context'
@@ -66,11 +56,10 @@ const Line = ({ flag, form }: { flag: EventFormFlag; form: string }) => {
 
 /**
  * What the rules flag across the visit's forms, one line each: the message, then the form it is in. Bordered whole in
- * the warning colour, or the error colour when any is an error; its heading is how many. Nothing with none.
+ * the warning colour, or the error colour when any is an error, and named by how many there are. Nothing with none.
  */
 export const VisitViewerFlags = ({ className }: { className?: string }) => {
-    const { entries, flags, headingLevel } = useVisitViewerContext()
-    const headingId = useId()
+    const { entries, flags } = useVisitViewerContext()
     const lines = entries.flatMap((entry) =>
         (flags.get(entry.key) ?? []).map((flag) => ({ entry, flag }))
     )
@@ -78,23 +67,16 @@ export const VisitViewerFlags = ({ className }: { className?: string }) => {
         return null
     }
     const error = lines.some(({ flag }) => flag.kind === 'error')
-    const Heading = headingLevel === 2 ? 'h3' : 'h4'
     return (
         <Alert
             data-slot="visit-viewer-flags"
             variant={error ? 'destructive' : 'warning'}
             role="region"
-            aria-labelledby={headingId}
+            aria-label={i18n.t('{{count}} to look at', { count: lines.length })}
             className={className}
         >
-            {error ? <IconErrorFilled24 /> : <IconWarningFilled24 />}
-            <AlertTitle>
-                <Heading id={headingId} className="m-0 text-sm font-semibold">
-                    {i18n.t('{{count}} to look at', { count: lines.length })}
-                </Heading>
-            </AlertTitle>
             <AlertDescription>
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                <ul className="m-0 flex max-w-[70ch] list-none flex-col gap-1 p-0">
                     {lines.map(({ entry, flag }, index) => (
                         <Line
                             // oxlint-disable-next-line react/no-array-index-key -- rule messages have no ids, and two can say the same

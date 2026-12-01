@@ -78,7 +78,7 @@ const Notes = ({ event }: { event: PersonEvent }) => {
         return null
     }
     return (
-        <div className="flex flex-col gap-1 text-sm">
+        <div className="flex max-w-[70ch] flex-col gap-1 text-sm">
             <h4 className="m-0 text-sm font-semibold text-dhis2-foreground">
                 {i18n.t('Notes')}
             </h4>
@@ -157,9 +157,10 @@ const Form = ({ entry }: { entry: VisitEntry }) => {
                     enrollmentId={entry.enrollmentId}
                     occurredAt={entry.occurredAt}
                     blame="off"
+                    className="max-w-none"
                     headingLevel={4}
                 >
-                    <EventFormSummary flags />
+                    <EventFormSummary flags columns />
                     <FlagReporter entryKey={entry.key} />
                 </EventForm>
             </FreshlyRead>

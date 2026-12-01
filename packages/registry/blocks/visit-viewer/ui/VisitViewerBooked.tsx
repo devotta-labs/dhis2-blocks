@@ -52,7 +52,7 @@ export const VisitViewerBooked = ({ className }: { className?: string }) => {
             >
                 {i18n.t('Next visits')}
             </Heading>
-            <ul className="m-0 flex list-none flex-col p-0 text-sm">
+            <ul className="m-0 flex max-w-xl list-none flex-col p-0 text-sm">
                 {rows.map(({ id, program, stage, day }) => (
                     <li
                         key={id}

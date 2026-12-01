@@ -211,6 +211,10 @@ With `flags`, a record also says what the rules warn about: an answer with rule 
 with no answer gets a row of its messages. The form's own messages are listed above the sections. Messages that speak to
 completing (`warningOnComplete`, `errorOnComplete`) are left out. Off by default, and never with `blank`.
 
+With `columns`, a record is laid out for a screen of any width: its sections side by side in as many columns as fit, each
+at least 24rem wide, each label as wide as its section's labels need up to 60% of the column, and a label over its
+answer in a column under 18rem. Print is one column either way. Off by default.
+
 `useEventFormFlags()`, called inside `EventForm`, gives the same warnings and errors as data, in page order: those on
 the fields the rules show (`{ fieldId, label, value?, kind, text }`, `value` the answer as the summary reads it), then
 the form's own (`{ kind, text }`).

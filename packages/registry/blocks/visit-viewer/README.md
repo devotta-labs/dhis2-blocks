@@ -23,13 +23,13 @@ are one deeper, and the forms' sections and notes at `h4`.
 
 Without `children` the viewer draws these, in this order. Each carries `data-slot` and takes `className`.
 
-| Part                | Draws                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `VisitViewerHeader` | `Visit on <date>` in the visit's calendar, then `1 form` or `<n> forms`. Its `children`, such as a host's actions, sit beside the heading              |
-| `VisitViewerFlags`  | `<n> to look at`: each rule warning and error across the forms, one line each: the field and its answer, the message, then the form. Nothing with none |
-| `VisitViewerForms`  | Each stored form, a `section` named `<stage> · <programme>`: its own date when it is not the visit's, `Completed` and by whom, the summary, the notes  |
-| `VisitViewerBooked` | `Next visits`: what was booked in the same sitting, each its stage, programme and day. Nothing with none                                               |
-| `VisitViewerEmpty`  | `Nothing recorded on this date`, while the visit has no stored form                                                                                    |
+| Part                | Draws                                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VisitViewerHeader` | `Visit on <date>` in the visit's calendar, then `1 form` or `<n> forms`. Its `children`, such as a host's actions, sit beside the heading             |
+| `VisitViewerFlags`  | Each rule warning and error across the forms, one line each: the field and its answer, the message, then the form. Nothing with none                  |
+| `VisitViewerForms`  | Each stored form, a `section` named `<stage> · <programme>`: its own date when it is not the visit's, `Completed` and by whom, the summary, the notes |
+| `VisitViewerBooked` | `Next visits`: what was booked in the same sitting, each its stage, programme and day. Nothing with none                                              |
+| `VisitViewerEmpty`  | `Nothing recorded on this date`, while the visit has no stored form                                                                                   |
 
 The parts throw a plain error outside `VisitViewer`.
 
@@ -41,8 +41,16 @@ the visit as a warning. Once ready it mounts `useSession` and reads the entries 
 Each new `loaded` from `useLoad` mounts the session afresh, so a visit changed elsewhere reads as stored once her record
 is read again; a source keeps its `loaded` the same object while it is the same read.
 
+## Width
+
+The viewer fills its container; the host's pane, or `className`, decides how wide it is. Each form's sections sit side
+by side in as many columns as fit (`EventFormSummary`'s `columns`), and a label goes over its answer in a narrow
+column. The flags, the notes and `Next visits` keep to a reading width however wide the pane is.
+
+## Forms
+
 Each form is an `EventForm` for the entry's event, dated by the entry's day, with `blame="off"`, and as its children
-only `EventFormSummary` with `flags` and a part that reports `useEventFormFlags()` to the viewer. Each form loads its
+only `EventFormSummary` with `flags` and `columns`, and a part that reports `useEventFormFlags()` to the viewer. Each form loads its
 stage and rules, so five forms cost five loads. A form takes its values once, when it opens, so each first drops
 the copy of its event another form may have left in the query cache (`eventFormQueryKeys.event`) and opens on the
 event as DHIS2 holds it now.
@@ -58,7 +66,7 @@ The header leaves out the clinic: neither the session nor `reads` carries its na
 The list gathers each form's warnings and errors in page order, forms in the visit's order, each as
 `<field> <answer>: <message> · <stage>`; a message on the form as a whole has no field. Messages that speak to
 completing are left out. It is bordered whole in the warning colour, or in the error colour once any flag is an error,
-and is a region named by its heading.
+and is a region named by how many there are, `<n> to look at`, with no heading of its own.
 
 ## Booked in the same sitting
 

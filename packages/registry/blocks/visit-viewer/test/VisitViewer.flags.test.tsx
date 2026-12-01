@@ -78,9 +78,7 @@ test('counts the flags across the forms, in page order, each with its form', asy
         'Warning: Weight (kg) 120: Heavy for her age · ANC visit',
         'Warning: Note: Say why she is heavy · ANC visit',
     ])
-    await expect
-        .element(page.getByRole('heading', { name: '3 to look at' }))
-        .toHaveProperty('tagName', 'H3')
+    expect(listOf('3 to look at').element().querySelector('h3, h4')).toBeNull()
 })
 
 test('has no list when nothing is flagged', async () => {

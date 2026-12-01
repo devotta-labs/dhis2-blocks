@@ -47,6 +47,13 @@ import { VisitViewer } from '@/components/visit-viewer'
 The viewer changes nothing. It has no Edit, Save or Print of its own: those
 are the host's, and go in the header.
 
+## Width
+
+The viewer fills its container, so the pane you put it in decides how wide it is; `className` sets a width of your
+own. It lays itself out by its own width, not the window's. In a wide pane a form's sections sit side by side, in as
+many columns as fit. In a narrow one they stack, and a label goes over its answer when a column is too narrow for
+both. The flags, the notes and _Next visits_ keep to a reading width however wide the pane is.
+
 ## What it shows
 
 In this order, it answers: when, what needs attention, what was done and
@@ -67,8 +74,8 @@ stored form reads _Nothing recorded on this date_.
 ## Flags
 
 The rule warnings and errors of every form are gathered above the forms, one
-line each: the field and its answer, the message, then the form it is in. The heading is a count,
-_2 to look at_. The list is bordered in the warning colour, or the error colour
+line each: the field and its answer, the message, then the form it is in. The list has no heading; assistive
+technology reads it as a region named by the count, _2 to look at_. It is bordered in the warning colour, or the error colour
 once any flag is an error. With no flag, there is no list.
 
 Each flagged value is marked in its form's summary too, with an icon and the
@@ -98,7 +105,7 @@ Without `children` the viewer draws all five, in this order. Each carries
 | Part                | Draws                                                                             |
 | ------------------- | --------------------------------------------------------------------------------- |
 | `VisitViewerHeader` | `Visit on <date>` and the number of forms. Its `children` sit beside the heading. |
-| `VisitViewerFlags`  | `<n> to look at`: the flags across the forms. Nothing with none.                  |
+| `VisitViewerFlags`  | The flags across the forms, one line each. Nothing with none.                     |
 | `VisitViewerForms`  | Each stored form, with its date, Completed, summary and notes.                    |
 | `VisitViewerBooked` | _Next visits_: what was booked in the same sitting. Nothing with none.            |
 | `VisitViewerEmpty`  | _Nothing recorded on this date_, while the visit has no stored form.              |

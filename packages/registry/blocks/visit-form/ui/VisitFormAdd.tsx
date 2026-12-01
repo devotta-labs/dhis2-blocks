@@ -1,4 +1,3 @@
-// The entry the combobox component imports, so the trigger shares its root's context.
 import { Combobox as ComboboxPrimitive } from '@base-ui/react'
 import i18n from '@dhis2/d2-i18n'
 import { IconAdd16 } from '@dhis2/ui-icons'
@@ -20,7 +19,6 @@ import { Input } from '@/components/dhis2/ui/input'
 import type { VisitAddable } from '../source/types'
 import { useVisitFormContext } from './context'
 
-/** Whether a form matches what is typed: by name and programme, ignoring case and the spaces around it. */
 const matches = ({ title, context }: VisitAddable, query: string) =>
     `${title} ${context}`
         .toLocaleLowerCase()
@@ -50,7 +48,6 @@ export const VisitFormAdd = ({
     return look === 'row' ? <RowAdd pick={pick} /> : <ButtonAdd pick={pick} />
 }
 
-/** By name with the programme beside it, under a button. */
 const ButtonAdd = ({ pick }: { pick(id: string): void }) => {
     const { formId, addable, adding, setAdding } = useVisitFormContext()
     const [query, setQuery] = useState('')
@@ -124,7 +121,6 @@ interface Programme {
     items: VisitAddable[]
 }
 
-/** The forms by programme, the programmes in the order the menu first offers them. */
 const byProgramme = (addable: readonly VisitAddable[]) => {
     const groups = new Map<string, VisitAddable[]>()
     for (const each of addable) {
@@ -132,16 +128,13 @@ const byProgramme = (addable: readonly VisitAddable[]) => {
         if (forms) forms.push(each)
         else groups.set(each.context, [each])
     }
-    return [...groups].map(([value, items]): Programme => ({ value, items }))
+    return [...groups].map(([value, items]) => ({ value, items }))
 }
 
-/** A row under an outline that opens a dropdown: a search at its top, the forms under it by programme. */
 const RowAdd = ({ pick }: { pick(id: string): void }) => {
     const { formId, addable, adding, setAdding } = useVisitFormContext()
     const programmes = useMemo(() => byProgramme(addable), [addable])
-    // Set when she opens it, so the visit opening with it open does not take focus.
     const opened = useRef(false)
-    // Set when a form is picked: focus goes to its heading, not back to the row.
     const added = useRef(false)
     return (
         <Combobox<VisitAddable>
@@ -149,7 +142,6 @@ const RowAdd = ({ pick }: { pick(id: string): void }) => {
             filter={matches}
             itemToStringLabel={(each) => each.title}
             isItemEqualToValue={(each, other) => each.id === other.id}
-            // Nothing stays picked: each pick is a form added.
             value={null}
             onValueChange={(each) => {
                 if (each === null) return
@@ -175,7 +167,6 @@ const RowAdd = ({ pick }: { pick(id: string): void }) => {
             </ComboboxPrimitive.Trigger>
             <ComboboxContent
                 sideOffset={4}
-                // Its own width, not the row's, with or without the search in it.
                 className="w-72 min-w-0 data-[chips=false]:not-has-[>[data-slot=input-group]]:min-w-0"
                 initialFocus={() => opened.current}
                 finalFocus={() => !added.current}

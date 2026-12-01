@@ -12,7 +12,7 @@ import { validate } from './validate'
 import type { Validation } from './validate'
 
 const RULE = by('Rule')
-const message = (kind: RuleMessage['kind'], text: string): RuleMessage => ({
+const message = (kind: RuleMessage['kind'], text: string) => ({
     kind,
     text,
     by: RULE,
@@ -129,7 +129,6 @@ describe('outlineOf', () => {
             Assessment: 0,
             'Follow-up': 0,
         })
-        // The rules never hide a required field; an outcome that did still counts only what is shown.
         const hidden = outlineWith({
             changes: { hiddenSections: new Map([['labSecFollw', [RULE]]]) },
             adjust: (outcome) => ({

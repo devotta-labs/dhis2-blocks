@@ -85,7 +85,7 @@ export const visitReads = ({
     newCare: ReadonlyMap<string, NewCare>
     /** The clinic's programmes, which say what `addScheduled` adds. */
     programs: readonly VisitProgram[]
-}): VisitReads => {
+}) => {
     const enrollments = new Map<string, VisitFormEnrollment>()
     for (const e of record.enrollments) {
         if (e.status === 'ACTIVE') {
@@ -98,7 +98,6 @@ export const visitReads = ({
             })
         }
     }
-    // Without a visit date a new enrolment cannot be dated: it is listed by its id alone, and schedules nothing yet.
     const undated = date === '' ? [...newCare.values()] : []
     for (const { program, enrollmentId } of undated) {
         enrollments.set(program.id, {
@@ -131,7 +130,6 @@ export const visitReads = ({
     const events = new Map<string, VisitFormOpenEvent[]>()
     const list = (program: string, event: VisitFormOpenEvent) =>
         events.set(program, [...(events.get(program) ?? []), event])
-    // A scheduled event a form fills is the visit's, not left scheduled.
     const filled = new Set(entries.map(({ eventId }) => eventId))
     const scheduled = scheduledById(programs, record, orgUnitId)
     for (const event of record.events) {

@@ -22,7 +22,6 @@ import { SettingsControls } from './settings'
 import { VisitFormCanvas } from './VisitFormCanvas'
 import canvasSource from './VisitFormCanvas.tsx?canvas'
 
-/** The calendar and date format the memory source's forms are written in. */
 const SETTINGS: ValueSettings = {
     calendar: 'gregorian',
     dateFormat: 'YYYY-MM-DD',
@@ -44,7 +43,6 @@ export const VisitFormLab = () => {
 
     const change = (changes: Partial<LabSettings>) =>
         dispatch({ type: 'changeSettings', changes })
-    // Stable, so the lab server is not rebuilt on every request it logs.
     const log: Log = useCallback(
         (update) => dispatch({ type: 'logRequests', update }),
         []
@@ -73,7 +71,6 @@ export const VisitFormLab = () => {
     )
 
     const { example, outline, network, width, look, sections } = settings
-    // Fresh data and records each run, so what one run saves is gone in the next.
     const visit = useMemo(() => labVisit(example), [example, run])
     const respond = useMemo(() => answer(visit, labRecords(visit)), [visit])
     const source = useMemo(
@@ -106,7 +103,6 @@ export const VisitFormLab = () => {
         look,
         sections,
         source,
-        // The memory source opens with its forms.
         stageIds: source === undefined ? visit.added : [],
         onDateChange,
         onSaved,

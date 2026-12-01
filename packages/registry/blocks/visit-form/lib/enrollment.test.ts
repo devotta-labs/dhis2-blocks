@@ -10,7 +10,7 @@ import {
     scheduledEventIds,
 } from './enrollment'
 
-const stage = (id: string, over: Partial<VisitStage> = {}): VisitStage => ({
+const stage = (id: string, over: Partial<VisitStage> = {}) => ({
     id,
     name: id,
     repeatable: false,
@@ -20,10 +20,7 @@ const stage = (id: string, over: Partial<VisitStage> = {}): VisitStage => ({
     canWrite: true,
     ...over,
 })
-const attribute = (
-    id: string,
-    over: Partial<VisitAttribute> = {}
-): VisitAttribute => ({
+const attribute = (id: string, over: Partial<VisitAttribute> = {}) => ({
     id,
     name: id,
     valueType: 'TEXT',
@@ -33,10 +30,7 @@ const attribute = (
     generated: false,
     ...over,
 })
-const program = (
-    stages: VisitStage[],
-    attributes: VisitAttribute[] = []
-): VisitProgram => ({
+const program = (stages: VisitStage[], attributes: VisitAttribute[] = []) => ({
     id: 'prog0000001',
     name: 'Programme',
     trackedEntityType: 'type0000001',

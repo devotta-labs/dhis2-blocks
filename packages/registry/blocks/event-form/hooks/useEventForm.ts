@@ -150,7 +150,6 @@ export const useEventForm = (
     } = props
     const formId = useId()
     const { baseUrl } = useConfig()
-    // An enrolment not on the server yet is the rules' own: nothing fetches it.
     const enrollmentId = newEnrollment?.enrollment ?? givenEnrollmentId
     const hostDate = occurredAt
     const today = hostDate ?? todayIso()
@@ -181,14 +180,12 @@ export const useEventForm = (
                       enrolledAt: newEnrollment.enrolledAt,
                       occurredAt: newEnrollment.occurredAt,
                       orgUnitId: held?.orgUnit ?? orgUnitId,
-                      // shortcut: the form does not know a new enrolment's attributes, so rules reading them see none; take them as a prop when a host needs that.
                       attributes: {},
                   },
         form,
         entered: state.entered,
         event: ruleEventOf(state),
     })
-    // The host owns the date: what it passes is the form's, as if committed.
     useEffect(() => {
         if (hostDate !== undefined && hostDate !== latest.current.eventDate) {
             dispatch({
@@ -287,7 +284,6 @@ export const useEventForm = (
 
     const outline = useOutline(props, formId, form, rules, state)
 
-    // What DHIS2 holds that the rules now set otherwise or hide, for an event DHIS2 holds and the user has not changed.
     const inDhis2 = useRef(held !== undefined)
     const stored = state.opened.stored
     const ruleChanged =
@@ -367,14 +363,12 @@ export const useEventForm = (
             note: sent.note,
         })
 
-    /** A refused save as the action that puts its errors on the fields they name. */
     const failure = (
         now: RuleOutcome,
         sent: Values,
         reason: string | undefined,
         report: ImportReport | undefined
-    ): FormAction => {
-        // Only a field on screen can show its errors; the rest are the form's.
+    ) => {
         const shown = new Map([
             ...form.categories.map(
                 ({ id, name }) => [id, name] satisfies [string, string]
@@ -406,7 +400,7 @@ export const useEventForm = (
             reason,
             fieldErrors: placed.fieldErrors,
             errors: placed.formErrors,
-        }
+        } satisfies FormAction
     }
 
     const save = async (attempt: Attempt | 'reopen') => {
@@ -415,7 +409,6 @@ export const useEventForm = (
             current.entered,
             ruleEventOf(current)
         )
-        // Under a controller the host sends the event.
         if (
             controller !== undefined ||
             now === undefined ||
@@ -483,7 +476,6 @@ export const useEventForm = (
         [dispatch]
     )
 
-    /** Validates the form as an attempt does and shows the result; the rules' outcome too, when it can be sent. */
     const check = (attempt: Attempt) => {
         const current = latest.current
         const { outcome: now } = rules.rulesFor(

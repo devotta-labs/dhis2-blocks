@@ -17,13 +17,13 @@ export const lateness = (
     lateAfterDays: number,
     today: string,
     calendar: Dhis2Calendar
-): Lateness => {
+) => {
     const due = storedDay(scheduledAt) ?? scheduledAt
     if (due > today) {
-        return { state: 'upcoming' }
+        return { state: 'upcoming' } satisfies Lateness
     }
     if (due === today) {
-        return { state: 'today' }
+        return { state: 'today' } satisfies Lateness
     }
     const add = (duration: Parameters<typeof addToIsoDay>[1]) =>
         addToIsoDay(due, duration, calendar)
@@ -42,7 +42,6 @@ export const lateness = (
         unit = 'month'
     }
     const sum = (n: number) => add(steps[unit](n))
-    // shortcut: counted by adding, since the library has no difference between two dates; upgrade when it has one (filed upstream).
     let count = 1
     while (sum(count + 1) <= today) {
         count++
@@ -50,5 +49,5 @@ export const lateness = (
     return {
         state: today > add({ days: lateAfterDays }) ? 'missed' : 'late',
         late: { count, unit },
-    }
+    } satisfies Lateness
 }

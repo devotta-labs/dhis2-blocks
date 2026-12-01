@@ -26,19 +26,16 @@ import { visitBadges } from './badges'
 import { askFieldId, entryTitle, useVisitFormContext } from './context'
 import { FormName } from './FormName'
 
-// Labels are shown as written, not HTML-escaped.
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 const DATE = { valueType: 'DATE' }
 
 /** How the forms are set apart: a rule above each heading, or each form its own sheet. */
 type VisitFormFormsLook = 'rules' | 'sheets'
 
-/** A folded sheet's edge, with a second sheet's edge showing under it. */
 const STACKED =
     'mb-1 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_0_-1px_var(--color-dhis2-background),0_4px_0_0_var(--color-dhis2-border)]'
 
-/** What an ask needs above the form's fields: its caption, then its fields. */
 const AskFields = ({ ask }: { ask: VisitAsk }) => {
     const { formId, settings, answer } = useVisitFormContext()
     return (
@@ -69,7 +66,6 @@ const AskFields = ({ ask }: { ask: VisitAsk }) => {
     )
 }
 
-/** Beside a sheet's heading: `Saved` while a stored form is not opened, else its sections' counts summed. */
 const SheetStatus = ({
     entry,
     sections,
@@ -96,16 +92,11 @@ const SheetStatus = ({
     )
 }
 
-/**
- * A form's day, on its heading row: pressed, a date field for it, which a pick or Enter commits and closes. Quiet while
- * it is the visit's day. In print, the day as text.
- */
 const EntryDate = ({ entry }: { entry: VisitEntry }) => {
     const { formId, date, settings, dateOf, setEntryDate } =
         useVisitFormContext()
     const [open, setOpen] = useState(false)
     const day = dateOf(entry)
-    // Without a day the form shows its own date field.
     if (day === '') return null
     const formatted = formatDhis2Value(day, DATE, {
         calendar: settings.calendar,
@@ -127,7 +118,8 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
                                     : 'font-semibold text-dhis2-foreground'
                             )}
                             aria-label={i18n.t('Date of {{form}}: {{date}}', {
-                                ...AS_IS,
+                                nsSeparator: '::',
+                                interpolation: AS_IS,
                                 form,
                                 date: formatted,
                             })}
@@ -142,7 +134,11 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
                         id={`${formId}-${entry.key}-date`}
                         field={DATE}
                         settings={settings}
-                        label={i18n.t('Date of {{form}}', { ...AS_IS, form })}
+                        label={i18n.t('Date of {{form}}', {
+                            nsSeparator: '::',
+                            interpolation: AS_IS,
+                            form,
+                        })}
                         value={day}
                         onChange={(value, problem) => {
                             if (value && problem === undefined) {
@@ -155,7 +151,11 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
                 </PopoverContent>
             </Popover>
             <span className="hidden text-sm text-dhis2-muted-foreground print:inline">
-                {i18n.t('Date: {{date}}', { ...AS_IS, date: formatted })}
+                {i18n.t('Date: {{date}}', {
+                    nsSeparator: '::',
+                    interpolation: AS_IS,
+                    date: formatted,
+                })}
             </span>
         </>
     )
@@ -190,7 +190,6 @@ const Entry = ({
     } = useVisitFormContext()
     const controller = useEventFormController()
     useEffect(() => bind(entry.key, controller), [bind, entry.key, controller])
-    // Folded by the user: the form stays mounted, so what it holds stays.
     const [folded, setFolded] = useState(false)
     const { key, programId, programStageId, newEnrollment } = entry
     const titleId = `${formId}-${key}-title`
@@ -201,9 +200,6 @@ const Entry = ({
             document.getElementById(titleId)?.focus()
         }
     }, [focusHere, focusSeq, titleId])
-    // Each Save or Complete that stops at a folded form unfolds it, so what
-    // stops it shows. Its fields were hidden when focus moved, so the form
-    // that takes focus takes it again once they show.
     const [seen, setSeen] = useState(problem)
     const [refocus, setRefocus] = useState(false)
     if (problem !== seen) {
@@ -219,7 +215,6 @@ const Entry = ({
             focusEntry(key)
         }
     }, [refocus, focusEntry, key])
-    // The same object while its id and dates are, however often the entries change around it.
     const enrollment = newEnrollment?.enrollment
     const enrolledAt = newEnrollment?.enrolledAt
     const occurredAt = newEnrollment?.occurredAt
@@ -236,20 +231,17 @@ const Entry = ({
         () => history?.(programId, key),
         [history, programId, key]
     )
-    // The first form an ask applies to shows it.
     const ask = asks.find(({ entryKeys }) => entryKeys[0] === key)
     const title = entryTitle(entry)
     const shown = entry.open && !folded
     useEffect(() => {
         setUnfolded(key, shown)
-        // A removed form leaves with it.
         return () => setUnfolded(key, false)
     }, [setUnfolded, key, shown])
     const bodyId = `${formId}-${key}-body`
     const note = formNote?.({
         programId,
         programStageId,
-        // A new form's event, once saved, is stored under the id it was created under.
         eventId: entry.eventId ?? (entry.saved ? key : undefined),
     })
     const noteId =
@@ -261,16 +253,13 @@ const Entry = ({
     const contextId = `${formId}-${key}-context`
     return (
         <section
-            // Named as its heading is, with the programme beside the button.
             aria-labelledby={sheets ? `${titleId} ${contextId}` : titleId}
             className={
                 sheets
                     ? `flex flex-col rounded-dhis2-md border border-dhis2-border bg-dhis2-background print:rounded-none print:border-0 print:shadow-none print:not-first:break-before-page ${bodyShows ? 'shadow-xs' : STACKED}`
-                    : // A rule above the heading, rather than a box, sets one form from the next.
-                      'flex flex-col gap-4 border-t border-dhis2-border pt-4'
+                    : 'flex flex-col gap-4 border-t border-dhis2-border pt-4'
             }
         >
-            {/* Wraps, so a long note moves below the heading rather than squeezing it. */}
             <div
                 className={
                     sheets
@@ -291,7 +280,6 @@ const Entry = ({
                         aria-expanded={shown}
                         aria-controls={bodyId}
                         aria-describedby={noteId}
-                        // A saved form shows once opened; its heading opens it, as Edit does.
                         onClick={() => {
                             if (!entry.open) {
                                 openEntry(key)
@@ -323,10 +311,8 @@ const Entry = ({
                             </span>
                         )}
                     </button>
-                    {/* Kept apart from the button's name in the heading's; the flex row ignores it. */}
                     {sheets ? ' ' : null}
                     {sheets ? (
-                        // In the heading, so its name stays "<stage> · <programme>".
                         <span
                             id={contextId}
                             className="max-w-full shrink-0 rounded-dhis2-sm bg-dhis2-neutral-fill px-1.5 py-0.5 text-xs font-normal wrap-anywhere text-dhis2-foreground"
@@ -358,7 +344,8 @@ const Entry = ({
                         size="sm"
                         className="print:hidden"
                         aria-label={i18n.t('Edit {{form}}', {
-                            ...AS_IS,
+                            nsSeparator: '::',
+                            interpolation: AS_IS,
                             form: title,
                         })}
                         onClick={() => openEntry(key)}
@@ -373,7 +360,8 @@ const Entry = ({
                         size="sm"
                         className="print:hidden"
                         aria-label={i18n.t('Remove {{form}}', {
-                            ...AS_IS,
+                            nsSeparator: '::',
+                            interpolation: AS_IS,
                             form: title,
                         })}
                         onClick={() => remove(key)}
@@ -382,7 +370,6 @@ const Entry = ({
                     </Button>
                 )}
             </div>
-            {/* Kept mounted while folded, so what the form holds stays; shown while a print is prepared. */}
             <div
                 id={bodyId}
                 hidden={!bodyShows}
@@ -403,7 +390,6 @@ const Entry = ({
                         enrollmentId={entry.enrollmentId}
                         newEnrollment={enrolment}
                         trackedEntityId={entry.trackedEntityId}
-                        // Never empty: an empty date would hide the field and its error.
                         occurredAt={dateOf(entry) || undefined}
                         controller={controller}
                         history={earlier}

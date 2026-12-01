@@ -1,6 +1,5 @@
 import { generateUid } from '@/components/event-form'
 import type { PersonRecord, VisitProgram } from '../api/types'
-import type { TrackerEntry } from './trackerEntry'
 import { addableStages } from './addable'
 import type { AddableStage } from './addable'
 import { visitOf } from './visit'
@@ -10,7 +9,7 @@ export const entryOf = ({
     stage,
     scheduledEvent,
     enrollment,
-}: AddableStage): TrackerEntry => ({
+}: AddableStage) => ({
     key: scheduledEvent?.event ?? generateUid(),
     program,
     stage,
@@ -29,7 +28,7 @@ export const openingEntries = (
     orgUnitId: string,
     date: string,
     addEventId: string | undefined
-): TrackerEntry[] => {
+) => {
     const stored = visitOf(record.events, orgUnitId, date).flatMap((event) => {
         const program = programs.find(({ id }) => id === event.program)
         const stage = program?.stages.find(

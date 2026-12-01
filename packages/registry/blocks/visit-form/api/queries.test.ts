@@ -1,5 +1,7 @@
+import { openDhis2TestServer } from '../../../test/dhis2-server.test-utils'
 import type { PersonRecord, VisitProgram } from './types'
-import { createVisitFormClient, type DataEngineLike } from './client'
+import { createVisitFormClient } from './client'
+import type { DataEngineLike } from './client'
 import { personRecordQueryOptions, visitProgramsQueryOptions } from './queries'
 
 // SAFETY: the options are called outside React Query, which only reads `signal` from the context.
@@ -8,28 +10,46 @@ const run = <T>(options: { queryFn?: unknown }) =>
         signal: new AbortController().signal,
     })
 
+const serveVisitApi = async (respond: (url: URL) => Response | undefined) => {
+    const requests: URL[] = []
+    const { engine } = await openDhis2TestServer((url) => {
+        requests.push(url)
+        return respond(url)
+    })
+    return {
+        client: createVisitFormClient({
+            query: (query, options) =>
+                // SAFETY: the visit form's query is app-runtime's data-query shape, and the client validates every response with its schema.
+                engine.query(
+                    query as Parameters<typeof engine.query>[0],
+                    options
+                ) as ReturnType<DataEngineLike['query']>,
+        }),
+        requests,
+    }
+}
+
+const resourceOf = (url: URL) => url.pathname.replace(/^\/api\/(\d+\/)?/, '')
+
 describe('visitProgramsQueryOptions', () => {
     it('asks for registration programmes at the org unit', async () => {
-        const query = vi
-            .fn<DataEngineLike['query']>()
-            .mockResolvedValue({ visitFormResource: { programs: [] } })
+        const { client, requests } = await serveVisitApi((url) =>
+            resourceOf(url) === 'programs'
+                ? Response.json({ programs: [] })
+                : undefined
+        )
 
         const programs = await run<VisitProgram[]>(
-            visitProgramsQueryOptions(createVisitFormClient({ query }), 'OU1')
+            visitProgramsQueryOptions(client, 'OU1')
         )
 
         expect(programs).toEqual([])
-        const [request] = Object.values(query.mock.calls[0]?.[0] ?? {})
-        expect(request).toMatchObject({
-            resource: 'programs',
-            params: {
-                filter: [
-                    'programType:eq:WITH_REGISTRATION',
-                    'organisationUnits.id:eq:OU1',
-                ],
-                paging: false,
-            },
-        })
+        expect(requests).toHaveLength(1)
+        expect(requests[0]?.searchParams.getAll('filter')).toEqual([
+            'programType:eq:WITH_REGISTRATION',
+            'organisationUnits.id:eq:OU1',
+        ])
+        expect(requests[0]?.searchParams.get('paging')).toBe('false')
     })
 })
 
@@ -62,44 +82,57 @@ describe('personRecordQueryOptions', () => {
             },
         ],
     }
-    const engine = () =>
-        vi.fn<DataEngineLike['query']>().mockImplementation(async (q) => {
-            const request = Object.values(q)[0]
-            if (request?.resource === 'tracker/trackedEntities') {
-                return { visitFormResource: person }
+    const eventsOf = (program: string) => ({
+        events: [
+            {
+                event: `e-${program}`,
+                status: 'COMPLETED',
+                programStage: 'S1',
+                occurredAt: '2026-02-01T09:00:00.000',
+                completedBy: 'nurse',
+                createdAt: '2026-02-01T09:05:00.000',
+                updatedAt: '2026-02-01T09:06:00.000',
+                dataValues: [],
+                notes: [{ note: `n-${program}`, value: 'Ok' }],
+            },
+        ],
+    })
+    const serveHer = (
+        events: (program: string) => Response = (program) =>
+            Response.json(eventsOf(program))
+    ) =>
+        serveVisitApi((url) => {
+            const resource = resourceOf(url)
+            if (resource === 'tracker/trackedEntities/TE1') {
+                return Response.json(person)
             }
-            const program = String(request?.params?.program)
-            return {
-                visitFormResource: {
-                    events: [
-                        {
-                            event: `e-${program}`,
-                            status: 'COMPLETED',
-                            programStage: 'S1',
-                            occurredAt: '2026-02-01T09:00:00.000',
-                            completedBy: 'nurse',
-                            createdAt: '2026-02-01T09:05:00.000',
-                            updatedAt: '2026-02-01T09:06:00.000',
-                            dataValues: [],
-                            notes: [{ note: `n-${program}`, value: 'Ok' }],
-                        },
-                    ],
-                },
-            }
+            return resource === 'tracker/events'
+                ? events(url.searchParams.get('program') ?? '')
+                : undefined
         })
+    const eventRequests = (requests: readonly URL[]) =>
+        requests
+            .filter((url) => resourceOf(url) === 'tracker/events')
+            .toSorted((a, b) =>
+                (a.searchParams.get('program') ?? '').localeCompare(
+                    b.searchParams.get('program') ?? ''
+                )
+            )
 
     it('is the person, then one events request per programme she is enrolled in', async () => {
-        const query = engine()
+        const { client, requests } = await serveHer()
 
         const record = await run<PersonRecord>(
-            personRecordQueryOptions(createVisitFormClient({ query }), 'TE1')
+            personRecordQueryOptions(client, 'TE1')
         )
 
+        expect(requests.map(resourceOf)[0]).toBe('tracker/trackedEntities/TE1')
         expect(
-            query.mock.calls.map(
-                ([q]) => Object.values(q)[0]?.params?.program ?? 'person'
+            eventRequests(requests).map((url) =>
+                url.searchParams.get('program')
             )
-        ).toEqual(['person', 'p1', 'p2'])
+        ).toEqual(['p1', 'p2'])
+        expect(requests).toHaveLength(3)
         expect(record).toMatchObject({
             trackedEntity: 'TE1',
             events: [
@@ -110,23 +143,24 @@ describe('personRecordQueryOptions', () => {
     })
 
     it("asks for and keeps what the person's timeline and observations show", async () => {
-        const query = engine()
+        const { client, requests } = await serveHer()
 
         const record = await run<PersonRecord>(
-            personRecordQueryOptions(createVisitFormClient({ query }), 'TE1')
+            personRecordQueryOptions(client, 'TE1')
         )
 
-        const [person, events] = query.mock.calls.map(
-            ([q]) => Object.values(q)[0]?.params?.fields
-        )
-        expect(person).toContain(
+        const personFields = requests[0]?.searchParams.get('fields')
+        const eventFields =
+            eventRequests(requests)[0]?.searchParams.get('fields')
+        expect(personFields).toContain(
             'notes[note,value,storedAt,storedBy,createdBy]'
         )
-        expect(person).toContain('completedAt,updatedAt')
-        // Sending an enrolment again needs its org unit.
-        expect(person).toContain('enrollments[enrollment,program,orgUnit,')
-        expect(events).toContain('completedBy,createdAt,updatedAt')
-        expect(events).toContain(
+        expect(personFields).toContain('completedAt,updatedAt')
+        expect(personFields).toContain(
+            'enrollments[enrollment,program,orgUnit,'
+        )
+        expect(eventFields).toContain('completedBy,createdAt,updatedAt')
+        expect(eventFields).toContain(
             'notes[note,value,storedAt,storedBy,createdBy]'
         )
         expect(record.enrollments[2]).toEqual({
@@ -157,30 +191,27 @@ describe('personRecordQueryOptions', () => {
     })
 
     it('keeps the newest events of each programme', async () => {
-        const query = engine()
+        const { client, requests } = await serveHer()
 
-        await run<PersonRecord>(
-            personRecordQueryOptions(createVisitFormClient({ query }), 'TE1')
+        await run<PersonRecord>(personRecordQueryOptions(client, 'TE1'))
+
+        expect(eventRequests(requests)[0]?.searchParams.get('order')).toBe(
+            'occurredAt:desc'
         )
-
-        expect(Object.values(query.mock.calls[1]?.[0] ?? {})[0]).toMatchObject({
-            params: { order: 'occurredAt:desc' },
-        })
     })
 
     it('keeps the rest of her when one programme cannot be read, and names it', async () => {
-        const working = engine()
-        const query = vi
-            .fn<DataEngineLike['query']>()
-            .mockImplementation(async (q) => {
-                if (Object.values(q)[0]?.params?.program === 'p1') {
-                    throw new Error('Forbidden')
-                }
-                return working(q)
-            })
+        const { client } = await serveHer((program) =>
+            program === 'p1'
+                ? Response.json(
+                      { httpStatusCode: 403, message: 'Forbidden' },
+                      { status: 403 }
+                  )
+                : Response.json(eventsOf(program))
+        )
 
         const record = await run<PersonRecord>(
-            personRecordQueryOptions(createVisitFormClient({ query }), 'TE1')
+            personRecordQueryOptions(client, 'TE1')
         )
 
         expect(record.unavailable).toEqual(['p1'])
@@ -189,34 +220,27 @@ describe('personRecordQueryOptions', () => {
     })
 
     it('keeps the newest 1000 events of a programme that has more, and names it', async () => {
-        const query = vi
-            .fn<DataEngineLike['query']>()
-            .mockImplementation(async (q) => {
-                const request = Object.values(q)[0]
-                if (request?.resource === 'tracker/trackedEntities') {
-                    return { visitFormResource: person }
-                }
-                const program = String(request?.params?.program)
-                const count = program === 'p1' ? 1001 : 2
-                return {
-                    visitFormResource: {
-                        events: Array.from({ length: count }, (_, index) => ({
-                            event: `${program}-${index}`,
-                            status: 'ACTIVE',
-                            programStage: 'S1',
-                            dataValues: [],
-                        })),
-                    },
-                }
+        const { client, requests } = await serveHer((program) =>
+            Response.json({
+                events: Array.from(
+                    { length: program === 'p1' ? 1001 : 2 },
+                    (_, index) => ({
+                        event: `${program}-${index}`,
+                        status: 'ACTIVE',
+                        programStage: 'S1',
+                        dataValues: [],
+                    })
+                ),
             })
-
-        const record = await run<PersonRecord>(
-            personRecordQueryOptions(createVisitFormClient({ query }), 'TE1')
         )
 
-        expect(Object.values(query.mock.calls[1]?.[0] ?? {})[0]).toMatchObject({
-            params: { pageSize: 1001 },
-        })
+        const record = await run<PersonRecord>(
+            personRecordQueryOptions(client, 'TE1')
+        )
+
+        expect(eventRequests(requests)[0]?.searchParams.get('pageSize')).toBe(
+            '1001'
+        )
         expect(record.truncated).toEqual(['p1'])
         expect(record.unavailable).toEqual([])
         const ofP1 = record.events.filter(({ program }) => program === 'p1')

@@ -21,16 +21,9 @@ import {
     VisitFormStatus,
 } from '@/components/visit-form'
 
-/**
- * Today's visit of a woman in the WHO RMNCH Tracker of the DHIS2 Sierra Leone demo database, laid out in two columns:
- * the outline of the visit beside it, her due visits above the forms and her next antenatal care visit below them,
- * booked in the same Save. Replace the ids with ones from your own instance.
- */
-
 const RMNCH = 'WSGAb5XwJ3Y'
 const ANC_VISIT = 'edqlbukwRfQ'
 
-/** Her scheduled events no form on the page fills yet, in every programme, that Add can add here. */
 const useDue = () => {
     const events = useVisitFormEvents()
     return [...events.values()]
@@ -76,7 +69,6 @@ const DueList = () => {
     )
 }
 
-/** Books her next antenatal care visit in the visit's own import: it moves the one already open, else adds one. */
 const NextVisit = () => {
     const { settings, orgUnitId, record } = useVisitFormVisit()
     const enrollments = useVisitFormEnrollments()
@@ -88,7 +80,6 @@ const NextVisit = () => {
     const [made] = useState(generateUid)
     const inputId = useId()
     const [date, setDate] = useState<string | null>(null)
-    // What is typed is not a date: Save is held back rather than booking the last good one.
     const [invalid, setInvalid] = useState(false)
     const [savedDate, setSavedDate] = useState<string | null>(null)
     const [errors, setErrors] = useState<string[]>([])
@@ -164,7 +155,6 @@ const NextVisit = () => {
 const Page = () => {
     const due = useDue()
     return (
-        // The page lays the columns out: here the outline stays in view beside the visit.
         <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
             <VisitFormOutline
                 before={[

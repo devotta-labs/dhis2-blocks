@@ -28,9 +28,8 @@ import type { RowEdit } from '../lib/send'
 import { useRowFacts } from './useRowFacts'
 
 const DATE = { valueType: 'DATE' }
-const AS_IS = { interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
-/** The step's text, which names the row with its programme. */
 const stepText = (row: NextVisitRow, asked: boolean) => {
     switch (row.kind) {
         case 'nothingNext':
@@ -39,7 +38,11 @@ const stepText = (row: NextVisitRow, asked: boolean) => {
             return row.step.label
         case 'onRequest':
             return asked
-                ? i18n.t('{{label}} · {{reason}}', { ...row.step, ...AS_IS })
+                ? i18n.t('{{label}} · {{reason}}', {
+                      label: row.step.label,
+                      reason: row.step.reason,
+                      interpolation: AS_IS,
+                  })
                 : row.step.label
         case 'booked':
             return row.reason === undefined
@@ -47,13 +50,13 @@ const stepText = (row: NextVisitRow, asked: boolean) => {
                 : i18n.t('{{label}} · {{reason}}', {
                       label: row.step.label,
                       reason: row.reason,
-                      ...AS_IS,
+                      interpolation: AS_IS,
                   })
         case 'suggested':
             return i18n.t('{{label}} · {{reason}}', {
                 label: row.step.label,
                 reason: row.reason,
-                ...AS_IS,
+                interpolation: AS_IS,
             })
     }
 }
@@ -84,16 +87,14 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
     const id = useId()
     const dateId = `${id}-date`
     const [kept, setKept] = useState(generateUid)
-    // Once her record holds the kept id for another booking, a new booking needs a new id.
     const newEventId = kept
-    if (
+    const keptIdHeldByAnotherBooking =
         visit.record.events.some(({ event }) => event === kept) &&
         !(row?.kind === 'booked' && row.booking.eventId === kept)
-    ) {
+    if (keptIdHeldByAnotherBooking) {
         setKept(generateUid())
     }
     const [edit, setEdit] = useState<RowEdit>()
-    // What the last save sent, until her record is read again: a second save sends it again, not the suggestion.
     const [saved, setSaved] = useState<{
         edit?: RowEdit
         record: PersonRecord
@@ -150,7 +151,6 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
                 return
             }
             setSaved({ edit: sent.used, record: sent.record })
-            // An edit made while it was sending stays.
             setEdit((now) => (now === sent.edit ? undefined : now))
             setHeld(false)
         },
@@ -221,7 +221,7 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
                                           row.date,
                                           visit.settings.calendar
                                       ),
-                                      ...AS_IS,
+                                      interpolation: AS_IS,
                                   })
                                 : undefined
                         }
@@ -253,7 +253,7 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
                     className="self-start"
                     aria-label={i18n.t('Book a date for {{program}}', {
                         program: name,
-                        ...AS_IS,
+                        interpolation: AS_IS,
                     })}
                     onClick={() => {
                         flushSync(() => setEdit({ ...used, asked: true }))
@@ -273,7 +273,7 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
                     <FieldLabel htmlFor={`${id}-close`}>
                         {i18n.t('Close {{program}}', {
                             program: name,
-                            ...AS_IS,
+                            interpolation: AS_IS,
                         })}
                     </FieldLabel>
                     <FieldDescription className="basis-full">

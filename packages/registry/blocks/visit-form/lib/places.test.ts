@@ -2,7 +2,6 @@ import type {
     EventFormOutlineSection,
     EventFormOutlineState,
 } from '@/components/event-form'
-import type { VisitEntry } from '../source/types'
 import {
     currentForm,
     formCounts,
@@ -11,7 +10,7 @@ import {
     placeCount,
 } from './places'
 
-const entry = (key: string): VisitEntry => ({
+const entry = (key: string) => ({
     key,
     title: `Stage ${key}`,
     context: 'Programme',
@@ -23,10 +22,7 @@ const entry = (key: string): VisitEntry => ({
     open: true,
 })
 
-const section = (
-    id: string,
-    over: Partial<EventFormOutlineSection> = {}
-): EventFormOutlineSection => ({
+const section = (id: string, over: Partial<EventFormOutlineSection> = {}) => ({
     id,
     name: id,
     anchorId: `${id}-heading`,
@@ -39,10 +35,8 @@ const section = (
     ...over,
 })
 
-const outline = (
-    key: string,
-    sections: EventFormOutlineSection[]
-): [string, EventFormOutlineState] => [key, { formId: key, sections }]
+const outline = (key: string, sections: EventFormOutlineSection[]) =>
+    [key, { formId: key, sections }] satisfies [string, EventFormOutlineState]
 
 const forms = (
     outlines: [string, EventFormOutlineState][],
@@ -143,14 +137,12 @@ describe('currentForm', () => {
         expect(currentForm(listed, 'visit-c-title')).toBe('c')
         expect(currentForm(listed, 'two-heading')).toBe('b')
         expect(currentForm(listed, 'three-heading')).toBe('c')
-        // A folded form's heading is on the page too.
         expect(currentForm(listed, 'visit-a-title')).toBe('a')
     })
 
     it('is the first unfolded form when nothing in a form is current', () => {
         expect(currentForm(listed, undefined)).toBe('b')
         expect(currentForm(listed, 'host-due')).toBe('b')
-        // A folded form's section is not on the page.
         expect(currentForm(listed, 'one-heading')).toBe('b')
     })
 

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-/** The nearest ancestor that scrolls, or `null` for the viewport. */
+const EVERYTHING_ABOVE_A_THIRD_DOWN = '100000px 0px -67% 0px'
+
 const scrollParent = (element: Element) => {
     for (
         let at = element.parentElement;
@@ -20,21 +21,16 @@ const scrollParent = (element: Element) => {
  * last section cannot reach the line, the one in view that last took focus (a jump's), else the last one in view. A
  * heading not on the page yet is followed once it appears.
  */
-export const useCurrentAnchor = (
-    anchorIds: readonly string[]
-): string | undefined => {
+export const useCurrentAnchor = (anchorIds: readonly string[]) => {
     const [passed, setPassed] = useState<ReadonlySet<string>>(new Set())
     const [lastInView, setLastInView] = useState<string>()
-    // The heading that last took focus, as a jump gives it.
     const jumped = useRef<string>(undefined)
-    // Bumped when a heading that was missing appears, to follow it too.
     const [appeared, setAppeared] = useState(0)
     const key = anchorIds.join(' ')
     useEffect(() => {
         const headings = anchorIds.flatMap(
             (id) => document.getElementById(id) ?? []
         )
-        // A heading rendered later, such as once a host's query answers.
         const missing = anchorIds.filter(
             (id) => document.getElementById(id) === null
         )
@@ -59,7 +55,6 @@ export const useCurrentAnchor = (
         const box =
             root ?? document.scrollingElement ?? document.documentElement
         const atEnd = () => {
-            // Not scrolled at all is the top, even when everything fits.
             const end =
                 box.scrollTop > 0 &&
                 box.scrollTop + box.clientHeight >= box.scrollHeight - 1
@@ -73,12 +68,10 @@ export const useCurrentAnchor = (
                     rect.top < bottom
                 )
             })
-            // A jump there marks it, though the last in view is further on.
             const chosen =
                 inView.find(({ id }) => id === jumped.current) ?? inView.pop()
             setLastInView(end ? chosen?.id : undefined)
         }
-        // A jump that scrolls nothing at the end is seen by the focus it moves.
         const focused = ({ target }: FocusEvent) => {
             if (target instanceof Element && anchorIds.includes(target.id)) {
                 jumped.current = target.id
@@ -104,8 +97,7 @@ export const useCurrentAnchor = (
                 }),
             {
                 root,
-                // Everything above the line intersects, so a heading that jumps past it in one frame still changes.
-                rootMargin: '100000px 0px -67% 0px',
+                rootMargin: EVERYTHING_ABOVE_A_THIRD_DOWN,
             }
         )
         for (const heading of headings) {
@@ -167,7 +159,7 @@ export const useHeadingFocusMovesOn = (anchorIds: readonly string[]) => {
  * Scrolls the element with this id to the top, smoothly unless the user prefers reduced motion, and moves focus to it,
  * making it focusable from script if it is not. Ids are looked up as they are: React's ids hold colons.
  */
-export const jumpTo = (anchorId: string): void => {
+export const jumpTo = (anchorId: string) => {
     const heading = document.getElementById(anchorId)
     if (heading === null) {
         return
@@ -182,6 +174,5 @@ export const jumpTo = (anchorId: string): void => {
     if (!heading.hasAttribute('tabindex') && heading.tabIndex < 0) {
         heading.tabIndex = -1
     }
-    // Without its own scroll, which would cut the smooth one short.
     heading.focus({ preventScroll: true })
 }

@@ -23,11 +23,10 @@ export interface VisitFormOutlineEntry {
     badge?: string
 }
 
-// Names are text, not HTML.
-const AS_IS = { interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 /** How many places the visit has to jump to, with `host` of the host's own: `VisitFormOutline` draws from one. */
-export const useVisitFormPlaces = (host = 0): number => {
+export const useVisitFormPlaces = (host = 0) => {
     const { formId, entries, outlines, unfolded } = useVisitFormContext()
     return placeCount(
         outlineForms({ formId, entries, outlines, unfolded }),
@@ -62,7 +61,6 @@ export const VisitFormOutline = ({
     const { formId, entries, outlines, unfolded, openEntry } =
         useVisitFormContext()
     const forms = outlineForms({ formId, entries, outlines, unfolded })
-    // What is on the page now, so folding a form changes what is followed.
     const current = useCurrentAnchor([
         ...before.map(({ targetId }) => targetId),
         ...forms.flatMap(({ titleId, shown }) => [
@@ -73,13 +71,11 @@ export const VisitFormOutline = ({
     ])
     if (placeCount(forms, before.length + after.length) === 0) return null
     const here = currentForm(forms, current)
-    // The form the entry in view belongs to: its heading or one of its sections.
     const within = forms.find(
         ({ titleId, shown }) =>
             titleId === current ||
             shown.some(({ anchorId }) => anchorId === current)
     )?.entry.key
-    // A form with something to fix keeps its sections listed, wherever the person is.
     const lists = (form: OutlineForm) =>
         sections === 'all' ||
         form.entry.key === here ||
@@ -114,7 +110,6 @@ export const VisitFormOutline = ({
                 {forms.map((form) => {
                     const listed = lists(form)
                     return (
-                        // Each form and its sections read as one group; the name of the one in view stands out.
                         <li
                             key={form.entry.key}
                             data-current={
@@ -132,7 +127,6 @@ export const VisitFormOutline = ({
                                 }
                                 onJump={() => {
                                     if (!form.unfolded) {
-                                        // Unfolded and focused now, so that focus does not cut the jump's scroll short.
                                         flushSync(() =>
                                             openEntry(form.entry.key)
                                         )
@@ -141,7 +135,6 @@ export const VisitFormOutline = ({
                                     onJump?.()
                                 }}
                             >
-                                {/* Named "<stage> · <programme>", the programme on a line of its own. */}
                                 <span className="block font-medium text-dhis2-muted-foreground group-data-current/form:text-dhis2-foreground">
                                     <FormName name={form.entry.title} />
                                 </span>{' '}
@@ -169,7 +162,7 @@ export const VisitFormOutline = ({
                             {!listed || form.hidden.length === 0 ? null : (
                                 <p className="m-0 ps-6 text-dhis2-muted-foreground [overflow-wrap:anywhere]">
                                     {i18n.t('{{sections}} hidden by rules', {
-                                        ...AS_IS,
+                                        interpolation: AS_IS,
                                         sections: form.hidden
                                             .map(({ name }) => name)
                                             .join(', '),

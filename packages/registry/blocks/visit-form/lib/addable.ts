@@ -13,14 +13,12 @@ export interface AddableStage {
     enrollment?: PersonEnrollment
 }
 
-// Only SCHEDULE and OVERDUE mean "scheduled, no visit date yet"; no other status is read.
 const UNDATED = new Set(['SCHEDULE', 'OVERDUE'])
 
 /** A scheduled event not yet recorded: no visit date. */
 export const isScheduled = (event: PersonEvent) =>
     event.occurredAt === undefined && UNDATED.has(event.status)
 
-/** A form she has had: it has a visit date and is not only scheduled. */
 const isRecorded = (event: PersonEvent) =>
     event.occurredAt !== undefined && !UNDATED.has(event.status)
 
@@ -37,7 +35,7 @@ export const addableStages = (
         programId: string
         programStageId: string
     }) => boolean
-): AddableStage[] => {
+) => {
     const offered: AddableStage[] = []
     for (const program of programs) {
         const own = record.enrollments.filter((e) => e.program === program.id)
@@ -80,7 +78,6 @@ export const addableStages = (
                     enrollment: active,
                 })
             }
-            // A stage that is not repeatable takes one event, whatever it holds.
             if (stage.repeatable || ofStage.length === 0) {
                 offered.push({ program, stage, enrollment: active })
             }
@@ -90,7 +87,6 @@ export const addableStages = (
         if (scheduledEvent !== undefined) {
             return 0
         }
-        // Had before: a recorded form, not one she is only scheduled for.
         return record.events.some(
             (event) => event.program === program.id && isRecorded(event)
         )
@@ -114,7 +110,7 @@ export const scheduledById = (
     programs: readonly VisitProgram[],
     record: PersonRecord,
     orgUnitId: string
-): ReadonlyMap<string, AddableStage> =>
+) =>
     new Map(
         addableStages(programs, record, orgUnitId).flatMap((stage) =>
             stage.scheduledEvent === undefined

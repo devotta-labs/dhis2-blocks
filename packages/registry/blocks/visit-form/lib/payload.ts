@@ -17,7 +17,7 @@ export interface VisitImportBody {
 export const visitPayload = (parts: {
     enrollments: readonly NewEnrollment[]
     events: readonly TrackerEventPayload[]
-}): VisitImportBody => {
+}) => {
     const enrollments = parts.enrollments.map((e) => e.enrollment)
     return {
         ...(enrollments.length > 0 && { enrollments }),

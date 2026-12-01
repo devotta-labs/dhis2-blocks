@@ -30,10 +30,7 @@ export const useDueAndMissed = ({
     exclude,
     calendar,
     client: given,
-}: Omit<
-    DueAndMissedProps,
-    'children' | 'className' | 'headingLevel'
->): UseDueAndMissed => {
+}: Omit<DueAndMissedProps, 'children' | 'className' | 'headingLevel'>) => {
     const engine = useDataEngine()
     const client = useMemo(
         () =>
@@ -55,7 +52,6 @@ export const useDueAndMissed = ({
     const day = calendar ?? read.data ?? 'gregorian'
     const day0 = today ?? todayIso()
     const unavailableIds = record.unavailable ?? []
-    // Names for the programmes of her open bookings, found with the names unread, and for those unavailable.
     const open = dueItems({
         record,
         schedule,
@@ -71,7 +67,6 @@ export const useDueAndMissed = ({
     const names = useQuery({
         ...dueProgramsQueryOptions(client, programIds),
         enabled: programIds.length > 0,
-        // Lookups are by id, so names of programmes no longer listed are harmless; they keep the list named while the ids change.
         placeholderData: keepPreviousData,
     })
     const items = names.data

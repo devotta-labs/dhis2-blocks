@@ -72,7 +72,6 @@ describe('mergeById', () => {
             },
         ])
         expect(events).toEqual([
-            // The visit's enrolment stays; the moved date wins.
             { ...contact2, scheduledAt: '2026-12-01' },
             booking,
         ])
@@ -102,7 +101,7 @@ describe('mergeById', () => {
     })
 
     it('sends no id twice, a later contribution winning', () => {
-        const moved = (scheduledAt: string): ScheduledEventPayload => ({
+        const moved = (scheduledAt: string) => ({
             ...contact2,
             scheduledAt,
         })

@@ -217,7 +217,6 @@ export const formReducer: (
         case 'collected':
             return { ...state, serverErrors: new Map(), saveError: undefined }
         case 'saved': {
-            // The form is read-only while it saves, so what was sent is what it holds; a host's import is not.
             const sent = action.sent ?? state
             const text = sent.note.text.trim()
             const noteSent = state.note.text === sent.note.text
@@ -244,7 +243,6 @@ export const formReducer: (
                                   yours: true,
                               },
                           ],
-                // The sent note's id is taken: a note typed on since goes as a new one.
                 note: {
                     id: generateUid(),
                     text: noteSent ? '' : state.note.text,

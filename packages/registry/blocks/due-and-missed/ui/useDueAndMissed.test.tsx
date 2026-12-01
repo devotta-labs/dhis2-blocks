@@ -1,12 +1,13 @@
+import { CustomDataProvider } from '@dhis2/app-runtime'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { renderHook } from 'vitest-browser-react'
+import type { z } from 'zod'
 import type { VisitSchedule } from '@/components/visit-schedule'
-import { createDueAndMissedClient, type DataEngineLike } from '../api/client'
 import type { DueAndMissedProps } from '../lib/types'
 import { useDueAndMissed } from './useDueAndMissed'
 
-type Reply = Awaited<ReturnType<DataEngineLike['query']>>[string]
+type Reply = z.infer<ReturnType<typeof z.json>>
 
 const NAMES = {
     programs: [
@@ -48,47 +49,43 @@ const serve = (
     respond: (resource: string) => Reply | Promise<Reply> = (resource) =>
         resource === 'programs' ? NAMES : { calendar: 'gregorian' }
 ) => {
-    const query = vi.fn<DataEngineLike['query']>(async (q) => {
-        const [request] = Object.values(q)
-        return { dueAndMissedResource: await respond(request?.resource ?? '') }
+    const asked: string[] = []
+    const answer = (resource: string) => async () => {
+        asked.push(resource)
+        return respond(resource)
+    }
+    const data = {
+        programs: answer('programs'),
+        'system/info': answer('system/info'),
+    }
+    const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
     })
-    const client = createDueAndMissedClient({ query })
     const wrapper = ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider
-            client={
-                new QueryClient({
-                    defaultOptions: { queries: { retry: false } },
-                })
-            }
-        >
-            {children}
-        </QueryClientProvider>
+        <CustomDataProvider data={data}>
+            <QueryClientProvider client={queryClient}>
+                {children}
+            </QueryClientProvider>
+        </CustomDataProvider>
     )
-    const resources = () =>
-        query.mock.calls.map(([q]) => Object.values(q)[0]?.resource)
-    return { client, wrapper, resources }
+    const resources = () => [...asked]
+    return { wrapper, resources }
 }
 
-const props = (
-    client: ReturnType<typeof serve>['client'],
-    extra: Partial<DueAndMissedProps> = {}
-): DueAndMissedProps => ({
-    record: RECORD,
-    today: '2026-11-18',
-    calendar: 'gregorian',
-    client,
-    ...extra,
-})
+const props = (extra: Partial<DueAndMissedProps> = {}) =>
+    ({
+        record: RECORD,
+        today: '2026-11-18',
+        calendar: 'gregorian',
+        ...extra,
+    }) satisfies DueAndMissedProps
 
 describe('useDueAndMissed', () => {
     it('items come with programme names once read', async () => {
-        const { client, wrapper } = serve()
-        const { result } = await renderHook(
-            () => useDueAndMissed(props(client)),
-            {
-                wrapper,
-            }
-        )
+        const { wrapper } = serve()
+        const { result } = await renderHook(() => useDueAndMissed(props()), {
+            wrapper,
+        })
         await expect.poll(() => result.current.status).toBe('success')
         expect(result.current.items).toMatchObject([
             { eventId: 'e1', programName: 'ANC', label: 'Stage one' },
@@ -96,9 +93,9 @@ describe('useDueAndMissed', () => {
     })
 
     it('while names load, items are listed without them', async () => {
-        const { client, wrapper } = serve(() => new Promise<Reply>(() => {}))
+        const { wrapper } = serve(() => new Promise<Reply>(() => {}))
         const { result } = await renderHook(
-            () => useDueAndMissed(props(client, { schedule: SCHEDULE })),
+            () => useDueAndMissed(props({ schedule: SCHEDULE })),
             { wrapper }
         )
         expect(result.current.status).toBe('pending')
@@ -109,15 +106,12 @@ describe('useDueAndMissed', () => {
     })
 
     it('when names cannot be read, items are still listed', async () => {
-        const { client, wrapper } = serve(() => {
+        const { wrapper } = serve(() => {
             throw new Error('nope')
         })
-        const { result } = await renderHook(
-            () => useDueAndMissed(props(client)),
-            {
-                wrapper,
-            }
-        )
+        const { result } = await renderHook(() => useDueAndMissed(props()), {
+            wrapper,
+        })
         await expect.poll(() => result.current.status).toBe('error')
         expect(result.current.items).toMatchObject([
             { eventId: 'e1', label: 'A booked form' },
@@ -128,15 +122,14 @@ describe('useDueAndMissed', () => {
     it('without calendar it reads system/info, with calendar it does not', async () => {
         const without = serve()
         const a = await renderHook(
-            () =>
-                useDueAndMissed(props(without.client, { calendar: undefined })),
+            () => useDueAndMissed(props({ calendar: undefined })),
             { wrapper: without.wrapper }
         )
         await expect.poll(() => a.result.current.status).toBe('success')
         expect(without.resources()).toContain('system/info')
 
         const given = serve()
-        const b = await renderHook(() => useDueAndMissed(props(given.client)), {
+        const b = await renderHook(() => useDueAndMissed(props()), {
             wrapper: given.wrapper,
         })
         await expect.poll(() => b.result.current.status).toBe('success')
@@ -144,11 +137,11 @@ describe('useDueAndMissed', () => {
     })
 
     it("unavailable lists the record's unavailable programmes with their names", async () => {
-        const { client, wrapper, resources } = serve()
+        const { wrapper, resources } = serve()
         const { result } = await renderHook(
             () =>
                 useDueAndMissed(
-                    props(client, {
+                    props({
                         record: { ...RECORD, unavailable: ['p9'] },
                     })
                 ),
@@ -162,11 +155,11 @@ describe('useDueAndMissed', () => {
     })
 
     it('asks for no names when nothing is due or unavailable', async () => {
-        const { client, wrapper, resources } = serve()
+        const { wrapper, resources } = serve()
         const { result } = await renderHook(
             () =>
                 useDueAndMissed(
-                    props(client, { record: { events: [], enrollments: [] } })
+                    props({ record: { events: [], enrollments: [] } })
                 ),
             { wrapper }
         )
@@ -175,7 +168,7 @@ describe('useDueAndMissed', () => {
     })
 
     it('keeps programme names when an exclusion changes the programmes asked for', async () => {
-        const { client, wrapper } = serve()
+        const { wrapper } = serve()
         const two: DueAndMissedProps['record'] = {
             events: [
                 ...RECORD.events,
@@ -197,7 +190,7 @@ describe('useDueAndMissed', () => {
         const excluded: string[] = []
         const { result, rerender } = await renderHook(
             (exclude?: string[]) =>
-                useDueAndMissed(props(client, { record: two, exclude })),
+                useDueAndMissed(props({ record: two, exclude })),
             { wrapper, initialProps: excluded }
         )
         await expect.poll(() => result.current.status).toBe('success')

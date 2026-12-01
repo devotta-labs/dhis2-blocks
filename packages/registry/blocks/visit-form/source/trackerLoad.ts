@@ -25,7 +25,7 @@ export interface TrackerLoaded {
 export const useTrackerLoad = (
     given: VisitFormClient | undefined,
     { trackedEntityId, orgUnitId }: VisitSubject
-): VisitLoad<TrackerLoaded> => {
+) => {
     const engine = useDataEngine()
     const client = useMemo(
         () =>
@@ -43,7 +43,6 @@ export const useTrackerLoad = (
     const settings = useQuery(visitSettingsQueryOptions(client))
     const programs = useQuery(visitProgramsQueryOptions(client, orgUnitId))
     const record = useQuery(personRecordQueryOptions(client, trackedEntityId))
-    // Only programmes of her tracked entity type can hold her.
     const hers = useMemo(
         () =>
             programs.data?.filter(
@@ -52,7 +51,6 @@ export const useTrackerLoad = (
             ),
         [programs.data, record.data?.trackedEntityType]
     )
-    // The record the visit stands on, and the read it came from: a programme a later read misses keeps its events.
     const [held, setHeld] = useState<{
         read: PersonRecord
         record: PersonRecord
@@ -84,18 +82,19 @@ export const useTrackerLoad = (
                   },
         [settings.data, hers, held]
     )
-    // The visit's programmes the latest read could not read.
     const unread =
         record.data === undefined || hers === undefined
             ? []
             : hers.filter(({ id }) => record.data.unavailable.includes(id))
     const unreadNames = unread.map(({ name }) => name).join(', ')
-    // Only a load that never brought data fails.
     const error = [settings, programs, record].find(
         ({ isLoadingError }) => isLoadingError
     )?.error
     if (error) {
-        return { status: 'failed', message: error.message }
+        return {
+            status: 'failed',
+            message: error.message,
+        } satisfies VisitLoad<TrackerLoaded>
     }
     if (held === undefined && unread.length > 0) {
         return {
@@ -104,10 +103,10 @@ export const useTrackerLoad = (
                 programs: unreadNames,
                 interpolation: { escapeValue: false },
             }),
-        }
+        } satisfies VisitLoad<TrackerLoaded>
     }
     if (loaded === undefined) {
-        return { status: 'loading' }
+        return { status: 'loading' } satisfies VisitLoad<TrackerLoaded>
     }
     return {
         status: 'ready',
@@ -122,5 +121,5 @@ export const useTrackerLoad = (
                       }
                   )
                 : undefined,
-    }
+    } satisfies VisitLoad<TrackerLoaded>
 }

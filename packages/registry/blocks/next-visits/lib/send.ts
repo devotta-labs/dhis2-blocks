@@ -16,7 +16,7 @@ export interface RowEdit {
 }
 
 /** The date the row holds before she edits it. */
-export const heldDate = (row: NextVisitRow): string | undefined => {
+export const heldDate = (row: NextVisitRow) => {
     if (row.kind === 'booked') {
         return row.booking.scheduledAt
     }
@@ -27,13 +27,11 @@ const closing = (row: NextVisitRow, edit?: RowEdit) =>
     row.kind === 'nothingNext' && row.closable && edit?.close === true
 
 /** True when the row sends something she changed: so a dirty row never makes an empty import. */
-export const rowDirty = (row: NextVisitRow, edit?: RowEdit): boolean =>
+export const rowDirty = (row: NextVisitRow, edit?: RowEdit) =>
     closing(row, edit) ||
-    // A date typed before the row became nothing next sends nothing.
     (row.kind !== 'nothingNext' &&
         (edit?.date === null || (!!edit?.date && edit.date !== heldDate(row))))
 
-/** A saved booking whole, since an import replaces an event's fields: at this clinic, with the status and day given. */
 const whole = (
     booking: VisitFormOpenEvent,
     stored: PersonEvent | undefined,
@@ -50,19 +48,28 @@ const whole = (
         scheduledAt: string
         status: ScheduledEventPayload['status']
     }
-): ScheduledEventPayload => ({
-    event: booking.eventId,
-    program: programId,
-    programStage: booking.programStageId,
-    enrollment: enrollmentId,
-    orgUnit: orgUnitId,
-    scheduledAt,
-    status,
-    dataValues: booking.auto ? [] : (stored?.dataValues ?? []),
-})
+) =>
+    ({
+        event: booking.eventId,
+        program: programId,
+        programStage: booking.programStageId,
+        enrollment: enrollmentId,
+        orgUnit: orgUnitId,
+        scheduledAt,
+        status,
+        dataValues: booking.auto ? [] : (stored?.dataValues ?? []),
+    }) satisfies ScheduledEventPayload
 
 const storedEvent = (record: PersonRecord, eventId: string) =>
     record.events.find(({ event }) => event === eventId)
+
+type RowSent =
+    | {
+          ok: true
+          events: ScheduledEventPayload[]
+          enrollments: TrackerEnrollmentPayload[]
+      }
+    | { ok: false }
 
 /** What a row adds to the visit's import, checked in order; `{ ok: false }` holds the save back. */
 export const rowSends = ({
@@ -81,20 +88,14 @@ export const rowSends = ({
     visit: { date: string; orgUnitId: string; record: PersonRecord }
     enrollment: VisitFormEnrollment
     open: readonly VisitFormOpenEvent[]
-}):
-    | {
-          ok: true
-          events: ScheduledEventPayload[]
-          enrollments: TrackerEnrollmentPayload[]
-      }
-    | { ok: false } => {
+}) => {
     const { record, orgUnitId } = visit
     const own = {
         programId,
         enrollmentId: enrollment.enrollmentId,
         orgUnitId,
     }
-    const nothing = { ok: true as const, events: [], enrollments: [] }
+    const nothing = { ok: true, events: [], enrollments: [] } satisfies RowSent
 
     if (row.kind === 'nothingNext') {
         const stored = record.enrollments.find(
@@ -126,7 +127,7 @@ export const rowSends = ({
                         status: 'SKIPPED',
                     })
                 ),
-        }
+        } satisfies RowSent
     }
 
     const date = edit?.date === undefined ? heldDate(row) : edit.date
@@ -138,7 +139,7 @@ export const rowSends = ({
         return nothing
     }
     if (date === null || date <= visit.date) {
-        return { ok: false }
+        return { ok: false } satisfies RowSent
     }
     const booking = row.kind === 'booked' ? row.booking : row.auto
     return {
@@ -153,12 +154,9 @@ export const rowSends = ({
                   })
                 : newEvent(row.step.programStageId, date),
         ],
-    }
+    } satisfies RowSent
 
-    function newEvent(
-        programStage: string,
-        scheduledAt: string
-    ): ScheduledEventPayload {
+    function newEvent(programStage: string, scheduledAt: string) {
         return {
             event: newEventId,
             program: programId,
@@ -169,6 +167,6 @@ export const rowSends = ({
             scheduledAt,
             status: 'SCHEDULE',
             dataValues: [],
-        }
+        } satisfies ScheduledEventPayload
     }
 }

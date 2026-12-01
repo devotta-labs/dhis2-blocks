@@ -1,10 +1,7 @@
-import type { ScheduleProgram, ScheduleStep, VisitSchedule } from './types'
+import type { VisitSchedule } from './types'
 
 /** The step a stage belongs to and its programme, for labels and `lateAfterDays`. */
-export const stepOf = (
-    schedule: VisitSchedule,
-    programStageId: string
-): { program: ScheduleProgram; step: ScheduleStep } | undefined => {
+export const stepOf = (schedule: VisitSchedule, programStageId: string) => {
     for (const program of schedule.programs) {
         const steps =
             program.kind === 'sequence' ? program.steps : [program.step]

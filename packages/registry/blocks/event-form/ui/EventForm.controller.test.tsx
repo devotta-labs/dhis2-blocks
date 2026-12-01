@@ -8,7 +8,7 @@ import {
     childVisitProgram,
     SAVED_VISIT,
 } from '../test/childVisit'
-import { editable, serve } from '../test/serve'
+import { editable, recorded, serve } from '../test/serve'
 import { useEventFormController } from '../hooks/useEventFormController'
 import type { EventFormController } from '../hooks/useEventFormController'
 import { unplacedErrors } from '../lib/importReport'
@@ -18,9 +18,10 @@ import { EventFormActions } from './EventFormActions'
 import { EventFormFields } from './EventFormFields'
 import type { EventFormProps } from './EventForm'
 
+const ANNOUNCER_TURN_MS = 400
+
 const weight = () => page.getByRole('textbox', { name: 'Weight (kg)' })
 
-/** The form with its controller exposed, on a fake server; the host's own button collects. */
 const renderControlled = async (
     props: Partial<EventFormProps> = {},
     served: Partial<Parameters<typeof serve>[0]> = {},
@@ -66,7 +67,6 @@ const renderControlled = async (
 const typeWeight = async (text: string) => {
     await userEvent.click(weight())
     await userEvent.keyboard(text)
-    // Leaving the field commits it.
     await userEvent.click(
         page.getByRole('textbox', { name: 'Temperature (°C)' })
     )
@@ -109,7 +109,6 @@ test('collect shows field errors and returns not ok when a mandatory field is em
     await expect
         .element(page.getByRole('alert').filter({ hasText: 'Required' }))
         .toBeVisible()
-    // The host puts focus: of several forms, only the one it chooses takes it.
     expect(document.activeElement).not.toBe(weight().element())
     controller().focusFirstError()
     await expect.element(weight()).toHaveFocus()
@@ -389,7 +388,6 @@ test('markSaved without a good collect does nothing, and a refused collect forge
     await typeWeight('12')
     controller().markSaved()
     expect(controller().collect()).toMatchObject({ ok: true, changed: true })
-    // A second collect replaces the first; a refused one leaves nothing to mark.
     controller().collect()
     await userEvent.clear(weight())
     await userEvent.click(
@@ -442,20 +440,27 @@ test('under a controller the form shows no Save, Complete or Reopen', async () =
 })
 
 test('markSaved clears dirty, announces nothing and leaves onSaved to the host', async () => {
-    const onDirtyChange = vi.fn()
+    const {
+        callback: onDirtyChange,
+        values: dirtyWith,
+        until: dirty,
+    } = recorded<boolean>()
     const onSaved = vi.fn()
     const { controller } = await renderControlled({
         occurredAt: '2026-11-12',
         onDirtyChange,
         onSaved,
     })
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
     await typeWeight('12')
-    await expect.poll(() => onDirtyChange.mock.calls).toEqual([[true]])
+    await dirty((values) => values.length > 0)
+    expect(dirtyWith).toEqual([true])
     controller().collect()
     controller().markSaved()
-    await expect.poll(() => onDirtyChange.mock.calls).toEqual([[true], [false]])
-    // Past the announcer's turn: it empties the region, then writes what it says.
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    await dirty((values) => values.length > 1)
+    expect(dirtyWith).toEqual([true, false])
+    vi.advanceTimersByTime(ANNOUNCER_TURN_MS)
+    vi.useRealTimers()
     expect(liveRegion().textContent).not.toContain('Saved')
     expect(onSaved).not.toHaveBeenCalled()
     expect(controller().collect()).toMatchObject({ ok: true, changed: false })

@@ -58,9 +58,7 @@ const toError = (cause: unknown, context: string) => {
  * Engine failures (HTTP, network, abort) and schema failures both come back
  * as error results; nothing here throws.
  */
-export const createVisitFormClient = (
-    engine: DataEngineLike
-): VisitFormClient => ({
+export const createVisitFormClient = (engine: DataEngineLike) => ({
     async query<T>(
         request: ResourceRequest,
         schema: ZodType<T>,

@@ -1,10 +1,13 @@
-import type { VisitSchedule } from '@/components/visit-schedule'
+import type {
+    ScheduleProgram,
+    VisitSchedule,
+} from '@/components/visit-schedule'
 import { dueItems } from './items'
 import type { DueEventLike } from './types'
 
 const TODAY = '2026-11-18'
 
-const event = (over: Partial<DueEventLike> = {}): DueEventLike => ({
+const event = (over: Partial<DueEventLike> = {}) => ({
     event: 'e1',
     program: 'p1',
     programStage: 's1',
@@ -22,13 +25,16 @@ const record = (events: DueEventLike[], enrollmentStatus = 'ACTIVE') => ({
     ],
 })
 
-const stepsOf = (labels: Record<string, string>): VisitSchedule => ({
-    programs: Object.entries(labels).map(([programStageId, label]) => ({
-        kind: 'onRequest',
-        programId: 'p1',
-        step: { programStageId, label, lateAfterDays: 14, reason: '' },
-    })),
-})
+const stepsOf = (labels: Record<string, string>) =>
+    ({
+        programs: Object.entries(labels).map<ScheduleProgram>(
+            ([programStageId, label]) => ({
+                kind: 'onRequest',
+                programId: 'p1',
+                step: { programStageId, label, lateAfterDays: 14, reason: '' },
+            })
+        ),
+    }) satisfies VisitSchedule
 
 const SCHEDULE = stepsOf({ s1: 'Check-up' })
 

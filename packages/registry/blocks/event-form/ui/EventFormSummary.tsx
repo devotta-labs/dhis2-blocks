@@ -2,7 +2,6 @@ import i18n from '@dhis2/d2-i18n'
 import type { ReactNode } from 'react'
 import { cn } from '@/components/dhis2/ui/cn'
 import { formatDhis2Value } from '@/components/dhis2-value-display'
-import type { ValueMeta } from '@/components/dhis2-value-display'
 import type { Field, ValueSettings } from '@/components/dhis2-value-types'
 import type { FormField as StageField } from '../lib/metadata'
 import { useEventFormContext } from './context'
@@ -10,10 +9,9 @@ import { fieldModel } from './FormField'
 
 const FILE_TYPES = new Set(['FILE_RESOURCE', 'IMAGE'])
 
-/** An option set this small prints as a box per option; a longer one as a line to write on. */
 const MAX_BOXES = 6
 
-const metaOf = ({ valueType, options }: Field): ValueMeta => ({
+const metaOf = ({ valueType, options }: Field) => ({
     valueType,
     optionSet: options && {
         options: options.map(({ code, name }) => ({ code, displayName: name })),
@@ -54,11 +52,10 @@ const Boxes = ({ names }: { names: readonly string[] }) => (
     </ul>
 )
 
-/** Room to write one field's answer: a box per choice for a short choice, else ruled lines. */
 const blankAnswer = (
     { valueType, options }: Field,
     hiddenOptions: ReadonlySet<string> | undefined
-): ReactNode => {
+) => {
     if (options !== undefined) {
         const shown = options.filter(({ code }) => !hiddenOptions?.has(code))
         return shown.length <= MAX_BOXES ? (
@@ -85,13 +82,12 @@ const blankAnswer = (
     }
 }
 
-/** One answer as text: a stored name where the form knows one, a file's name, else the value as its type reads. */
 const recordedAnswer = (
     field: StageField,
     value: string,
     valueName: string | undefined,
     settings: ValueSettings
-): string => {
+) => {
     if (FILE_TYPES.has(field.field.valueType)) {
         return valueName ?? i18n.t('File attached')
     }
@@ -122,7 +118,7 @@ export const EventFormSummary = ({
     const Heading = `h${headingLevel}` as const
     const hidden = rules.outcome?.hidden
 
-    const dateRow = ((): Row | undefined => {
+    const dateRow = (() => {
         if (hostDate || (!blank && !state.eventDate)) {
             return undefined
         }
@@ -142,7 +138,7 @@ export const EventFormSummary = ({
     })()
 
     const sections = form.sections.flatMap((section) => {
-        const rows = section.fieldIds.flatMap((fieldId): Row[] => {
+        const rows = section.fieldIds.flatMap((fieldId) => {
             const field = form.fields.get(fieldId)
             if (field === undefined || hidden?.has(fieldId)) {
                 return []
@@ -203,7 +199,6 @@ export const EventFormSummary = ({
                     {i18n.t('Nothing recorded')}
                 </p>
             ) : null}
-            {/* Spaced by margins, so a host may show it with any display. */}
             {dateRow === undefined ? null : (
                 <div className="mt-4 first:mt-0">{list([dateRow])}</div>
             )}

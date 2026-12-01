@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nextVisit } from './nextVisit'
-import type { ScheduleEvent, ScheduleFacts, ScheduleProgram } from './types'
+import type { ScheduleFacts, ScheduleProgram } from './types'
 import {
     BIRTH,
     CHECKUP,
@@ -24,7 +24,7 @@ import {
     PNC_2,
     PNC_3,
     PREGNANCY,
-} from './__tests__/kestrava'
+} from './test/kestrava'
 
 const program = (id: string) => {
     const found = KESTRAVA.programs.find((p) => p.programId === id)
@@ -40,7 +40,7 @@ const event = (
     day: string,
     status = 'COMPLETED',
     values?: Record<string, string>
-): ScheduleEvent => ({
+) => ({
     event: `ev${++n}`,
     programStage: stage,
     status,
@@ -52,16 +52,12 @@ const event = (
           }))
         : undefined,
 })
-const skipped = (stage: string): ScheduleEvent => ({
+const skipped = (stage: string) => ({
     event: `ev${++n}`,
     programStage: stage,
     status: 'SKIPPED',
 })
-const form = (
-    stage: string,
-    day: string,
-    values?: Record<string, string>
-): ScheduleFacts['forms'][number] => ({
+const form = (stage: string, day: string, values?: Record<string, string>) => ({
     eventId: `fm${++n}`,
     programStageId: stage,
     occurredAt: stored(day),

@@ -7,7 +7,6 @@ import type { EventFormOutlineState } from '../lib/outline'
 import type { EventFormProps } from '../ui/EventForm'
 import type { FormRules } from './useFormRules'
 
-/** Without an outcome the rules failed, and the form is read-only: nothing is hidden, flagged or left to enter. */
 const NO_RULES = {
     hidden: new Map(),
     messages: new Map(),
@@ -24,7 +23,7 @@ export const useOutline = (
     form: StageForm,
     { status, outcome }: FormRules,
     { entered, summary }: FormState
-): EventFormOutlineState => {
+) => {
     const values = outcome?.effective ?? entered
     const outline = outlineOf({
         formId,
@@ -33,7 +32,6 @@ export const useOutline = (
         values,
         validation: summary,
     })
-    // Read through a ref, so a host passing new functions on every render is not called again.
     const callbacks = useRef({ onOutlineChange, onValuesChange })
     useEffect(() => {
         callbacks.current = { onOutlineChange, onValuesChange }

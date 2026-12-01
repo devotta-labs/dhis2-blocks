@@ -12,7 +12,7 @@ const program: VisitProgram = {
     stages: [],
     attributes: [],
 }
-const attribute = (id: string): VisitProgram['attributes'][number] => ({
+const attribute = (id: string) => ({
     id,
     name: id,
     valueType: 'TEXT',

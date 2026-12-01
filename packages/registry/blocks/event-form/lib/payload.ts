@@ -55,7 +55,7 @@ export interface TrackerPayload {
 }
 
 /** The status an event is sent with: a scheduled one is recorded now, so active. */
-export const sentStatus = (status: RuleEventStatus): RuleEventStatus =>
+export const sentStatus = (status: RuleEventStatus) =>
     status === 'SCHEDULE' || status === 'OVERDUE' ? 'ACTIVE' : status
 
 /**

@@ -3,9 +3,11 @@ import type { FieldSpec, FormSpec } from './labData'
 /** What a field may add to its name and type: whether it is required, and the reopened visit's stored value. */
 type Extra = Pick<FieldSpec, 'compulsory' | 'saved'>
 
-const as =
-    (valueType: string) =>
-    (name: string, extra?: Extra): FieldSpec => ({ name, valueType, ...extra })
+const as = (valueType: string) => (name: string, extra?: Extra) => ({
+    name,
+    valueType,
+    ...extra,
+})
 
 export const text = as('TEXT')
 export const longText = as('LONG_TEXT')
@@ -23,7 +25,7 @@ export const choice = (
     name: string,
     options: readonly string[],
     extra?: Extra
-): FieldSpec => ({ name, valueType: 'TEXT', options, ...extra })
+) => ({ name, valueType: 'TEXT', options, ...extra })
 
 export const BLOOD_GROUP = ['A', 'B', 'AB', 'O']
 export const RHESUS = ['Positive', 'Negative']

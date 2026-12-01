@@ -15,12 +15,11 @@ type Json = z.infer<ReturnType<typeof z.json>>
 export const sendVisit = async (
     mutate: (body: VisitImportBody) => Promise<Json>,
     body: VisitImportBody
-): Promise<VisitSent> => {
+) => {
     try {
         const report = reportIn(json.parse(await mutate(body)))
         return report?.status === 'ERROR' ? { ok: false, report } : { ok: true }
     } catch (error) {
-        // A refused import is an error whose details are the import report.
         const report =
             error instanceof Error && 'details' in error
                 ? reportIn(json.parse(error.details))

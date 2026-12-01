@@ -2,12 +2,7 @@ import type { Dhis2Calendar } from '@/components/dhis2-value-display'
 import { addDaysIso } from '@/components/dhis2-value-types'
 import { generateUid } from '@/components/event-form'
 import type { TrackerEventPayload } from '@/components/event-form'
-import type {
-    PersonRecord,
-    VisitAttribute,
-    VisitProgram,
-    VisitStage,
-} from '../api/types'
+import type { PersonRecord, VisitProgram, VisitStage } from '../api/types'
 
 interface EnrollmentPayload {
     enrollment: string
@@ -52,7 +47,7 @@ export interface NewEnrollment {
 export const missingAttributes = (
     program: VisitProgram,
     record: PersonRecord
-): VisitAttribute[] =>
+) =>
     program.attributes.filter(
         ({ id, mandatory, generated }) =>
             mandatory &&
@@ -60,14 +55,11 @@ export const missingAttributes = (
             !record.attributes.some((a) => a.attribute === id && a.value !== '')
     )
 
-// DHIS2 refuses the whole import for an event in a stage the user cannot write.
 const generates = (stage: VisitStage) =>
     stage.autoGenerateEvent && stage.canWrite
 
 /** An id for each event the programme schedules on enrolment, by stage id: made once, when the enrolment joins the visit. */
-export const scheduledEventIds = (
-    program: VisitProgram
-): Record<string, string> =>
+export const scheduledEventIds = (program: VisitProgram) =>
     Object.fromEntries(
         program.stages.filter(generates).map(({ id }) => [id, generateUid()])
     )
@@ -98,7 +90,7 @@ export const newEnrollment = ({
     enrollmentId?: string
     /** The ids made for its scheduled events, by stage id (`scheduledEventIds`); a new one for a stage without. */
     eventIds?: Readonly<Record<string, string>>
-}): NewEnrollment => {
+}) => {
     const enrollment: EnrollmentPayload = {
         enrollment: enrollmentId,
         trackedEntity,
@@ -113,20 +105,23 @@ export const newEnrollment = ({
     }
     const scheduled = program.stages
         .filter((s) => generates(s) && !recordedStageIds.includes(s.id))
-        .map((s): ScheduledEventPayload => ({
-            event: eventIds[s.id] ?? generateUid(),
-            program: program.id,
-            programStage: s.id,
-            enrollment: enrollment.enrollment,
-            trackedEntity,
-            orgUnit,
-            status: 'SCHEDULE',
-            scheduledAt: addDaysIso(
-                s.generatedByEnrollmentDate ? enrolledAt : occurredAt,
-                s.minDaysFromStart,
-                calendar
-            ),
-            dataValues: [],
-        }))
-    return { enrollment, scheduled }
+        .map(
+            (s) =>
+                ({
+                    event: eventIds[s.id] ?? generateUid(),
+                    program: program.id,
+                    programStage: s.id,
+                    enrollment: enrollment.enrollment,
+                    trackedEntity,
+                    orgUnit,
+                    status: 'SCHEDULE',
+                    scheduledAt: addDaysIso(
+                        s.generatedByEnrollmentDate ? enrolledAt : occurredAt,
+                        s.minDaysFromStart,
+                        calendar
+                    ),
+                    dataValues: [],
+                }) satisfies ScheduledEventPayload
+        )
+    return { enrollment, scheduled } satisfies NewEnrollment
 }

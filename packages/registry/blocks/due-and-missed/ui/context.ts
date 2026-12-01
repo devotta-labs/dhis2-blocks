@@ -13,7 +13,7 @@ export interface DueAndMissedContextValue extends UseDueAndMissed {
 export const DueAndMissedContext =
     createContext<DueAndMissedContextValue | null>(null)
 
-export const useDueAndMissedContext = (): DueAndMissedContextValue => {
+export const useDueAndMissedContext = () => {
     const value = useContext(DueAndMissedContext)
     if (value === null) {
         throw new Error('Place this inside <DueAndMissed>.')
@@ -24,7 +24,7 @@ export const useDueAndMissedContext = (): DueAndMissedContextValue => {
 export const DueItemContext = createContext<DueItem | null>(null)
 
 /** The item of the list row an action is placed in. */
-export const useDueItem = (): DueItem => {
+export const useDueItem = () => {
     const item = useContext(DueItemContext)
     if (item === null) {
         throw new Error('useDueItem is used inside the list action.')

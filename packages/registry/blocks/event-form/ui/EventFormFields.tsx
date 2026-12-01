@@ -184,7 +184,6 @@ export const EventFormFields = () => {
                 }
                 return (
                     <FieldSet key={section.id}>
-                        {/* A heading to jump to, which also names the group. */}
                         <FieldLegend
                             id={sectionAnchorId(formId, section.id)}
                             tabIndex={-1}

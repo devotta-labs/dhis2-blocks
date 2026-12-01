@@ -36,7 +36,6 @@ export type LabAction =
       }
     | { type: 'clearCallbacks' }
 
-/** Settings that only change the network or the layout, so what was typed stays. */
 const IN_PLACE: ReadonlySet<string> = new Set<keyof LabSettings>([
     'network',
     'outline',
@@ -45,7 +44,7 @@ const IN_PLACE: ReadonlySet<string> = new Set<keyof LabSettings>([
     'sections',
 ])
 
-const restarted = (state: LabState): LabState => ({
+const restarted = (state: LabState) => ({
     ...state,
     date: todayIso(),
     run: state.run + 1,
@@ -55,7 +54,7 @@ const restarted = (state: LabState): LabState => ({
 /** The linked preset (`?preset=`), else the first preset. */
 export const initialLabState = ({
     preset: linkedPreset,
-}: { preset?: string } = {}): LabState => {
+}: { preset?: string } = {}) => {
     const preset =
         PRESETS.find((each) => each.name === linkedPreset) ?? PRESETS[0]
     return {
@@ -68,9 +67,8 @@ export const initialLabState = ({
     }
 }
 
-export const labReducer = (state: LabState, action: LabAction): LabState => {
+export const labReducer = (state: LabState, action: LabAction) => {
     switch (action.type) {
-        // A preset sets the visit and the network; the view stays as the person chose it.
         case 'pickPreset': {
             const { source, width, outline, look, sections } = state.settings
             return restarted({

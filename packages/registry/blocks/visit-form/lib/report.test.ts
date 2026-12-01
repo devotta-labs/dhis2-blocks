@@ -120,7 +120,6 @@ describe('placeRefusal', () => {
             ])
         )
         expect(keys).toEqual(['ev000000001'])
-        // The part gets only what no field owns.
         expect(partGot).toEqual([['Enrolment refused']])
         expect(lines).toEqual([])
     })

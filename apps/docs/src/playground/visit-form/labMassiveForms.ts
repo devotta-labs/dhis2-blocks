@@ -18,8 +18,6 @@ import {
     yesNo,
 } from './labForms'
 
-// The stages of the massive visit: big forms, each in several sections, named as their paper forms are, with the code.
-
 export const BOOKING: FormSpec = {
     programme: 'Antenatal care',
     stage: 'ANC booking (MCH-001A)',

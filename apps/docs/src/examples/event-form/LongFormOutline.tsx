@@ -20,7 +20,6 @@ const LongFormOutline = () => (
         className="max-w-4xl"
     >
         <div className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
-            {/* The page lays the outline out: here it stays in view beside the fields. */}
             <EventFormOutline className="md:sticky md:top-4 md:self-start" />
             <div className="flex min-w-0 flex-col gap-6">
                 <EventFormFields />

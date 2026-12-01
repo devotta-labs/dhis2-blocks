@@ -1,7 +1,7 @@
 import type { PersonEvent } from '../api/types'
 import { hasVisitOn, visitOf } from './visit'
 
-const event = (over: Partial<PersonEvent>): PersonEvent => ({
+const event = (over: Partial<PersonEvent>) => ({
     event: 'ev000000001',
     program: 'prog0000001',
     programStage: 'stage000001',

@@ -19,32 +19,18 @@ import { INCIDENT } from '../lib/trackerEntry'
 import type { NewCare, TrackerEntry } from '../lib/trackerEntry'
 import { useTrackerLoad } from './trackerLoad'
 import type { TrackerLoaded } from './trackerLoad'
-import type {
-    VisitAdded,
-    VisitAsk,
-    VisitAskProblem,
-    VisitEntry,
-    VisitLoad,
-    VisitSaveRequest,
-    VisitSaveResult,
-    VisitSession,
-    VisitSource,
-    VisitSubject,
-} from './types'
+import type { VisitSession, VisitSource, VisitSubject } from './types'
 
 export type { TrackerLoaded } from './trackerLoad'
 
-// Labels and DHIS2's texts are shown as written, not HTML-escaped.
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
-/** The problems of `<programme id>/<field id>` keys: the programme's ask and its field. */
-const problemsOf = (problems: ReadonlyMap<string, string>): VisitAskProblem[] =>
+const problemsOf = (problems: ReadonlyMap<string, string>) =>
     [...problems.keys()].map((id) => {
         const slash = id.indexOf('/')
         return { askId: id.slice(0, slash), fieldId: id.slice(slash + 1) }
     })
 
-/** The id an addable stage is offered under. */
 const offeredId = ({ program, stage, scheduledEvent }: AddableStage) =>
     scheduledEvent?.event ?? `${program.id}/${stage.id}`
 
@@ -54,11 +40,11 @@ const offeredId = ({ program, stage, scheduledEvent }: AddableStage) =>
  */
 export const createTrackerVisitSource = (
     options: { client?: VisitFormClient } = {}
-): VisitSource<TrackerLoaded> => {
-    const useLoad = (subject: VisitSubject): VisitLoad<TrackerLoaded> =>
+) => {
+    const useLoad = (subject: VisitSubject) =>
         useTrackerLoad(options.client, subject)
 
-    const useSession = (
+    const useSession: VisitSource<TrackerLoaded>['useSession'] = (
         {
             trackedEntityId,
             orgUnitId,
@@ -67,7 +53,7 @@ export const createTrackerVisitSource = (
             offerStage,
         }: VisitSubject,
         loaded: TrackerLoaded
-    ): VisitSession => {
+    ) => {
         const { settings, programs, record } = loaded
         const engine = useDataEngine()
         const queryClient = useQueryClient()
@@ -78,7 +64,6 @@ export const createTrackerVisitSource = (
             new Map()
         )
         const [attempted, setAttempted] = useState(false)
-        // What DHIS2 refused about a new enrolment's asked fields, by `<programme id>/<field id>`.
         const [careRefusals, setCareRefusals] = useState<
             ReadonlyMap<string, string>
         >(new Map())
@@ -131,7 +116,7 @@ export const createTrackerVisitSource = (
             return stage === undefined ? undefined : addOffered(stage)
         }
 
-        const addScheduled = (eventId: string): VisitAdded | undefined => {
+        const addScheduled = (eventId: string) => {
             const shown = entries.find((entry) => entry.eventId === eventId)
             const stage = scheduledById(programs, record, orgUnitId).get(
                 eventId
@@ -146,12 +131,11 @@ export const createTrackerVisitSource = (
             return undefined
         }
 
-        const addStage = (programStageId: string): VisitAdded | undefined => {
+        const addStage = (programStageId: string) => {
             const shown = entries.find(
                 (entry) => entry.stage.id === programStageId
             )
             if (shown !== undefined && !shown.stage.repeatable) {
-                // The menu does not list a stage on the page, so `offerStage` is asked here.
                 if (
                     offerStage?.({
                         programId: shown.program.id,
@@ -205,8 +189,7 @@ export const createTrackerVisitSource = (
             }
         }
 
-        // The first form of a programme she is not in asks for what starting her care needs.
-        const asks = useMemo((): VisitAsk[] => {
+        const asks = useMemo(() => {
             const errors = new Map([
                 ...(attempted ? newCareProblems(newCare) : []),
                 ...careRefusals,
@@ -241,7 +224,8 @@ export const createTrackerVisitSource = (
                             id: program.id,
                             entryKeys,
                             caption: i18n.t('Starts care in {{program}}', {
-                                ...AS_IS,
+                                nsSeparator: '::',
+                                interpolation: AS_IS,
                                 program: program.name,
                             }),
                             fields: [
@@ -266,7 +250,7 @@ export const createTrackerVisitSource = (
         }, [entries, newCare, attempted, careRefusals])
 
         const shown = useMemo(
-            (): VisitEntry[] =>
+            () =>
                 entries.map(
                     ({
                         key,
@@ -344,9 +328,7 @@ export const createTrackerVisitSource = (
             ]
         )
 
-        const save = async (
-            request: VisitSaveRequest
-        ): Promise<VisitSaveResult> => {
+        const save: VisitSession['save'] = async (request) => {
             const toSend = request.forms.flatMap(({ key, event }) => {
                 const entry = entries.find((each) => each.key === key)
                 return entry === undefined ? [] : [{ entry, event }]
@@ -404,14 +386,12 @@ export const createTrackerVisitSource = (
                 void queryClient.invalidateQueries({
                     queryKey: ['visit-form', 'person', trackedEntityId],
                 })
-                // Each sent form is held on the day it was sent with.
                 const sentDays = new Map(
                     toSend.map(({ entry, event }) => [
                         entry.key,
                         event.occurredAt.slice(0, 10),
                     ])
                 )
-                // Her new enrolments are held now: their forms belong to them, and nothing more is asked.
                 const enrolled = new Map(
                     enrolling.map(({ program, enrollmentId }) => [
                         program.id,
@@ -519,5 +499,6 @@ export const createTrackerVisitSource = (
         }
     }
 
-    return { useLoad, useSession }
+    const source: VisitSource<TrackerLoaded> = { useLoad, useSession }
+    return source
 }

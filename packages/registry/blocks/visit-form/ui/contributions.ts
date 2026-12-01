@@ -9,11 +9,6 @@ import {
 } from 'react'
 import type { ImportReport } from '@/components/event-form'
 import type { VisitContributed } from '../lib/merge'
-import type {
-    VisitFormEnrollments,
-    VisitFormEvents,
-    VisitFormVisit,
-} from '../lib/reads'
 import { useVisitFormContext } from './context'
 
 export type {
@@ -40,11 +35,7 @@ export interface VisitFormContribution {
 }
 
 /** `set` with `key` in it or not. */
-export const toggled = (
-    set: ReadonlySet<string>,
-    key: string,
-    on: boolean
-): ReadonlySet<string> => {
+export const toggled = (set: ReadonlySet<string>, key: string, on: boolean) => {
     if (set.has(key) === on) {
         return set
     }
@@ -104,7 +95,7 @@ const NO_READS =
     "This visit's source gives nothing to read: its session has no reads"
 
 /** Per programme, the enrolment the visit uses: the one she is in, or the one it is starting, its id already made. */
-export const useVisitFormEnrollments = (): VisitFormEnrollments => {
+export const useVisitFormEnrollments = () => {
     const { reads } = useVisitFormContext()
     if (reads === undefined) {
         throw new Error(NO_READS)
@@ -113,7 +104,7 @@ export const useVisitFormEnrollments = (): VisitFormEnrollments => {
 }
 
 /** Per programme, what the save leaves scheduled: her open scheduled events no form fills, and a new enrolment's own. */
-export const useVisitFormEvents = (): VisitFormEvents => {
+export const useVisitFormEvents = () => {
     const { reads } = useVisitFormContext()
     if (reads === undefined) {
         throw new Error(NO_READS)
@@ -122,7 +113,7 @@ export const useVisitFormEvents = (): VisitFormEvents => {
 }
 
 /** The visit: its date, clinic, settings, the record it stands on and the forms on the page. */
-export const useVisitFormVisit = (): VisitFormVisit => {
+export const useVisitFormVisit = () => {
     const { reads } = useVisitFormContext()
     if (reads === undefined) {
         throw new Error(NO_READS)
@@ -138,10 +129,10 @@ export interface VisitFormValueStore {
     subscribe(listener: () => void): () => void
 }
 
-export const createValueStore = (): VisitFormValueStore => {
+export const createValueStore = () => {
     const held = new Map<string, Readonly<Record<string, string>>>()
     const listeners = new Set<() => void>()
-    return {
+    const store: VisitFormValueStore = {
         get: (eventId, dataElementId) => held.get(eventId)?.[dataElementId],
         set: (eventId, values) => {
             if (values === undefined) {
@@ -160,6 +151,7 @@ export const createValueStore = (): VisitFormValueStore => {
             }
         },
     }
+    return store
 }
 
 /** Apart from the visit's context, so a part reading one value does not re-render with the visit. */
@@ -168,10 +160,7 @@ export const VisitFormValuesContext = createContext<VisitFormValueStore | null>(
 )
 
 /** A form's committed value of one data element, re-rendering only when that value changes. */
-export const useVisitFormValue = (
-    eventId: string,
-    dataElementId: string
-): string | undefined => {
+export const useVisitFormValue = (eventId: string, dataElementId: string) => {
     const store = useContext(VisitFormValuesContext)
     if (!store) {
         throw new Error('Visit form parts must be rendered inside VisitForm')

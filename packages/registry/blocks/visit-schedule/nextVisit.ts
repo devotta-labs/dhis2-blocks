@@ -13,7 +13,6 @@ const OPEN = new Set(['SCHEDULE', 'OVERDUE'])
 const day = (value?: string) => (value && storedDay(value)) || ''
 const latest = (days: string[]) => days.sort().at(-1) || undefined
 
-/** The days of her recorded events and the forms on the page in a stage; a form without a date counts as ''. */
 const recordedDays = (facts: ScheduleFacts, stage: string) => [
     ...facts.events
         .filter(
@@ -51,7 +50,7 @@ const sequence = (
     steps: SequenceStep[],
     passed: 'skip' | 'catchUp',
     facts: ScheduleFacts
-): NextVisit => {
+) => {
     const reached = (stage: string) =>
         recordedDays(facts, stage).length > 0 ||
         facts.events.some(
@@ -69,12 +68,17 @@ const sequence = (
         const step = steps[i]
         const base = facts.visitDate && anchorDay(step.anchor, facts)
         if (!base) {
-            return { kind: 'waiting', step }
+            return { kind: 'waiting', step } satisfies NextVisit
         }
         const date = addToIsoDay(base, step.after, facts.calendar)
         if (passed === 'skip') {
             if (date > facts.visitDate) {
-                return { kind: 'suggested', step, date, reason: step.reason }
+                return {
+                    kind: 'suggested',
+                    step,
+                    date,
+                    reason: step.reason,
+                } satisfies NextVisit
             }
             continue
         }
@@ -92,12 +96,12 @@ const sequence = (
             step,
             date: [date, gap, tomorrow(facts)].sort().at(-1) ?? date,
             reason: step.reason,
-        }
+        } satisfies NextVisit
     }
-    return { kind: 'nothingNext' }
+    return { kind: 'nothingNext' } satisfies NextVisit
 }
 
-const repeat = (step: RepeatStep, facts: ScheduleFacts): NextVisit => {
+const repeat = (step: RepeatStep, facts: ScheduleFacts) => {
     const stage = step.programStageId
     const form = facts.forms.filter((f) => f.programStageId === stage).at(-1)
     const counted = form
@@ -129,7 +133,7 @@ const repeat = (step: RepeatStep, facts: ScheduleFacts): NextVisit => {
               })()
             : timing
     if (!facts.visitDate || !base || !chosen) {
-        return { kind: 'waiting', step }
+        return { kind: 'waiting', step } satisfies NextVisit
     }
     const date = addToIsoDay(base, chosen.after, facts.calendar)
     return {
@@ -137,20 +141,17 @@ const repeat = (step: RepeatStep, facts: ScheduleFacts): NextVisit => {
         step,
         date: date > facts.visitDate ? date : tomorrow(facts),
         reason: chosen.reason,
-    }
+    } satisfies NextVisit
 }
 
 /** What Next visits suggests for one programme, from her record and the forms on the page. */
-export const nextVisit = (
-    program: ScheduleProgram,
-    facts: ScheduleFacts
-): NextVisit => {
+export const nextVisit = (program: ScheduleProgram, facts: ScheduleFacts) => {
     switch (program.kind) {
         case 'sequence':
             return sequence(program.steps, program.passed, facts)
         case 'repeat':
             return repeat(program.step, facts)
         case 'onRequest':
-            return { kind: 'onRequest', step: program.step }
+            return { kind: 'onRequest', step: program.step } satisfies NextVisit
     }
 }

@@ -7,7 +7,7 @@ import type { DueItem } from '../lib/types'
 import { lateText } from '../lib/words'
 import { DueItemContext, useDueAndMissedContext } from './context'
 
-const AS_IS = { interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 export const DUE_TONE = {
     late: 'bg-dhis2-warning-fill text-dhis2-warning-strong',
@@ -24,7 +24,9 @@ const Status = ({ item }: { item: DueItem }) => {
         case 'late':
             return (
                 <>
-                    <span>{i18n.t('Due {{date}}', { date, ...AS_IS })}</span>
+                    <span>
+                        {i18n.t('Due {{date}}', { date, interpolation: AS_IS })}
+                    </span>
                     <Badge className={DUE_TONE.late}>{late}</Badge>
                 </>
             )
@@ -38,13 +40,17 @@ const Status = ({ item }: { item: DueItem }) => {
                         {i18n.t('due {{date}}, {{late}}', {
                             date,
                             late,
-                            ...AS_IS,
+                            interpolation: AS_IS,
                         })}
                     </span>
                 </>
             )
         case 'upcoming':
-            return <span>{i18n.t('Due {{date}}', { date, ...AS_IS })}</span>
+            return (
+                <span>
+                    {i18n.t('Due {{date}}', { date, interpolation: AS_IS })}
+                </span>
+            )
     }
 }
 

@@ -45,7 +45,7 @@ export const rowOf = ({
     enrollment: VisitFormEnrollment
     record: PersonRecord
     offerClose: boolean
-}): NextVisitRow | undefined => {
+}) => {
     if (result.kind === 'nothingNext') {
         const stages = new Map(program.stages.map((s) => [s.id, s.canWrite]))
         const orgUnit = record.enrollments.find(
@@ -60,10 +60,9 @@ export const rowOf = ({
                 open.every(
                     (b) => b.auto || stages.get(b.programStageId) === true
                 ),
-        }
+        } satisfies NextVisitRow
     }
     const { step } = result
-    // DHIS2 refuses the whole import for an event in a stage the user cannot write.
     if (
         !program.stages.some((s) => s.id === step.programStageId && s.canWrite)
     ) {
@@ -76,10 +75,15 @@ export const rowOf = ({
     if (booking) {
         const reason =
             result.kind === 'waiting' ? undefined : stepReason(result)
-        return { kind: 'booked', step, booking, ...(reason && { reason }) }
+        return {
+            kind: 'booked',
+            step,
+            booking,
+            ...(reason && { reason }),
+        } satisfies NextVisitRow
     }
     const auto = inStage[0]
-    return auto ? { ...result, auto } : result
+    return auto ? ({ ...result, auto } satisfies NextVisitRow) : result
 }
 
 const stepReason = (

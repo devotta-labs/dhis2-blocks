@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { parseDhis2Calendar } from '@/components/dhis2-value-display'
-import type { Dhis2Calendar } from '@/components/dhis2-value-display'
 
 /** A programme's name and its stages' names, by id. */
 export interface DueProgramNames {
@@ -23,7 +22,7 @@ export const ProgramNamesResponseSchema = z
         ),
     })
     .transform(
-        ({ programs }): ReadonlyMap<string, DueProgramNames> =>
+        ({ programs }) =>
             new Map(
                 programs.map((program) => [
                     program.id,
@@ -42,4 +41,4 @@ export const ProgramNamesResponseSchema = z
 
 export const CalendarResponseSchema = z
     .object({ calendar: z.string().nullish() })
-    .transform((info): Dhis2Calendar => parseDhis2Calendar(info.calendar))
+    .transform((info) => parseDhis2Calendar(info.calendar))

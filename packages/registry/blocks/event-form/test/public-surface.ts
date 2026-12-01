@@ -86,10 +86,7 @@ export const longForm = (props: EventFormProps) =>
         createElement(EventFormActions)
     )
 /** A form whose fields show on screen and whose summary prints, blank for a paper copy. */
-export const printableForm = (
-    props: EventFormProps,
-    blank: boolean
-) =>
+export const printableForm = (props: EventFormProps, blank: boolean) =>
     createElement(
         EventForm,
         props,

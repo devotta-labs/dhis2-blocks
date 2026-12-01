@@ -54,7 +54,7 @@ export interface LabRecords {
 }
 
 /** The records an example's server holds, fresh for each run, so what one run saves is gone in the next. */
-export const labRecords = (visit: LabVisit): LabRecords => ({
+export const labRecords = (visit: LabVisit) => ({
     events: new Map(visit.events.map((event) => [event.event, event])),
     enrollments: new Map(
         visit.enrollments.map((enrollment) => [
@@ -64,7 +64,6 @@ export const labRecords = (visit: LabVisit): LabRecords => ({
     ),
 })
 
-/** The import as the visit sends it, checked for what the lab reads; the rest is kept as sent. */
 const payloadSchema = z.object({
     enrollments: z
         .array(
@@ -103,7 +102,6 @@ const payloadSchema = z.object({
 
 type Payload = z.infer<typeof payloadSchema>
 
-/** What DHIS2 answers a refused import with `atomicMode=ALL`: HTTP 409, the report in the error's details. */
 const refused = (
     errorReports: ReadonlyArray<{
         errorCode: string
@@ -121,7 +119,6 @@ const refused = (
         },
     })
 
-/** The refusal of the `refused` example: the second field of the first form, as DHIS2 refuses a value. */
 const refusal = (visit: LabVisit, payload: Payload) => {
     const sent =
         payload.events.find(
@@ -141,7 +138,6 @@ const refusal = (visit: LabVisit, payload: Payload) => {
     ])
 }
 
-/** Stores the import: own fields replaced as sent, values merged into the held ones, a `null` value deleting it. */
 const save = (records: LabRecords, payload: Payload) => {
     const stats = { created: 0, updated: 0 }
     const count = (isNew: boolean) => {
@@ -184,7 +180,6 @@ const save = (records: LabRecords, payload: Payload) => {
     }
 }
 
-/** The program a `program.id:eq:<id>` filter asks for. */
 const programFilter = (params: LabRequest['params']) =>
     /program\.id:eq:(\w+)/.exec(String(params?.filter ?? ''))?.[1]
 
@@ -199,7 +194,6 @@ export const answer = (visit: LabVisit, records: LabRecords) => {
     return (request: LabRequest, type: RequestType = 'read') => {
         const { params } = request
         switch (request.resource) {
-            // Without an id the clinic's programmes; with one, a programme's forms and its rules' names.
             case 'programs': {
                 if (request.id === undefined) {
                     const atClinic = String(params?.filter ?? '').includes(
@@ -247,7 +241,6 @@ export const answer = (visit: LabVisit, records: LabRecords) => {
                 }
                 return event
             }
-            // One enrolment with its events, for the rules; without an id, those listed.
             case 'tracker/enrollments': {
                 const withEvents = (enrollment: LabEnrollment) => ({
                     ...enrollment,
@@ -296,7 +289,6 @@ export const answer = (visit: LabVisit, records: LabRecords) => {
             }
             case 'constants':
                 return { constants: [] }
-            // For the rules, the user's roles and groups; for the forms, the authority to reopen.
             case 'me':
                 return { authorities: [], userRoles: [], userGroups: [] }
             case 'organisationUnits': {

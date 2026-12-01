@@ -40,7 +40,6 @@ export const careEnrollment = (
         trackedEntity: visit.trackedEntity,
         orgUnit: visit.orgUnit,
         enrolledAt: visit.date,
-        // Without an incident date shown, the visit date is the incident date.
         occurredAt:
             program.displayIncidentDate && incident ? incident : visit.date,
         attributes,

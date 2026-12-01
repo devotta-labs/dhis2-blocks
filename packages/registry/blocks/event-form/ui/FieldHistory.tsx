@@ -14,10 +14,8 @@ export type EventFormHistory = Readonly<
     Record<string, ReadonlyArray<{ occurredAt: string; value: string }>>
 >
 
-// Field labels are text, not HTML.
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
-// shortcut: a drawn polyline, no axes or tooltip; the list beside it is the readable form.
 const Sparkline = ({ values }: { values: readonly number[] }) => {
     const min = Math.min(...values)
     const span = Math.max(...values) - min || 1
@@ -68,7 +66,6 @@ export const FieldHistory = ({
         optionSet: options && { options },
     }
     const { calendar } = settings
-    // Option codes are categories, so only a plain number is plotted.
     const numbers =
         options === undefined &&
         /^(NUMBER|INTEGER|PERCENTAGE|UNIT_INTERVAL)/.test(field.valueType)
@@ -82,7 +79,8 @@ export const FieldHistory = ({
                         variant="ghost"
                         size="icon-sm"
                         aria-label={i18n.t('Earlier values for {{label}}', {
-                            ...AS_IS,
+                            nsSeparator: '::',
+                            interpolation: AS_IS,
                             label,
                         })}
                     />
@@ -101,7 +99,11 @@ export const FieldHistory = ({
             </PopoverTrigger>
             <PopoverContent align="start" className="w-72">
                 <PopoverTitle>
-                    {i18n.t('Earlier values: {{label}}', { ...AS_IS, label })}
+                    {i18n.t('Earlier values: {{label}}', {
+                        nsSeparator: '::',
+                        interpolation: AS_IS,
+                        label,
+                    })}
                 </PopoverTitle>
                 {numbers.length >= 2 && numbers.every(Number.isFinite) ? (
                     <Sparkline values={[...numbers].reverse()} />

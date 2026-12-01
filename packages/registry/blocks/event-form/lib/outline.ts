@@ -47,7 +47,7 @@ export const outlineOf = ({
     outcome: Pick<RuleOutcome, 'hidden' | 'messages' | 'required'>
     values: Values
     validation?: Validation
-}): EventFormOutlineState => {
+}) => {
     const blocking = new Map<string, number>()
     for (const { fieldId } of validation?.invalid ?? []) {
         const section =
@@ -72,7 +72,6 @@ export const outlineOf = ({
                 id,
                 name,
                 anchorId: sectionAnchorId(formId, id),
-                // A section with no fields shown has no heading to jump to.
                 hidden: shown.length === 0,
                 empty: fieldIds.length === 0,
                 warnings: count('warning'),

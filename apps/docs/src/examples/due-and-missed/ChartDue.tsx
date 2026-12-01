@@ -17,11 +17,6 @@ import {
 } from '@/components/visit-form'
 import type { VisitSchedule } from '@/components/visit-schedule'
 
-/**
- * What is due and missed for a woman in the WHO RMNCH Tracker of the DHIS2 Sierra Leone demo database, read from her
- * record, as a chart shows it, with a link to start each. The schedule names two antenatal care stages and says how
- * late each may be before it counts as missed. Replace the ids with ones from your own instance.
- */
 const RMNCH = 'WSGAb5XwJ3Y'
 
 const schedule: VisitSchedule = {

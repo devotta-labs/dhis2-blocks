@@ -8,7 +8,7 @@ import {
     FP_VISIT,
     KESTRAVA,
     PREGNANCY,
-} from './__tests__/kestrava'
+} from './test/kestrava'
 
 describe('stepOf', () => {
     it('finds a sequence step and its programme', () => {

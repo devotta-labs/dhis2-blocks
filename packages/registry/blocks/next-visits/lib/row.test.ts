@@ -24,33 +24,35 @@ const stage = (id: string, canWrite = true) => ({
     generatedByEnrollmentDate: false,
     canWrite,
 })
-const program = (writable = true): VisitProgram => ({
-    id: 'prog0000001',
-    name: 'Pregnancy care',
-    trackedEntityType: 'tet00000001',
-    onlyEnrollOnce: false,
-    displayIncidentDate: false,
-    canEnroll: true,
-    stages: [stage('stageA00001', writable), stage('stageB00001', false)],
-    attributes: [],
-})
-const record = (orgUnit: string | null = 'clinic00001'): PersonRecord => ({
-    trackedEntity: 'person00001',
-    trackedEntityType: 'tet00000001',
-    attributes: [],
-    enrollments: [
-        {
-            enrollment: 'enrol000001',
-            program: 'prog0000001',
-            orgUnit: orgUnit ?? undefined,
-            status: 'ACTIVE',
-            enrolledAt: '2026-01-01',
-        },
-    ],
-    events: [],
-    unavailable: [],
-    truncated: [],
-})
+const program = (writable = true) =>
+    ({
+        id: 'prog0000001',
+        name: 'Pregnancy care',
+        trackedEntityType: 'tet00000001',
+        onlyEnrollOnce: false,
+        displayIncidentDate: false,
+        canEnroll: true,
+        stages: [stage('stageA00001', writable), stage('stageB00001', false)],
+        attributes: [],
+    }) satisfies VisitProgram
+const record = (orgUnit: string | null = 'clinic00001') =>
+    ({
+        trackedEntity: 'person00001',
+        trackedEntityType: 'tet00000001',
+        attributes: [],
+        enrollments: [
+            {
+                enrollment: 'enrol000001',
+                program: 'prog0000001',
+                orgUnit: orgUnit ?? undefined,
+                status: 'ACTIVE',
+                enrolledAt: '2026-01-01',
+            },
+        ],
+        events: [],
+        unavailable: [],
+        truncated: [],
+    }) satisfies PersonRecord
 const enrollment = {
     enrollmentId: 'enrol000001',
     starting: false,

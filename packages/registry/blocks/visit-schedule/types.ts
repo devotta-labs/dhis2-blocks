@@ -11,9 +11,7 @@ export interface ScheduleDuration {
 export type ScheduleAnchor =
     | { from: 'enrollmentDate' }
     | { from: 'incidentDate' }
-    /** A date attribute of the person, such as date of birth. */
     | { from: 'attribute'; attributeId: string }
-    /** Her latest recorded event in this stage in the same enrolment, by its date: postnatal checks from Birth. */
     | { from: 'event'; programStageId: string }
 
 export interface ScheduleTiming {
@@ -24,9 +22,7 @@ export interface ScheduleTiming {
 
 interface ScheduleStepBase {
     programStageId: string
-    /** What the booking is, in both blocks: "ANC contact 5", "9-month vaccines (MR 1)", "Check-up follow-up". */
     label: string
-    /** A booking is missed once its date is more than this many days past. Default 0. */
     lateAfterDays?: number
 }
 
@@ -67,9 +63,7 @@ export type ScheduleProgram =
           /** With nothing next, offer to close the enrolment. */
           offerClose?: boolean
       }
-    /** One step that books itself again at every visit: family planning resupply. */
     | { programId: string; kind: 'repeat'; step: RepeatStep }
-    /** One step booked only when she asks: a check-up follow-up. */
     | { programId: string; kind: 'onRequest'; step: OnRequestStep }
 
 export interface VisitSchedule {

@@ -15,7 +15,6 @@ const summary = () => {
     return found
 }
 
-/** Each row of the summary as its label and its answer, as text. */
 const rows = () =>
     [...summary().querySelectorAll('dl > div')].map((row) => [
         row.querySelector('dt')?.textContent,
@@ -24,7 +23,6 @@ const rows = () =>
 const labels = () => rows().map(([label]) => label)
 const headings = () =>
     [...summary().querySelectorAll('h2')].map((heading) => heading.textContent)
-/** The names beside the boxes of one field's answer. */
 const boxes = (label: string) =>
     [...summary().querySelectorAll('dl > div')]
         .filter((row) => row.querySelector('dt')?.textContent === label)
@@ -119,7 +117,6 @@ describe('as a record', () => {
 })
 
 describe('blank', () => {
-    // A fever: the malaria test is required, and "Not done" is no longer an option.
     const FEVER_VISIT = {
         ...SAVED_VISIT,
         dataValues: SAVED_VISIT.dataValues.map((value) =>
@@ -144,7 +141,6 @@ describe('blank', () => {
             'Malaria test Required',
             'Outcome',
         ])
-        // The rules hide the follow-up section for a child sent home.
         expect(labels()).not.toContain('Follow-up date')
         expect(headings()).toEqual(['Measurements', 'Patient', 'Assessment'])
         const text = summary().textContent ?? ''

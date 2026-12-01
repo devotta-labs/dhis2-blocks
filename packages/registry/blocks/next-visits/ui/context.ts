@@ -12,7 +12,7 @@ export const NextVisitsContext = createContext<NextVisitsContextValue | null>(
     null
 )
 
-export const useNextVisitsContext = (): NextVisitsContextValue => {
+export const useNextVisitsContext = () => {
     const value = useContext(NextVisitsContext)
     if (value === null) {
         throw new Error('Place this inside <NextVisits>.')

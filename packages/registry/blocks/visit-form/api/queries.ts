@@ -6,25 +6,21 @@ import {
     ProgramsResponseSchema,
     SettingsResponseSchema,
 } from './schemas'
-import type { PersonRecord, VisitProgram } from './types'
+import type { PersonRecord } from './types'
 
 const PROGRAM_FIELDS =
     'id,displayName,trackedEntityType[id],onlyEnrollOnce,displayIncidentDate,access[data[write]],programStages[id,displayName,sortOrder,repeatable,autoGenerateEvent,minDaysFromStart,generatedByEnrollmentDate,access[data[write]]],programTrackedEntityAttributes[mandatory,searchable,trackedEntityAttribute[id,displayName,valueType,unique,generated,optionSet[id,options[code,displayName]]]]'
 
 const NOTE_FIELDS = 'notes[note,value,storedAt,storedBy,createdBy]'
 
-// Since 2.41 a person read without a programme holds only her type's attributes; her enrolments hold the rest.
-// The dates and notes are what a timeline of her shows.
 const PERSON_FIELDS = `trackedEntity,trackedEntityType,attributes[attribute,value],enrollments[enrollment,program,orgUnit,status,enrolledAt,occurredAt,completedAt,updatedAt,attributes[attribute,value],${NOTE_FIELDS}]`
 
-// The visit form reads up to the data values; a timeline of her and her observations read the rest.
 const EVENT_FIELDS = `event,status,program,programStage,enrollment,orgUnit,occurredAt,scheduledAt,completedBy,createdAt,updatedAt,dataValues[dataElement,value],${NOTE_FIELDS}`
 
-/** Metadata changes rarely; the person's record is read fresh each visit. */
 const PROGRAMS_STALE_TIME = 3 * 60 * 60_000
 
-// shortcut: one page per programme, no paging loop; past this many events in a programme only the newest are kept, and the programme is named in `truncated`; upgrade when one needs them all.
 const EVENTS_CAP = 1000
+const EVENTS_CAP_AND_ONE_TO_SEE_MORE = EVENTS_CAP + 1
 
 export const visitProgramsQueryOptions = (
     client: VisitFormClient,
@@ -32,7 +28,7 @@ export const visitProgramsQueryOptions = (
 ) =>
     queryOptions({
         queryKey: ['visit-form', 'programs', orgUnitId],
-        queryFn: async ({ signal }): Promise<VisitProgram[]> =>
+        queryFn: async ({ signal }) =>
             (
                 await client.query(
                     {
@@ -82,7 +78,7 @@ export const personRecordQueryOptions = (
 ) =>
     queryOptions({
         queryKey: ['visit-form', 'person', trackedEntityId],
-        queryFn: async ({ signal }): Promise<PersonRecord> => {
+        queryFn: async ({ signal }) => {
             const person = (
                 await client.query(
                     {
@@ -97,7 +93,6 @@ export const personRecordQueryOptions = (
             const programs = [
                 ...new Set(person.enrollments.map(({ program }) => program)),
             ]
-            // One programme that cannot be read leaves the others.
             const eventLists = await Promise.allSettled(
                 programs.map((program) =>
                     client.query(
@@ -107,11 +102,9 @@ export const personRecordQueryOptions = (
                                 trackedEntity: trackedEntityId,
                                 program,
                                 fields: EVENT_FIELDS,
-                                // The page keeps the newest when she has more than it holds.
                                 order: 'occurredAt:desc',
                                 page: 1,
-                                // One more than kept tells whether any were left out.
-                                pageSize: EVENTS_CAP + 1,
+                                pageSize: EVENTS_CAP_AND_ONE_TO_SEE_MORE,
                             },
                         },
                         eventsResponseSchema(program),

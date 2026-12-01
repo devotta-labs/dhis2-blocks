@@ -112,8 +112,7 @@ const Ready = <Loaded,>({
 }
 
 const Root = (props: VisitFormProps) => {
-    // Read when the visit opens, so a source made inline does not swap hooks under it.
-    const [source] = useState(
+    const [sourceAtOpen] = useState(
         () => props.source ?? createTrackerVisitSource({ client: props.client })
     )
     const subject: VisitSubject = {
@@ -123,7 +122,7 @@ const Root = (props: VisitFormProps) => {
         addEventId: props.addEventId,
         offerStage: props.offerStage,
     }
-    const load = source.useLoad(subject)
+    const load = sourceAtOpen.useLoad(subject)
     if (load.status === 'failed') {
         return (
             <ErrorAlert title={i18n.t('The visit could not be loaded')}>
@@ -143,7 +142,7 @@ const Root = (props: VisitFormProps) => {
             )}
             <Ready
                 props={props}
-                source={source}
+                source={sourceAtOpen}
                 subject={subject}
                 loaded={load.loaded}
             />
@@ -156,6 +155,5 @@ const Root = (props: VisitFormProps) => {
  * one tracker import, which also starts her care in a programme she is not in.
  */
 export const VisitForm = (props: VisitFormProps) => (
-    // A visit per person and clinic: another starts afresh.
     <Root key={`${props.trackedEntityId}/${props.orgUnitId}`} {...props} />
 )

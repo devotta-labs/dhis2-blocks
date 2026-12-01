@@ -5,8 +5,7 @@ import { useVisitFormContext } from './context'
 
 const DATE = { valueType: 'DATE' }
 
-// The date is text, not HTML.
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 /** The visit's date, which new forms take; a saved form keeps its own. In print, the date as text. */
 export const VisitFormDate = () => {
@@ -38,7 +37,8 @@ export const VisitFormDate = () => {
             </div>
             <p className="m-0 hidden text-sm print:block">
                 {i18n.t('Visit date: {{date}}', {
-                    ...AS_IS,
+                    nsSeparator: '::',
+                    interpolation: AS_IS,
                     date: formatted,
                 })}
             </p>

@@ -22,7 +22,6 @@ export const NextVisits = ({
     children,
     className,
 }: NextVisitsProps) => {
-    // Throws outside VisitForm, as its parts do.
     useVisitFormVisit()
     const [headingId, setHeadingId] = useState<string>()
     return (

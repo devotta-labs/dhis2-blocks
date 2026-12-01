@@ -112,7 +112,7 @@ export interface VisitFormValue {
 
 export const VisitFormContext = createContext<VisitFormValue | null>(null)
 
-export const useVisitFormContext = (): VisitFormValue => {
+export const useVisitFormContext = () => {
     const context = useContext(VisitFormContext)
     if (!context) {
         throw new Error('Visit form parts must be rendered inside VisitForm')

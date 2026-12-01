@@ -31,11 +31,10 @@ export const outlineForms = ({
     entries: readonly VisitEntry[]
     outlines: ReadonlyMap<string, EventFormOutlineState>
     unfolded: ReadonlySet<string>
-}): OutlineForm[] =>
+}) =>
     entries.map((entry) => {
         const sections = outlines.get(entry.key)?.sections ?? []
         const isUnfolded = unfolded.has(entry.key)
-        // A folded form's sections are not on the page to jump to.
         const named = isUnfolded
             ? sections.filter(({ name }) => name !== undefined)
             : []
@@ -44,25 +43,17 @@ export const outlineForms = ({
             titleId: `${formId}-${entry.key}-title`,
             unfolded: isUnfolded,
             shown: named.filter(({ hidden }) => !hidden),
-            // A section with no fields at all is hidden too, but by no rule.
             hidden: named.filter(({ hidden, empty }) => hidden && !empty),
             sections,
         }
     })
 
 /** The places to jump to: each form's heading and each shown section, plus the host's. */
-export const placeCount = (forms: readonly OutlineForm[], host = 0): number =>
+export const placeCount = (forms: readonly OutlineForm[], host = 0) =>
     forms.reduce((total, { shown }) => total + 1 + shown.length, host)
 
 /** A form's counts as one: the sums of its sections'. */
-export const formCounts = ({
-    sections,
-}: Pick<OutlineForm, 'sections'>): {
-    warnings: number
-    errors: number
-    missing: number
-    blocking: number
-} =>
+export const formCounts = ({ sections }: Pick<OutlineForm, 'sections'>) =>
     sections.reduce(
         (total, section) => ({
             warnings: total.warnings + section.warnings,
@@ -80,7 +71,7 @@ export const formCounts = ({
 export const currentForm = (
     forms: readonly OutlineForm[],
     current: string | undefined
-): string | undefined =>
+) =>
     (
         forms.find(
             ({ titleId, shown }) =>
@@ -90,10 +81,7 @@ export const currentForm = (
     )?.entry.key
 
 /** The first place with something to fix after a held-back attempt (when any section blocks), else with required fields left. */
-export const nextPlace = (
-    forms: readonly OutlineForm[],
-    held: boolean
-): { form: OutlineForm; section: EventFormOutlineSection } | undefined => {
+export const nextPlace = (forms: readonly OutlineForm[], held: boolean) => {
     const want =
         held &&
         forms.some((form) => form.sections.some(({ blocking }) => blocking > 0))

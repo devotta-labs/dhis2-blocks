@@ -7,8 +7,7 @@ import {
 import { useEventFormContext } from './context'
 import { OutlineLink, outlineBadges } from './OutlineLink'
 
-// Stage and section names are text, not HTML.
-const AS_IS = { interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 /**
  * The form's named sections as links to their headings, marking the one in view, each with what is left in it, and
@@ -19,10 +18,8 @@ export const EventFormOutline = ({ className }: { className?: string }) => {
     const named = outline.sections.filter(({ name }) => name !== undefined)
     const shown = named.filter(({ hidden }) => !hidden)
     const current = useCurrentAnchor(shown.map(({ anchorId }) => anchorId))
-    // A section with no fields at all is hidden too, but by no rule.
     const hiddenByRules = named.filter(({ hidden, empty }) => hidden && !empty)
 
-    // Before the form's own move to the next field, as a part's effects run before the form's.
     useHeadingFocusMovesOn(named.map(({ anchorId }) => anchorId))
 
     if (named.length === 0) {
@@ -31,7 +28,7 @@ export const EventFormOutline = ({ className }: { className?: string }) => {
     return (
         <nav
             aria-label={i18n.t('Sections of {{stage}}', {
-                ...AS_IS,
+                interpolation: AS_IS,
                 stage: form.name,
             })}
             className={cn('flex min-w-0 flex-col gap-2 text-sm', className)}
@@ -52,7 +49,7 @@ export const EventFormOutline = ({ className }: { className?: string }) => {
             {hiddenByRules.length === 0 ? null : (
                 <p className="m-0 ps-3 text-dhis2-muted-foreground [overflow-wrap:anywhere]">
                     {i18n.t('{{sections}} hidden by rules', {
-                        ...AS_IS,
+                        interpolation: AS_IS,
                         sections: hiddenByRules
                             .map(({ name }) => name)
                             .join(', '),

@@ -11,10 +11,9 @@ const byId = <T extends object>(
     own: readonly T[],
     added: readonly T[],
     id: (each: T) => string
-): T[] => {
+) => {
     const held = new Map(own.map((each) => [id(each), each]))
     for (const each of added) {
-        // Shallow: a field the part sends, `dataValues` included, replaces the visit's; one it leaves undefined does not.
         // SAFETY: the entries of a `T` with the undefined ones left out are a partial `T`, which is spread over a whole one.
         const sent = Object.fromEntries(
             Object.entries(each).filter(([, value]) => value !== undefined)
@@ -31,7 +30,7 @@ const byId = <T extends object>(
 export const mergeById = (
     visit: VisitImportBody,
     parts: readonly VisitContributed[]
-): VisitImportBody => {
+) => {
     const enrollments = byId(
         visit.enrollments ?? [],
         parts.flatMap((part) => part.enrollments ?? []),

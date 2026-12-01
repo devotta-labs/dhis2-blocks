@@ -34,7 +34,6 @@ describe('the outline in forced colours', () => {
     it('outlines the focused link', async () => {
         await open()
         const patient = page.getByRole('link', { name: 'Patient' }).element()
-        // From the first link, on by the keyboard.
         page.getByRole('link', { name: 'Measurements 1 left' })
             .element()
             // SAFETY: a link is an HTML element.

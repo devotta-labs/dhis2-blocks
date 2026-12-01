@@ -19,7 +19,6 @@ export type EventFormCollected =
           /** What a completed event would be asked about; empty unless `collect` was given `'COMPLETED'`. */
           warnings: string[]
       }
-    /** A form nothing can be entered in: a locked event, or a stage the user cannot write. It has nothing to send. */
     | {
           ok: true
           eventId: string
@@ -61,13 +60,12 @@ interface Slot {
     current?: EventFormController
 }
 
-// The form a controller is bound to, by the controller, so the controller stays a plain object of four methods.
 const slots = new WeakMap<EventFormController, Slot>()
 
 const UNBOUND = { ok: false, reason: 'unbound' } as const
 
 /** A stable controller to pass to `EventForm`; calls on it do nothing until the form is mounted. */
-export const useEventFormController = (): EventFormController =>
+export const useEventFormController = () =>
     useMemo(() => {
         const slot: Slot = {}
         const controller: EventFormController = {
@@ -130,8 +128,6 @@ export const useBoundController = (
         rulesNow,
     }: Parts
 ) => {
-    // What `collect` last returned, as it was, which `markSaved` takes as saved: edits made while the import is in
-    // flight are not in it, so they stay unsaved.
     const sent = useRef<Sent | undefined>(undefined)
     const bound: EventFormController = {
         collect: (status) => {
@@ -164,7 +160,6 @@ export const useBoundController = (
                 ok: true,
                 eventId: current.eventId,
                 event,
-                // Complete on a saved form changes only its status.
                 changed:
                     !inDhis2.current ||
                     isDirty(current) ||

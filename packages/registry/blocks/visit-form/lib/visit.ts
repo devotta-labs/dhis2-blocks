@@ -5,7 +5,7 @@ export const visitOf = (
     events: readonly PersonEvent[],
     orgUnitId: string,
     date: string
-): PersonEvent[] =>
+) =>
     events.filter(
         (event) =>
             event.orgUnit === orgUnitId &&
@@ -16,4 +16,4 @@ export const hasVisitOn = (
     events: readonly PersonEvent[],
     orgUnitId: string,
     date: string
-): boolean => visitOf(events, orgUnitId, date).length > 0
+) => visitOf(events, orgUnitId, date).length > 0

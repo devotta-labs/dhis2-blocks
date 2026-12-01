@@ -9,7 +9,7 @@ export const visitRecord = (
     held: PersonRecord | undefined,
     fresh: PersonRecord,
     offered: readonly string[]
-): PersonRecord | undefined => {
+) => {
     if (!offered.some((program) => fresh.unavailable.includes(program))) {
         return fresh
     }

@@ -141,7 +141,6 @@ export const EventFormActions = () => {
             announce(i18n.t('Still saving…'))
         }
     }, [stillSaving])
-    // A host that collects saves the event and renders its own buttons.
     if (hostSaves) {
         return null
     }

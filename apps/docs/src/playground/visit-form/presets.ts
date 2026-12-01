@@ -17,7 +17,7 @@ export interface Preset {
     settings: LabSettings
 }
 
-const preset = (group: string, example: Example, folded?: boolean): Preset => ({
+const preset = (group: string, example: Example, folded?: boolean) => ({
     group,
     name: EXAMPLES[example].title,
     folded,

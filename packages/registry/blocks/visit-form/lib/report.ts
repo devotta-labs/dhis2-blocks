@@ -8,11 +8,10 @@ export interface SplitReport {
     rest: ImportReport
 }
 
-/** The report with only the errors `keep` takes. */
 const reportOf = (
     report: ImportReport,
     keep: (error: ErrorReport) => boolean
-): ImportReport => ({
+) => ({
     ...report,
     validationReport: {
         ...report.validationReport,
@@ -24,7 +23,7 @@ const reportOf = (
 export const splitReport = (
     report: ImportReport,
     eventIds: readonly string[]
-): SplitReport => ({
+) => ({
     byEvent: new Map(
         eventIds.map((id) => [id, reportOf(report, ({ uid }) => uid === id)])
     ),
@@ -44,7 +43,7 @@ export const placePartErrors = (
         ids: ReadonlySet<string>
         placeReport(report: ImportReport): void
     }[]
-): ImportReport => {
+) => {
     for (const { ids, placeReport } of parts) {
         placeReport(
             reportOf(report, ({ uid }) => uid !== undefined && ids.has(uid))
@@ -121,7 +120,6 @@ export const placeRefusal = (
         enrolments: Parameters<typeof placeEnrollmentErrors>[1]
     }
 ) => {
-    // A field she can fix comes first: a part that sent the same enrolment gets only what no field owns.
     const onCare = placeEnrollmentErrors(
         report.validationReport.errorReports,
         enrolments
@@ -136,7 +134,6 @@ export const placeRefusal = (
     )
     const keys: string[] = []
     const owned = new Set(forms.map(({ eventId }) => eventId))
-    // A scheduled event of a new enrolment has no form: its errors are the visit's to say.
     const unowned = [...split.byEvent]
         .filter(([id]) => !owned.has(id))
         .flatMap(([, own]) => own.validationReport.errorReports)

@@ -89,7 +89,6 @@ export interface ExampleSpec {
     offered?: readonly FormSpec[]
 }
 
-/** The stages the clinic offers in every example, so the add menu always has something. */
 const OFFERED: readonly FormSpec[] = [
     CHECK_UP,
     LAB_RESULTS,
@@ -100,7 +99,6 @@ const OFFERED: readonly FormSpec[] = [
 
 const CLINIC_FORMS = [CHECK_UP, VACCINE, LAB_RESULTS]
 
-/** The offered stages named as their paper forms are, with the code. */
 const CODES = new Map([
     ['Check-up', 'ANC contact (MCH-002)'],
     ['Lab results', 'ANC laboratory request (MCH-003L)'],
@@ -150,10 +148,8 @@ export const CLINIC = 'labClinic01'
 export const PERSON_NAME = 'Amina Diallo'
 export const CLINIC_NAME = 'Kaliyo Health Centre'
 export const PERSON_TYPE = 'labTypePrsn'
-/** The mandatory attribute she has no value for, asked when a form starts her care. */
 const PHONE = 'labAttPhone'
 
-/** An 11-character DHIS2-style uid: a tag, then indexes, zero-padded, three digits each but the last, which fills the rest. */
 const uid = (tag: string, ...indexes: number[]) =>
     tag +
     indexes
@@ -167,7 +163,6 @@ const uid = (tag: string, ...indexes: number[]) =>
         )
         .join('')
 
-/** An option's code: its name in upper snake case, `+` read as PLUS. */
 const codeOf = (name: string) =>
     name
         .replaceAll('+', ' plus ')
@@ -248,7 +243,6 @@ export interface LabVisit {
     refuse: boolean
 }
 
-/** One action of a rule, as DHIS2 answers it. */
 interface RuleAction {
     programRuleActionType: 'HIDEFIELD' | 'SHOWWARNING'
     dataElement: { id: string }
@@ -256,7 +250,6 @@ interface RuleAction {
     displayContent?: string
 }
 
-/** The stage's rules and the variables they read, from its spec's warning and hiding. */
 const rulesOf = (
     stageAt: number,
     stageId: string,
@@ -303,7 +296,6 @@ const rulesOf = (
             above === undefined ? [] : [`#{${field.id}} > ${above}`],
             below === undefined ? [] : [`#{${field.id}} < ${below}`],
         ].flat()
-        // An empty number reads as zero, so the rule asks for a value first.
         const condition = `d2:hasValue('${field.id}') && (${bounds.join(' || ')})`
         rules.push(
             rule(1, `Check ${field.name}`, condition, {
@@ -329,17 +321,13 @@ const rulesOf = (
     return { rules, variables: read.map(variable) }
 }
 
-const stageOf = (
-    stageAt: number,
-    programId: string,
-    spec: FormSpec
-): LabStage => {
+const stageOf = (stageAt: number, programId: string, spec: FormSpec) => {
     const id = uid('labStg', stageAt)
     let fieldAt = 0
     const sections = spec.sections.map((section) => ({
         name: section.name,
         fields: section.fields.map(
-            ({ name, valueType, compulsory, options, saved }): LabField => {
+            ({ name, valueType, compulsory, options, saved }) => {
                 fieldAt++
                 return {
                     id: uid('labD', stageAt, fieldAt),
@@ -383,11 +371,10 @@ const stageOf = (
 }
 
 /** An example's programmes, stages and her records, made from its form specs and the stages the clinic offers. */
-export const labVisit = (example: Example, today = todayIso()): LabVisit => {
+export const labVisit = (example: Example, today = todayIso()) => {
     const spec: ExampleSpec = EXAMPLES[example]
     const key = ({ programme, stage }: { programme: string; stage: string }) =>
         `${programme}/${stage}`
-    // A form on the page wins over the offered stage of the same name.
     const specs = [
         ...new Map(
             [...spec.forms, ...(spec.offered ?? OFFERED)]
@@ -398,7 +385,7 @@ export const labVisit = (example: Example, today = todayIso()): LabVisit => {
     const names = [...new Set(specs.map(({ programme }) => programme))]
     const enrolledAt = `${Number(today.slice(0, 4)) - 1}-01-15T00:00:00.000`
     let stageAt = 0
-    const programs = names.map((name, at): LabProgram => {
+    const programs = names.map((name, at) => {
         const id = uid('labPrg', at + 1)
         const own = specs.filter(({ programme }) => programme === name)
         const enrolled = own.every(({ enrolled }) => enrolled !== false)
@@ -428,7 +415,7 @@ export const labVisit = (example: Example, today = todayIso()): LabVisit => {
     if (first === undefined) {
         throw new Error(`The ${example} example has no forms`)
     }
-    const saved = placed.flatMap(({ program, stage }, at): LabEvent[] =>
+    const saved = placed.flatMap(({ program, stage }, at) =>
         stage.spec.saved
             ? [
                   {
@@ -512,7 +499,6 @@ export const programJson = ({
     programType: 'WITH_REGISTRATION',
     trackedEntityType: { id: PERSON_TYPE },
     access,
-    // Starting her care asks for the incident date and the phone she has not given.
     ...(enrollmentId === undefined && { displayIncidentDate: true }),
     programTrackedEntityAttributes:
         enrollmentId === undefined
@@ -536,7 +522,6 @@ export const programJson = ({
         ...(stage.spec.repeatable && { repeatable: true }),
         access,
         programStageDataElements: stage.fields.map((field) => ({
-            // DHIS2 leaves out a boolean that is false.
             ...(field.compulsory && { compulsory: true }),
             dataElement: {
                 id: field.id,
@@ -558,7 +543,7 @@ export const memoryForms = (visit: LabVisit) => {
     const programs = new Map(
         visit.programs.map((program) => [program.id, program])
     )
-    const formOf = (programStageId: string): MemoryForm | undefined => {
+    const formOf = (programStageId: string) => {
         const stage = visit.stages.get(programStageId)
         const program = stage && programs.get(stage.programId)
         if (stage === undefined || program === undefined) return undefined
@@ -574,10 +559,9 @@ export const memoryForms = (visit: LabVisit) => {
             }),
         }
     }
-    const forms = visit.placed.flatMap((programStageId) => {
+    const forms = visit.placed.flatMap<MemoryForm>((programStageId) => {
         const form = formOf(programStageId)
         if (form === undefined) return []
-        // Today's stored event of the stage, if she has one.
         const stored = visit.events.find(
             (event) =>
                 event.programStage === programStageId &&

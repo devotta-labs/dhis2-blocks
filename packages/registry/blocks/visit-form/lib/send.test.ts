@@ -1,5 +1,7 @@
+import { openDhis2TestServer } from '../../../test/dhis2-server.test-utils'
 import type { NewEnrollment } from './enrollment'
 import { visitPayload } from './payload'
+import type { VisitImportBody } from './payload'
 import { sendVisit } from './send'
 
 const enrolment: NewEnrollment = {
@@ -39,21 +41,37 @@ const refused = {
     },
 }
 
+const serveImports = async (answer: () => Response) => {
+    const bodies: unknown[] = []
+    const { engine } = await openDhis2TestServer(async (url, request) => {
+        if (!url.pathname.endsWith('/tracker') || request.method !== 'POST') {
+            return undefined
+        }
+        const chunks: Buffer[] = []
+        for await (const chunk of request) {
+            chunks.push(Buffer.from(chunk))
+        }
+        bodies.push(JSON.parse(Buffer.concat(chunks).toString()))
+        return answer()
+    })
+    const mutate = (data: VisitImportBody) =>
+        engine.mutate({ resource: 'tracker', type: 'create', data })
+    return { mutate, bodies }
+}
+
 describe('sendVisit', () => {
     it('sends one import', async () => {
-        const mutate = vi.fn().mockResolvedValue(OK)
+        const { mutate, bodies } = await serveImports(() => Response.json(OK))
         expect(await sendVisit(mutate, visitPayload(parts))).toEqual({
             ok: true,
         })
-        expect(mutate).toHaveBeenCalledExactlyOnceWith(visitPayload(parts))
+        expect(bodies).toEqual([visitPayload(parts)])
     })
 
     it('gives the report of a refused import', async () => {
-        const mutate = vi
-            .fn()
-            .mockRejectedValueOnce(
-                Object.assign(new Error('Conflict'), { details: refused })
-            )
+        const { mutate } = await serveImports(() =>
+            Response.json(refused, { status: 409 })
+        )
         expect(await sendVisit(mutate, visitPayload(parts))).toMatchObject({
             ok: false,
             report: refused,
@@ -61,7 +79,9 @@ describe('sendVisit', () => {
     })
 
     it('reads a refusal answered as a response', async () => {
-        const mutate = vi.fn().mockResolvedValueOnce({ response: refused })
+        const { mutate } = await serveImports(() =>
+            Response.json({ response: refused })
+        )
         expect(await sendVisit(mutate, visitPayload(parts))).toMatchObject({
             ok: false,
             report: refused,
@@ -69,10 +89,15 @@ describe('sendVisit', () => {
     })
 
     it('gives the reason when there is no report', async () => {
-        const mutate = vi.fn().mockRejectedValue(new Error('Offline'))
+        const { mutate } = await serveImports(() =>
+            Response.json(
+                { httpStatusCode: 503, message: 'Offline' },
+                { status: 503 }
+            )
+        )
         expect(await sendVisit(mutate, visitPayload(parts))).toEqual({
             ok: false,
-            reason: 'Offline',
+            reason: 'An unknown error occurred - Service Unavailable (503)',
         })
     })
 })

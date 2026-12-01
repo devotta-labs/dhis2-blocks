@@ -36,7 +36,6 @@ const said = ({ kind, text }: RuleMessage) => {
  */
 export const EventFormFeedback = () => {
     const { rules, state, hostSaves } = useEventFormContext()
-    // Standalone, `EventFormActions` says it; a form refused only for another's errors has none to say.
     const refused = hostSaves
         ? [state.saveError?.reason, ...(state.saveError?.errors ?? [])].filter(
               (line) => line !== undefined

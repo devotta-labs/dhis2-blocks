@@ -3,7 +3,6 @@ import { useDueAndMissedContext } from './context'
 
 export const DueAndMissedEmpty = () => {
     const { items, status } = useDueAndMissedContext()
-    // Until the names are read the list is already there, so only a settled empty list says so.
     if (items.length > 0 || status === 'pending') {
         return null
     }

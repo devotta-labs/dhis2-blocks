@@ -3,20 +3,16 @@ import {
     useVisitFormValue,
     useVisitFormVisit,
 } from '@/components/visit-form'
-import type {
-    ScheduleFacts,
-    ScheduleProgram,
-} from '@/components/visit-schedule'
+import type { ScheduleProgram } from '@/components/visit-schedule'
 
 /** What `nextVisit` reads for one programme: the visit, her enrolment and record, and its forms with a live value. */
-export const useRowFacts = (program: ScheduleProgram): ScheduleFacts => {
+export const useRowFacts = (program: ScheduleProgram) => {
     const visit = useVisitFormVisit()
     const enrollments = useVisitFormEnrollments()
     const enrollment = enrollments.get(program.programId)
     const forms = visit.forms.filter(
         ({ programId }) => programId === program.programId
     )
-    // A repeat chosen by a value reads it from the form in its stage while she types.
     const timing = program.kind === 'repeat' ? program.step.timing : undefined
     const dataElementId =
         timing && 'byValue' in timing ? timing.dataElementId : ''

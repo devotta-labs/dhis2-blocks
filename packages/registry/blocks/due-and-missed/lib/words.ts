@@ -2,10 +2,7 @@ import i18n from '@dhis2/d2-i18n'
 import type { Lateness } from '@/components/visit-schedule'
 
 /** "6 days late": one string for 1 and one for the rest of each unit, all extractable. */
-export const lateText = ({
-    count,
-    unit,
-}: NonNullable<Lateness['late']>): string => {
+export const lateText = ({ count, unit }: NonNullable<Lateness['late']>) => {
     const one = count === 1
     switch (unit) {
         case 'day':

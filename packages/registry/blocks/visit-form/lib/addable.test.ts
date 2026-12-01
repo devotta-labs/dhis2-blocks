@@ -11,7 +11,7 @@ const CLINIC = 'clinic00001'
 const offered = (programs: VisitProgram[], held: PersonRecord) =>
     addableStages(programs, held, CLINIC)
 
-const stage = (id: string, over: Partial<VisitStage> = {}): VisitStage => ({
+const stage = (id: string, over: Partial<VisitStage> = {}) => ({
     id,
     name: id,
     repeatable: false,
@@ -25,7 +25,7 @@ const program = (
     id: string,
     stages: VisitStage[],
     over: Partial<VisitProgram> = {}
-): VisitProgram => ({
+) => ({
     id,
     name: id,
     trackedEntityType: 'type0000001',
@@ -40,13 +40,13 @@ const enrolment = (
     id: string,
     prog: string,
     status: PersonEnrollment['status'] = 'ACTIVE'
-): PersonEnrollment => ({
+) => ({
     enrollment: id,
     program: prog,
     status,
     enrolledAt: '2026-01-01',
 })
-const event = (over: Partial<PersonEvent>): PersonEvent => ({
+const event = (over: Partial<PersonEvent>) => ({
     event: 'ev000000001',
     program: 'progA',
     programStage: 'sA',
@@ -60,7 +60,7 @@ const event = (over: Partial<PersonEvent>): PersonEvent => ({
 const record = (
     enrollments: PersonEnrollment[],
     events: PersonEvent[] = []
-): PersonRecord => ({
+) => ({
     trackedEntity: 'person00001',
     trackedEntityType: 'type0000001',
     attributes: [],
@@ -221,13 +221,10 @@ describe('addableStages', () => {
         expect(
             result.map((r) => [r.stage.id, r.scheduledEvent?.event])
         ).toEqual([
-            // Due for her.
             ['k1', 'due00000001'],
-            // Programmes she has events in: Kiwi care, then Zebra care, enrolling her again.
             ['k1', undefined],
             ['z1', undefined],
             ['z2', undefined],
-            // The rest, enrolled or not.
             ['a2', undefined],
             ['a1', undefined],
             ['m1', undefined],
@@ -265,7 +262,6 @@ describe('addableStages', () => {
                 [scheduledOnly('SCHEDULE'), scheduledOnly('OVERDUE')]
             )
         )
-        // Kiwi care is not had before, so it sorts with the rest by name.
         expect(result.map((r) => r.stage.id)).toEqual(['a1', 'k1'])
     })
     it('a rejected stage is not offered', () => {

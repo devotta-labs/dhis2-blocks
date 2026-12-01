@@ -14,13 +14,12 @@ export const outlineBadges = ({
 }: Pick<
     EventFormOutlineSection,
     'warnings' | 'errors' | 'missing' | 'blocking'
->): string[] => {
+>) => {
     if (blocking > 0) {
         return [i18n.t('To fix')]
     }
     const flags = warnings + errors
     return [
-        // Both keys are extractable; count also reaches i18next's plural rules.
         flags === 1 && i18n.t('{{count}} flag', { count: flags }),
         flags > 1 && i18n.t('{{count}} flags', { count: flags }),
         missing > 0 && i18n.t('{{count}} left', { count: missing }),
@@ -48,14 +47,12 @@ export const OutlineLink = ({
         href={`#${targetId}`}
         aria-current={targetId === current ? 'location' : undefined}
         onClick={(event) => {
-            // A host's hash router would take the address as a route.
             event.preventDefault()
             onJump()
         }}
         className={cn(
             'relative flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1 rounded-dhis2-md py-1 ps-3 pe-2 text-dhis2-foreground no-underline outline-none hover:bg-dhis2-accent hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-dhis2-ring',
             'aria-[current=location]:font-medium aria-[current=location]:before:absolute aria-[current=location]:before:inset-y-1 aria-[current=location]:before:start-0 aria-[current=location]:before:w-1 aria-[current=location]:before:rounded-full aria-[current=location]:before:bg-dhis2-primary',
-            // Forced colours would flatten the bar into the background.
             'forced-colors:aria-[current=location]:before:bg-[LinkText] forced-colors:aria-[current=location]:before:[forced-color-adjust:none]'
         )}
     >

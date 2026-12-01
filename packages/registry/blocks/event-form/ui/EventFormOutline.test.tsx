@@ -15,69 +15,9 @@ import { EventFormActions } from './EventFormActions'
 import { EventFormFields } from './EventFormFields'
 import { EventFormOutline } from './EventFormOutline'
 
-/**
- * The observers the outline makes, newest last. The browser's own would follow this page's real scrolling; this one
- * says which headings have passed the top only when a test does.
- */
-class StubObserver implements IntersectionObserver {
-    static made: StubObserver[] = []
-    root = null
-    rootMargin = ''
-    scrollMargin = ''
-    thresholds = []
-    targets: Element[] = []
-    callback: IntersectionObserverCallback
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback
-        StubObserver.made.push(this)
-    }
-    observe(target: Element) {
-        this.targets.push(target)
-    }
-    unobserve() {}
-    disconnect() {
-        this.targets = []
-    }
-    takeRecords() {
-        return []
-    }
-}
-
-beforeEach(() => {
-    StubObserver.made = []
-    vi.stubGlobal('IntersectionObserver', StubObserver)
-})
 afterEach(() => {
-    vi.unstubAllGlobals()
     vi.restoreAllMocks()
 })
-
-/** Scrolled so that the headings up to the one named have passed the top, and the rest have not. */
-const scrolledTo = (name: string) => {
-    const observer = StubObserver.made.at(-1)
-    if (observer === undefined) {
-        throw new Error('No observer')
-    }
-    const at = observer.targets.findIndex(
-        (target) => target.textContent === name
-    )
-    observer.callback(
-        observer.targets.map((target, index) => {
-            const rect = target.getBoundingClientRect()
-            const isIntersecting = index <= at
-            return {
-                target,
-                isIntersecting,
-                intersectionRatio: isIntersecting ? 1 : 0,
-                boundingClientRect: rect,
-                intersectionRect: rect,
-                rootBounds: null,
-                time: performance.now(),
-            }
-        }),
-        observer
-    )
-}
 
 const parts = (
     <>
@@ -93,12 +33,43 @@ const heading = (name: string) =>
     page.getByRole('heading', { level: 2, name, exact: true })
 const radio = (name: string) => page.getByRole('radio', { name, exact: true })
 
+const renderScrolling = async (
+    served: Partial<Parameters<typeof serve>[0]> = {}
+) => {
+    const server = serve({
+        program: childVisitProgram(),
+        rules: CHILD_VISIT_RULES,
+        variables: CHILD_VISIT_VARIABLES,
+        ...served,
+    })
+    await render(
+        <div data-testid="scroller" style={{ height: 150, overflowY: 'auto' }}>
+            <EventForm
+                programId={CHILD_VISIT.programId}
+                programStageId={CHILD_VISIT.stageId}
+                orgUnitId={CHILD_VISIT.orgUnitId}
+                blame="off"
+            >
+                {parts}
+            </EventForm>
+            <div style={{ height: 2000 }} />
+        </div>,
+        { wrapper: server.wrapper }
+    )
+}
+
+const scrolledTo = (name: string) => {
+    const box = page.getByTestId('scroller').element()
+    box.scrollTop +=
+        heading(name).element().getBoundingClientRect().top -
+        box.getBoundingClientRect().top
+}
+
 type Program = ReturnType<typeof childVisitProgram>
 
-/** The Child visit with its stage changed. */
 const withStage = (
     change: (stage: Program['programStages'][number]) => void
-): Program => {
+) => {
     const program = childVisitProgram()
     const [stage] = program.programStages
     if (stage === undefined) {
@@ -108,7 +79,6 @@ const withStage = (
     return program
 }
 
-/** Patient is "Cough" and Follow-up "Diarrhoea", both hidden until the child is referred. */
 const COUGH = {
     program: withStage((stage) => {
         for (const section of stage.programStageSections) {
@@ -165,7 +135,6 @@ test('pressing a link scrolls smoothly to its heading and focuses it', async () 
     await expect.element(heading('Assessment')).toHaveFocus()
     expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
     expect(scroll.mock.contexts).toEqual([heading('Assessment').element()])
-    // Tab goes on into the section.
     await userEvent.keyboard('{Tab}')
     await expect
         .element(page.getByRole('checkbox', { name: 'Convulsions' }))
@@ -173,9 +142,8 @@ test('pressing a link scrolls smoothly to its heading and focuses it', async () 
 })
 
 test('the section in view is aria-current="location"', async () => {
-    await renderForm({}, { children: parts })
+    await renderScrolling()
     await editable()
-    // At the top, before any heading has passed it: the first section.
     await expect
         .element(link('Measurements 1 left'))
         .toHaveAttribute('aria-current', 'location')
@@ -194,7 +162,6 @@ test('the section in view is aria-current="location"', async () => {
 })
 
 test('badges count flags and fields left, then say To fix after a held-back Save', async () => {
-    // Every Assessment question is required.
     const program = withStage((stage) => {
         for (const element of stage.programStageDataElements) {
             element.compulsory ||= [
@@ -207,7 +174,6 @@ test('badges count flags and fields left, then say To fix after a held-back Save
     await renderForm({ program }, { children: parts })
     await editable()
     await expect.element(link('Assessment 3 left')).toBeVisible()
-    // A warning and an error on the temperature.
     await userEvent.click(
         page.getByRole('textbox', { name: 'Temperature (°C)' })
     )
@@ -238,7 +204,7 @@ test('hidden sections are named once, not linked, and leave when a rule shows th
 })
 
 test('a rule hiding the current section moves the mark to a shown one, and focus to the next shown heading', async () => {
-    await renderForm(COUGH, { children: parts })
+    await renderScrolling(COUGH)
     await editable()
     await userEvent.click(radio('Referred to clinic'))
     await userEvent.click(link('Cough'))
@@ -248,13 +214,11 @@ test('a rule hiding the current section moves the mark to a shown one, and focus
         .element(link('Cough'))
         .toHaveAttribute('aria-current', 'location')
 
-    // Sent home, without moving focus from the heading: Cough and Diarrhoea leave.
     radio('Sent home')
         .element()
         .dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await expect.element(heading('Cough')).not.toBeInTheDocument()
     await expect.element(heading('Assessment')).toHaveFocus()
-    // Which shown section is marked depends on where the jump's scroll ended; that one is, is what holds.
     await expect
         .poll(() =>
             nav()
@@ -301,8 +265,6 @@ test('long names wrap', async () => {
 })
 
 test('a jump to a short last section at the end of a scrolling box marks it', async () => {
-    // The browser's own observer, over real scrolling.
-    vi.unstubAllGlobals()
     const server = serve({
         program: childVisitProgram(),
         rules: CHILD_VISIT_RULES,
@@ -323,7 +285,6 @@ test('a jump to a short last section at the end of a scrolling box marks it', as
         { wrapper: server.wrapper }
     )
     await editable()
-    // Follow-up, the last section, is two fields: its heading cannot reach a third of the way down.
     await userEvent.click(radio('Referred to clinic'))
     await userEvent.click(link('Follow-up'))
     await expect.element(heading('Follow-up')).toHaveFocus()
@@ -337,9 +298,6 @@ test('a jump to a short last section at the end of a scrolling box marks it', as
 })
 
 test('a jump to the second-last of two short sections at the end marks it', async () => {
-    // The browser's own observer, over real scrolling.
-    vi.unstubAllGlobals()
-    // Follow-up's notes are a section of their own, "Notes", always shown.
     const program = withStage((stage) => {
         stage.programStageSections = stage.programStageSections.flatMap(
             (section) =>
@@ -380,7 +338,6 @@ test('a jump to the second-last of two short sections at the end marks it', asyn
     await expect
         .element(link('Notes'))
         .toHaveAttribute('aria-current', 'location')
-    // Already at the end, so the jump scrolls nothing: Follow-up is marked for the focus it takes.
     await userEvent.click(link('Follow-up'))
     await expect.element(heading('Follow-up')).toHaveFocus()
     await expect

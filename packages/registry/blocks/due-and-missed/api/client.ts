@@ -58,9 +58,7 @@ const toError = (cause: unknown, context: string) => {
  * Engine failures (HTTP, network, abort) and schema failures both come back
  * as error results; nothing here throws.
  */
-export const createDueAndMissedClient = (
-    engine: DataEngineLike
-): DueAndMissedClient => ({
+export const createDueAndMissedClient = (engine: DataEngineLike) => ({
     async query<T>(
         request: ResourceRequest,
         schema: ZodType<T>,

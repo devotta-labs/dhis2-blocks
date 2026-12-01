@@ -21,11 +21,6 @@ import {
 } from '@/components/visit-form'
 import type { VisitSchedule } from '@/components/visit-schedule'
 
-/**
- * Today's visit of a woman in the WHO RMNCH Tracker of the DHIS2 Sierra Leone demo database, with what is due at the
- * clinic listed among its forms. Add puts the booking's form on the page, and a booking a form fills leaves the list.
- * Replace the ids with ones from your own instance.
- */
 const RMNCH = 'WSGAb5XwJ3Y'
 
 const schedule: VisitSchedule = {

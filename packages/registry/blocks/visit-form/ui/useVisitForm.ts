@@ -12,8 +12,7 @@ import { askFieldId, entryTitle } from './context'
 import type { VisitFormValue, VisitHeld, VisitProblem } from './context'
 import type { VisitFormProps } from './VisitForm'
 
-// Labels and DHIS2's texts are shown as written, not HTML-escaped.
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 const UNBOUND = { ok: false, reason: 'unbound' } as const
 
@@ -28,7 +27,7 @@ export const useVisitForm = (
         onCancel,
     }: VisitFormProps,
     session: VisitSession
-): VisitFormValue => {
+) => {
     const { entries, addable, asks, settings, reads } = session
     const formId = useId()
     const [adding, setAdding] = useState(session.entries.length === 0)
@@ -51,7 +50,6 @@ export const useVisitForm = (
     const [values] = useState(createValueStore)
     const unfolded = useUnfolded()
     const [printing, setPrinting] = useState<'record' | 'blank'>()
-    // The days the person gave forms, by entry key.
     const [ownDates, setOwnDates] = useState<ReadonlyMap<string, string>>(
         new Map()
     )
@@ -65,7 +63,6 @@ export const useVisitForm = (
     const setEntryDate = (key: string, day: string) => {
         const entry = entries.find((each) => each.key === key)
         if (entry === undefined) return
-        // A saved form sends its new day once its form is open.
         if (!entry.open) {
             session.open(key)
         }
@@ -116,7 +113,6 @@ export const useVisitForm = (
             next.delete(key)
             return next
         })
-        // The attempt it held back is gone with it; the line counts again.
         setHeld(undefined)
         values.set(key)
         setOutlines((current) => {
@@ -124,7 +120,6 @@ export const useVisitForm = (
             next.delete(key)
             return next
         })
-        // The button that had focus is gone with its form.
         ;(
             document.getElementById(`${formId}-add`) ??
             document.getElementById(`${formId}-save`)
@@ -168,7 +163,6 @@ export const useVisitForm = (
         }
     }, [dirty, onDirtyChange])
 
-    /** Focus on what blocks a form: a field its ask lacks, else the form's first field in error, else its heading. */
     const focusIn = (
         key: string,
         lacking: readonly VisitAskProblem[],
@@ -203,7 +197,6 @@ export const useVisitForm = (
         setPrinting(mode)
     }
 
-    // A form reports its outline once it has loaded: then every form can print.
     const printReady =
         printing !== undefined &&
         entries.every(({ key, open }) => open && outlines.has(key))
@@ -226,7 +219,6 @@ export const useVisitForm = (
         setProblem(undefined)
         setHeld(undefined)
         const lacking = session.begin()
-        // Every shown form checks itself, so each says what blocks it; collapsed ones hold nothing new.
         const collected = entries
             .filter(({ open }) => open)
             .map((entry) => ({
@@ -235,12 +227,10 @@ export const useVisitForm = (
                     controllers.current.get(entry.key)?.collect(status) ??
                     UNBOUND,
             }))
-        // Then every part, in the order they joined: each says what blocks it.
         const contributed = [...parts.current.values()].map(({ current }) => ({
             part: current,
             result: current.collect(status ?? 'ACTIVE'),
         }))
-        // The first form an ask applies to holds its fields.
         const holders = new Set(
             lacking.flatMap(({ askId }) => {
                 const holder = asks.find(({ id }) => id === askId)?.entryKeys[0]
@@ -253,7 +243,6 @@ export const useVisitForm = (
                 collected.some(
                     ({ entry, result }) =>
                         entry.key === key &&
-                        // A new form that sends nothing, its rules not loaded, would be dropped unsaid.
                         (!result.ok ||
                             (result.event === undefined &&
                                 !entry.saved &&
@@ -296,7 +285,8 @@ export const useVisitForm = (
         const warnings = toSend.flatMap(({ entry, warnings: texts }) =>
             texts.map((text) =>
                 i18n.t('{{form}}: {{text}}', {
-                    ...AS_IS,
+                    nsSeparator: '::',
+                    interpolation: AS_IS,
                     form: entryTitle(entry),
                     text,
                 })
@@ -350,7 +340,7 @@ export const useVisitForm = (
         announce(i18n.t("Didn't save"), 'assertive')
     }
 
-    return {
+    const value: VisitFormValue = {
         formId,
         date,
         onDateChange,
@@ -398,4 +388,5 @@ export const useVisitForm = (
         },
         cancelComplete: () => setConfirming(undefined),
     }
+    return value
 }

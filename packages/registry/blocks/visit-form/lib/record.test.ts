@@ -1,7 +1,7 @@
-import type { PersonEvent, PersonRecord } from '../api/types'
+import type { PersonEvent } from '../api/types'
 import { visitRecord } from './record'
 
-const event = (id: string, program: string): PersonEvent => ({
+const event = (id: string, program: string) => ({
     event: id,
     program,
     programStage: 'stage',
@@ -11,10 +11,7 @@ const event = (id: string, program: string): PersonEvent => ({
     occurredAt: '2026-10-01T00:00:00.000',
     dataValues: [],
 })
-const read = (
-    events: PersonEvent[],
-    unavailable: string[] = []
-): PersonRecord => ({
+const read = (events: PersonEvent[], unavailable: string[] = []) => ({
     trackedEntity: 'te1',
     trackedEntityType: 'person',
     attributes: [],

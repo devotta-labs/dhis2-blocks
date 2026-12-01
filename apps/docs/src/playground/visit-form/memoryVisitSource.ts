@@ -2,14 +2,10 @@ import { useRef, useState } from 'react'
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import { generateUid, type TrackerEventPayload } from '@/components/event-form'
 import type {
-    VisitAdded,
     VisitEntry,
     VisitLoad,
-    VisitSaveRequest,
-    VisitSaveResult,
     VisitSession,
     VisitSource,
-    VisitSubject,
 } from '@/components/visit-form'
 
 /** One form the memory source holds or offers. */
@@ -43,13 +39,10 @@ export interface MemoryOptions {
 const READY: VisitLoad<null> = { status: 'ready', loaded: null }
 
 /** A visit held in memory: its forms, an add menu of the offered stages, and a save that keeps what it is sent. */
-export const createMemoryVisitSource = (
-    options: MemoryOptions
-): VisitSource<null> => {
-    const useLoad = (): VisitLoad<null> => READY
+export const createMemoryVisitSource = (options: MemoryOptions) => {
+    const useLoad = () => READY
 
-    const useSession = (subject: VisitSubject): VisitSession => {
-        // One new enrolment per programme she is not in, made once.
+    const useSession: VisitSource<null>['useSession'] = (subject) => {
         const [enrollments] = useState(
             () =>
                 new Map(
@@ -60,11 +53,7 @@ export const createMemoryVisitSource = (
                         .map(({ programId }) => [programId, generateUid()])
                 )
         )
-        const entryOf = (
-            form: MemoryForm,
-            key: string,
-            open: boolean
-        ): VisitEntry => {
+        const entryOf = (form: MemoryForm, key: string, open: boolean) => {
             const enrollment = enrollments.get(form.programId)
             return {
                 key,
@@ -85,7 +74,6 @@ export const createMemoryVisitSource = (
                         },
                     }),
                 saved: form.saved,
-                // A stored form is of the visit's day.
                 ...(form.saved && { occurredAt: subject.date }),
                 open,
             }
@@ -120,7 +108,7 @@ export const createMemoryVisitSource = (
                 )
             )
 
-        const addStage = (programStageId: string): VisitAdded | undefined => {
+        const addStage = (programStageId: string) => {
             const form = offeredOf(programStageId)
             if (form === undefined) return undefined
             const shown = onPage(programStageId)
@@ -131,9 +119,7 @@ export const createMemoryVisitSource = (
             return { key: append(form), added: true }
         }
 
-        const save = async (
-            request: VisitSaveRequest
-        ): Promise<VisitSaveResult> => {
+        const save: VisitSession['save'] = async (request) => {
             options.onSave({
                 forms: request.forms.length,
                 contributed: request.contributed.length,
@@ -206,5 +192,6 @@ export const createMemoryVisitSource = (
         }
     }
 
-    return { useLoad, useSession }
+    const source: VisitSource<null> = { useLoad, useSession }
+    return source
 }

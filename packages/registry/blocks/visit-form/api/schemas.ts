@@ -1,8 +1,7 @@
 import { z, type ZodType } from 'zod'
 import { parseDhis2Calendar } from '@/components/dhis2-value-display'
 import { parseDateFormat } from '@/components/dhis2-value-types'
-import type { ValueSettings } from '@/components/dhis2-value-types'
-import type { PersonEnrollment, PersonEvent, VisitProgram } from './types'
+import type { PersonEvent } from './types'
 
 const flag = z
     .boolean()
@@ -13,7 +12,7 @@ const listOf = <T>(item: ZodType<T>) =>
     z
         .array(item)
         .nullish()
-        .transform((items): T[] => items ?? [])
+        .transform((items) => items ?? [])
 
 const writeAccess = z
     .object({ data: z.object({ write: flag }).optional() })
@@ -60,7 +59,7 @@ const ProgramSchema = z
         programStages: listOf(StageSchema),
         programTrackedEntityAttributes: listOf(ProgramAttributeSchema),
     })
-    .transform((program): VisitProgram => ({
+    .transform((program) => ({
         id: program.id,
         name: program.displayName,
         trackedEntityType: program.trackedEntityType.id,
@@ -100,7 +99,6 @@ export const ProgramsResponseSchema = z
     .object({ programs: z.array(ProgramSchema) })
     .transform(({ programs }) => programs)
 
-/** Absent and `null` both read as "not set". */
 const optionalString = z
     .string()
     .nullish()
@@ -130,7 +128,6 @@ const EventSchema = z.object({
     createdAt: z.string().nullish(),
     updatedAt: z.string().nullish(),
     notes: listOf(NoteSchema),
-    // A value without a value is skipped, so one bad entry cannot fail the person.
     dataValues: listOf(
         z.object({ dataElement: z.string(), value: z.string().nullish() })
     ).transform((values) =>
@@ -140,10 +137,7 @@ const EventSchema = z.object({
     ),
 })
 
-const toEvent = (
-    event: z.infer<typeof EventSchema>,
-    program: string
-): PersonEvent => {
+const toEvent = (event: z.infer<typeof EventSchema>, program: string) => {
     const personEvent: PersonEvent = {
         event: event.event,
         program: event.program ?? program,
@@ -213,7 +207,6 @@ export const PersonResponseSchema = z
         trackedEntityType: person.trackedEntityType,
         attributes: [
             ...new Map(
-                // A value is the person's, so where both hold it, it is the same.
                 [
                     ...person.attributes,
                     ...person.enrollments.flatMap((e) => e.attributes),
@@ -222,7 +215,7 @@ export const PersonResponseSchema = z
                 )
             ),
         ].map(([attribute, value]) => ({ attribute, value })),
-        enrollments: person.enrollments.map((e): PersonEnrollment => ({
+        enrollments: person.enrollments.map((e) => ({
             enrollment: e.enrollment,
             program: e.program,
             ...(e.orgUnit && { orgUnit: e.orgUnit }),
@@ -241,7 +234,7 @@ export const SettingsResponseSchema = z
         calendar: z.string().nullish(),
         dateFormat: z.string().nullish(),
     })
-    .transform((info): ValueSettings => ({
+    .transform((info) => ({
         calendar: parseDhis2Calendar(info.calendar),
         dateFormat: parseDateFormat(info.dateFormat ?? ''),
     }))

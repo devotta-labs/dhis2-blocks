@@ -10,4 +10,4 @@ export const visitBadges = (
         EventFormOutlineSection,
         'warnings' | 'errors' | 'missing' | 'blocking'
     >
-): string[] => outlineBadges({ ...counts, missing: 0 })
+) => outlineBadges({ ...counts, missing: 0 })

@@ -5,8 +5,7 @@ import { jumpTo } from '@/components/event-form'
 import { MIN_PLACES, nextPlace, outlineForms, placeCount } from '../lib/places'
 import { entryTitle, useVisitFormContext } from './context'
 
-// Names are text, not HTML.
-const AS_IS = { nsSeparator: '::', interpolation: { escapeValue: false } }
+const AS_IS = { escapeValue: false }
 
 /**
  * One button to the first section, in page order, with something to fix after a held-back Save or Complete, else with
@@ -41,13 +40,16 @@ export const VisitFormNext = () => {
                     return
                 }
                 if (!form.unfolded) {
-                    // Unfolded and focused now, so that focus does not cut the jump's scroll short.
                     flushSync(() => openEntry(form.entry.key))
                 }
                 jumpTo(form.titleId)
             }}
         >
-            {i18n.t('Next: {{place}}', { ...AS_IS, place })}
+            {i18n.t('Next: {{place}}', {
+                nsSeparator: '::',
+                interpolation: AS_IS,
+                place,
+            })}
         </Button>
     )
 }

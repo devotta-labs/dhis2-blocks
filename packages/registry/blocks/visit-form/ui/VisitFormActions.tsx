@@ -14,9 +14,7 @@ import { Button } from '@/components/dhis2/ui/button'
 import { useVisitFormContext } from './context'
 import { useAnnounceHeld } from './VisitFormStatus'
 
-// The field keeps focus until the click: its commit on leaving moves the layout, which would move the button away.
 const keepFocus = (event: MouseEvent) => event.preventDefault()
-// Focus on the button commits the field typed in, before the forms are read.
 const commitField = (event: MouseEvent<HTMLButtonElement>) =>
     event.currentTarget.focus()
 
@@ -99,7 +97,6 @@ export const VisitFormActions = ({ children }: { children?: ReactNode }) => {
                     <AlertDialogDescription render={<div />}>
                         <ul className="m-0 flex list-disc flex-col gap-1 ps-5">
                             {(confirming ?? []).map((warning, at) => (
-                                // The same warning can come from two forms.
                                 // oxlint-disable-next-line react/no-array-index-key -- a warning's text is its identity, and two may match
                                 <li key={at}>{warning}</li>
                             ))}

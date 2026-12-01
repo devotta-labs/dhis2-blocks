@@ -29,7 +29,7 @@ export const dueItems = ({
     orgUnitId,
     exclude,
     names,
-}: DueItemsInput): DueItem[] => {
+}: DueItemsInput) => {
     const active = new Set(
         record.enrollments
             .filter(({ status }) => status === 'ACTIVE')

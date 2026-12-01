@@ -206,6 +206,18 @@ and carry no id, so it can sit beside `EventFormFields`.
 </EventForm>
 ```
 
+With `flags`, a record also says what the rules warn about: an answer with rule messages of kind `warning` or
+`error` is marked with an icon, its messages listed under it after the word `Warning:` or `Error:`, and a flagged field
+with no answer gets a row of its messages. The form's own messages are listed above the sections. Messages that speak to
+completing (`warningOnComplete`, `errorOnComplete`) are left out. Off by default, and never with `blank`.
+
+`useEventFormFlags()`, called inside `EventForm`, gives the same warnings and errors as data, in page order: those on
+the fields the rules show (`{ fieldId, label, value?, kind, text }`, `value` the answer as the summary reads it), then
+the form's own (`{ kind, text }`).
+
+`eventFormQueryKeys.event(eventId)` is the query key the form reads its stored event under, for a host that must drop
+or refresh it; a form takes its values once, when it opens.
+
 `onValuesChange(values)` is called with the form's values by data element id, as the rules settle them (a value a rule
 set included, a field it hid left out), once the form has loaded and whenever a commit changes them; never per
 keystroke, and never twice with equal values.

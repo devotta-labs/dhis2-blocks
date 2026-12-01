@@ -17,7 +17,10 @@ export {
     useCurrentAnchor,
     useHeadingFocusMovesOn,
 } from './hooks/useCurrentAnchor'
+export { eventFormQueryKeys } from './hooks/queryKeys'
 export { useEventFormController } from './hooks/useEventFormController'
+export { useEventFormFlags } from './hooks/useEventFormFlags'
+export type { EventFormFlag } from './hooks/useEventFormFlags'
 export type {
     EventFormCollected,
     EventFormController,

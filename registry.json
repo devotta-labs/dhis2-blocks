@@ -1210,7 +1210,9 @@
                 "@dhis2/app-runtime@^3.15.1",
                 "@dhis2/d2-i18n@1.2.0",
                 "@dhis2/multi-calendar-dates@3.2.1",
+                "@dhis2/ui-icons@^10.17.0",
                 "@tanstack/react-query@^5.101.4",
+                "prop-types@^15.8.1",
                 "zod@^4.4.3"
             ],
             "registryDependencies": [
@@ -1234,6 +1236,11 @@
             ],
             "files": [
                 {
+                    "path": "packages/registry/blocks/event-form/hooks/queryKeys.ts",
+                    "type": "registry:file",
+                    "target": "@components/event-form/hooks/queryKeys.ts"
+                },
+                {
                     "path": "packages/registry/blocks/event-form/hooks/useCurrentAnchor.ts",
                     "type": "registry:file",
                     "target": "@components/event-form/hooks/useCurrentAnchor.ts"
@@ -1252,6 +1259,11 @@
                     "path": "packages/registry/blocks/event-form/hooks/useEventFormData.ts",
                     "type": "registry:file",
                     "target": "@components/event-form/hooks/useEventFormData.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/event-form/hooks/useEventFormFlags.ts",
+                    "type": "registry:file",
+                    "target": "@components/event-form/hooks/useEventFormFlags.ts"
                 },
                 {
                     "path": "packages/registry/blocks/event-form/hooks/useFocusMovesOn.ts",
@@ -1292,6 +1304,11 @@
                     "path": "packages/registry/blocks/event-form/lib/explain.ts",
                     "type": "registry:file",
                     "target": "@components/event-form/lib/explain.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/event-form/lib/flags.ts",
+                    "type": "registry:file",
+                    "target": "@components/event-form/lib/flags.ts"
                 },
                 {
                     "path": "packages/registry/blocks/event-form/lib/formState.ts",
@@ -1402,6 +1419,11 @@
                     "path": "packages/registry/blocks/event-form/ui/Why.tsx",
                     "type": "registry:file",
                     "target": "@components/event-form/ui/Why.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/event-form/ui/answer.ts",
+                    "type": "registry:file",
+                    "target": "@components/event-form/ui/answer.ts"
                 },
                 {
                     "path": "packages/registry/blocks/event-form/ui/context.ts",
@@ -3446,6 +3468,80 @@
                 }
             ],
             "docs": "See the visit form docs page for examples."
+        },
+        {
+            "name": "visit-viewer",
+            "type": "registry:block",
+            "title": "DHIS2 Visit Viewer",
+            "description": "One visit of a person at a clinic, read: what the rules flag, each stored form as its summary, and what was booked.",
+            "dependencies": [
+                "@dhis2/d2-i18n@1.2.0",
+                "@dhis2/ui-icons@^10.17.0",
+                "@tanstack/react-query@^5.101.4",
+                "prop-types@^15.8.1"
+            ],
+            "registryDependencies": [
+                "devotta-labs/dhis2-blocks/alert",
+                "devotta-labs/dhis2-blocks/cn",
+                "devotta-labs/dhis2-blocks/dhis2-theme",
+                "devotta-labs/dhis2-blocks/dhis2-value-display",
+                "devotta-labs/dhis2-blocks/dhis2-value-types",
+                "devotta-labs/dhis2-blocks/event-form",
+                "devotta-labs/dhis2-blocks/skeleton",
+                "devotta-labs/dhis2-blocks/visit-form"
+            ],
+            "files": [
+                {
+                    "path": "packages/registry/blocks/visit-viewer/index.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/index.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/lib/booked.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/lib/booked.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/ProgrammeTag.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/ProgrammeTag.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/VisitViewer.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/VisitViewer.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/VisitViewerBooked.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/VisitViewerBooked.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/VisitViewerEmpty.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/VisitViewerEmpty.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/VisitViewerFlags.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/VisitViewerFlags.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/VisitViewerForms.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/VisitViewerForms.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/VisitViewerHeader.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/VisitViewerHeader.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-viewer/ui/context.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-viewer/ui/context.ts"
+                }
+            ]
         },
         {
             "name": "working-list",

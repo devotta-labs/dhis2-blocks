@@ -7,6 +7,7 @@ import { reportIn } from '../lib/importReport'
 import type { ImportReport } from '../lib/importReport'
 import { IMPORT_PARAMS } from '../lib/payload'
 import type { eventPayload } from '../lib/payload'
+import { eventFormQueryKeys } from './queryKeys'
 
 type SaveResult =
     | { ok: true }
@@ -63,7 +64,7 @@ export const useSaveEvent = (eventId: string, enrollmentId?: string) => {
             ) satisfies SaveResult
         }
         void queryClient.invalidateQueries({
-            queryKey: ['event-form', 'event', eventId],
+            queryKey: eventFormQueryKeys.event(eventId),
         })
         if (enrollmentId !== undefined) {
             void queryClient.invalidateQueries({

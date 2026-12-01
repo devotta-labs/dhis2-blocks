@@ -1,0 +1,4 @@
+{
+    "title": "DHIS2 Visit Viewer",
+    "description": "One visit of a person at a clinic, read: what the rules flag, each stored form as its summary, and what was booked."
+}

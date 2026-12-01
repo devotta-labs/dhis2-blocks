@@ -7,6 +7,7 @@ import type { ValueSettings } from '@/components/dhis2-value-types'
 import type { LocationOrgUnit } from '@/components/location-input'
 import { geometrySchema } from '@/components/location-map'
 import { limitedByOrgUnit } from '../lib/categories'
+import { eventFormQueryKeys } from './queryKeys'
 import { placesOnOrgUnit } from '../lib/location'
 import {
     EVENT_FIELDS,
@@ -85,7 +86,7 @@ export const useEventFormData = (
         staleTime: HOUR,
     })
     const event = useQuery({
-        queryKey: ['event-form', 'event', eventId],
+        queryKey: eventFormQueryKeys.event(eventId),
         queryFn: async ({ signal }) =>
             heldEventSchema.parse(
                 (

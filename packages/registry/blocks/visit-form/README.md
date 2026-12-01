@@ -254,7 +254,8 @@ folded by hand fold again and blank mode is put away. The forms it opened stay o
 A source decides what a visit is: which forms are on the page, what can be added, what a form asks before saving, and
 how the visit is saved. It is two hooks. `useLoad(subject)` reads what the visit stands on and says `loading`, `failed`
 or `ready`, with an optional `notice` shown above the visit as a warning. `useSession(subject, loaded)` holds the visit
-being built; the form mounts it once `useLoad` is ready. The subject is what the props say, live: `trackedEntityId`,
+being built; the form mounts it once `useLoad` is ready. `loaded` stays the same value from render to render while it
+is the same read: a new one says the visit was read again. The subject is what the props say, live: `trackedEntityId`,
 `orgUnitId`, `date`, `addEventId` and `offerStage`.
 
 The default is `createTrackerVisitSource({ client })`, which is everything above: her events at the clinic on the date,

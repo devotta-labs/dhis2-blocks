@@ -81,6 +81,12 @@ test('counts the flags across the forms, in page order, each with its form', asy
     expect(listOf('3 to look at').element().querySelector('h3, h4')).toBeNull()
 })
 
+test('lists the flags when React mounts each effect twice', async () => {
+    await renderViewer([heavyAnc], {}, { strict: true })
+    await loaded()
+    await expect.element(listOf('2 to look at')).toBeVisible()
+})
+
 test('has no list when nothing is flagged', async () => {
     await renderViewer([stored({ event: 'evChild0001', weight: '12' })])
     await loaded()

@@ -11,7 +11,7 @@ import { ProgrammeTag } from './ProgrammeTag'
  * tag and the day it is booked for. Nothing with none, or under a source without `reads`.
  */
 export const VisitViewerBooked = ({ className }: { className?: string }) => {
-    const { date, settings, record, stored, programs, headingLevel } =
+    const { date, settings, record, stored, programs, headingLevel, open } =
         useVisitViewerContext()
     const headingId = useId()
     const rows = useMemo(() => {
@@ -33,7 +33,7 @@ export const VisitViewerBooked = ({ className }: { className?: string }) => {
             }
         )
     }, [record, stored, date, programs])
-    if (rows.length === 0) {
+    if (rows.length === 0 || !open) {
         return null
     }
     const Heading = headingLevel === 2 ? 'h3' : 'h4'

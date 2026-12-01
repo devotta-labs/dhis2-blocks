@@ -59,11 +59,11 @@ const Line = ({ flag, form }: { flag: EventFormFlag; form: string }) => {
  * the warning colour, or the error colour when any is an error, and named by how many there are. Nothing with none.
  */
 export const VisitViewerFlags = ({ className }: { className?: string }) => {
-    const { entries, flags } = useVisitViewerContext()
+    const { entries, flags, open } = useVisitViewerContext()
     const lines = entries.flatMap((entry) =>
         (flags.get(entry.key) ?? []).map((flag) => ({ entry, flag }))
     )
-    if (lines.length === 0) {
+    if (lines.length === 0 || !open) {
         return null
     }
     const error = lines.some(({ flag }) => flag.kind === 'error')

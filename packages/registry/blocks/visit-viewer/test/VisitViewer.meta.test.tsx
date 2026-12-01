@@ -102,6 +102,26 @@ test('lists the notes, each with who wrote it and when', async () => {
     ])
 })
 
+test('puts a form one level under the visit, and its notes one under the form', async () => {
+    await renderViewer(
+        [
+            stored({
+                event: 'evChild0001',
+                weight: '12',
+                notes: [{ note: 'note0000001', value: 'Seen with her mother' }],
+            }),
+        ],
+        { headingLevel: 3 }
+    )
+    await loaded()
+    await summarised(CHILD_FORM, 'Weight (kg)')
+    const level = (name: string) =>
+        page.getByRole('heading', { name }).element().tagName
+    expect(level('Visit on Nov 16, 2026')).toBe('H3')
+    expect(level(CHILD_FORM)).toBe('H4')
+    expect(level('Notes')).toBe('H5')
+})
+
 test('has no notes heading for a form without notes', async () => {
     await renderViewer([stored({ event: 'evChild0001', weight: '12' })])
     await loaded()

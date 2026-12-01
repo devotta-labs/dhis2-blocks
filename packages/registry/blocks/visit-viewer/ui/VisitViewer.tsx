@@ -35,17 +35,28 @@ export interface VisitViewerProps {
     client?: VisitFormClient
     /** The level of the visit's heading: 2 by default. Its forms are one deeper, and their sections one deeper again. */
     headingLevel?: 2 | 3
+    /**
+     * Makes the visit's heading a button that closes the visit to its heading and one line: its forms, how many flags,
+     * Completed when every form is, and the next visit booked. The forms stay loaded while closed, so the line is true.
+     */
+    collapsible?: boolean
+    /** Whether a collapsible visit starts open: `true` by default. */
+    defaultOpen?: boolean
+    /** Whether a collapsible visit is open, when the host holds it; with `onOpenChange`. */
+    open?: boolean
+    /** Told when the heading is pressed, with what the visit would become. */
+    onOpenChange?(open: boolean): void
     /** The parts, placed; without them the header, the flags, the forms, what was booked and the empty state. */
     children?: ReactNode
-    /** Classes for the loaded visit's container, which win over its own. */
+    /** Classes for the visit's container, loading and failed too, which win over its own. */
     className?: string
 }
 
-const ViewerSkeleton = () => (
-    <div role="status" className="flex max-w-2xl flex-col gap-4">
+const ViewerSkeleton = ({ className }: { className?: string }) => (
+    <div role="status" className={cn('flex flex-col gap-4', className)}>
         <span className="sr-only">{i18n.t('Loading the visit')}</span>
         <Skeleton className="h-7 w-56" />
-        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full max-w-2xl" />
     </div>
 )
 
@@ -54,11 +65,17 @@ const Ready = <Loaded,>({
     source,
     subject,
     loaded,
+    notice,
+    open,
+    toggle,
 }: {
     props: VisitViewerProps
     source: VisitSource<Loaded>
     subject: VisitSubject
     loaded: Loaded
+    notice: string | undefined
+    open: boolean
+    toggle(): void
 }) => {
     const session = source.useSession(subject, loaded)
     const viewerId = useId()
@@ -111,6 +128,9 @@ const Ready = <Loaded,>({
                 flags,
                 reportFlags,
                 viewerId,
+                collapsible: props.collapsible ?? false,
+                open,
+                toggle,
             }) satisfies VisitViewerContextValue,
         [
             props.date,
@@ -123,14 +143,24 @@ const Ready = <Loaded,>({
             flags,
             reportFlags,
             viewerId,
+            props.collapsible,
+            open,
+            toggle,
         ]
     )
+    const state = open ? 'open' : 'closed'
     return (
         <VisitViewerContext.Provider value={value}>
             <div
                 data-slot="visit-viewer"
+                data-state={props.collapsible ? state : undefined}
                 className={cn('flex flex-col gap-4', props.className)}
             >
+                {notice === undefined ? null : (
+                    <Alert variant="warning">
+                        <AlertDescription>{notice}</AlertDescription>
+                    </Alert>
+                )}
                 {props.children ?? (
                     <>
                         <VisitViewerHeader />
@@ -160,31 +190,37 @@ const Root = (props: VisitViewerProps) => {
     if (loaded !== undefined && loaded !== read.loaded) {
         setRead({ loaded, count: read.count + 1 })
     }
+    const [openHeld, setOpenHeld] = useState(props.defaultOpen ?? true)
+    const open = !props.collapsible || (props.open ?? openHeld)
+    const { onOpenChange } = props
+    const toggle = useCallback(() => {
+        setOpenHeld(!open)
+        onOpenChange?.(!open)
+    }, [open, onOpenChange])
     if (load.status === 'failed') {
         return (
-            <ErrorAlert title={i18n.t('The visit could not be loaded')}>
+            <ErrorAlert
+                title={i18n.t('The visit could not be loaded')}
+                className={props.className}
+            >
                 {load.message}
             </ErrorAlert>
         )
     }
     if (load.status === 'loading') {
-        return <ViewerSkeleton />
+        return <ViewerSkeleton className={props.className} />
     }
     return (
-        <>
-            {load.notice === undefined ? null : (
-                <Alert variant="warning">
-                    <AlertDescription>{load.notice}</AlertDescription>
-                </Alert>
-            )}
-            <Ready
-                key={read.count}
-                props={props}
-                source={source}
-                subject={subject}
-                loaded={load.loaded}
-            />
-        </>
+        <Ready
+            key={read.count}
+            props={props}
+            source={source}
+            subject={subject}
+            loaded={load.loaded}
+            notice={load.notice}
+            open={open}
+            toggle={toggle}
+        />
     )
 }
 

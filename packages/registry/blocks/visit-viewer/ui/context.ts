@@ -27,6 +27,11 @@ export interface VisitViewerContextValue {
     reportFlags(key: string, flags: readonly EventFormFlag[] | undefined): void
     /** The prefix of the viewer's ids. */
     viewerId: string
+    /** Whether the heading opens and closes the visit. */
+    collapsible: boolean
+    /** Whether the visit shows; always while it is not collapsible. */
+    open: boolean
+    toggle(): void
 }
 
 export const VisitViewerContext = createContext<VisitViewerContextValue | null>(

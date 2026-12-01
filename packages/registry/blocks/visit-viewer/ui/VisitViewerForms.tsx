@@ -72,16 +72,17 @@ const Completed = ({ event }: { event: PersonEvent }) =>
     ) : null
 
 const Notes = ({ event }: { event: PersonEvent }) => {
-    const { settings } = useVisitViewerContext()
+    const { settings, headingLevel } = useVisitViewerContext()
+    const Heading = headingLevel === 2 ? 'h4' : 'h5'
     const notes = event.notes ?? []
     if (notes.length === 0) {
         return null
     }
     return (
         <div className="flex max-w-[70ch] flex-col gap-1 text-sm">
-            <h4 className="m-0 text-sm font-semibold text-dhis2-foreground">
+            <Heading className="m-0 text-sm font-semibold text-dhis2-foreground">
                 {i18n.t('Notes')}
-            </h4>
+            </Heading>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {notes.map((note) => (
                     <li key={note.note} className="flex flex-col gap-0.5">
@@ -158,7 +159,7 @@ const Form = ({ entry }: { entry: VisitEntry }) => {
                     occurredAt={entry.occurredAt}
                     blame="off"
                     className="max-w-none"
-                    headingLevel={4}
+                    headingLevel={headingLevel === 2 ? 4 : 5}
                 >
                     <EventFormSummary flags columns />
                     <FlagReporter entryKey={entry.key} />
@@ -171,14 +172,17 @@ const Form = ({ entry }: { entry: VisitEntry }) => {
 
 /**
  * Each stored form of the visit: a section under its stage's heading with the programme beside it, its own date when
- * it is not the visit's, `Completed` and by whom, what was recorded with what the rules flag, and its notes.
+ * it is not the visit's, `Completed` and by whom, what was recorded with what the rules flag, and its notes. While a
+ * collapsible visit is closed the forms are hidden, and stay loaded.
  */
 export const VisitViewerForms = ({ className }: { className?: string }) => {
-    const { entries } = useVisitViewerContext()
+    const { entries, open, viewerId } = useVisitViewerContext()
     return entries.length === 0 ? null : (
         <div
+            id={`${viewerId}-forms`}
             data-slot="visit-viewer-forms"
-            className={cn('flex flex-col gap-4', className)}
+            hidden={!open}
+            className={cn(open ? 'flex flex-col gap-4' : 'hidden', className)}
         >
             {entries.map((entry) => (
                 <Form key={entry.key} entry={entry} />

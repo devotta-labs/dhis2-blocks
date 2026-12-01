@@ -1,6 +1,6 @@
 import { CustomDataProvider } from '@dhis2/app-runtime'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import type { ReactNode } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -312,10 +312,20 @@ const Host = (props: Partial<VisitViewerProps>) => {
 
 export const renderViewer = async (
     events: HeldEvent[],
-    props: Partial<VisitViewerProps> = {}
+    props: Partial<VisitViewerProps> = {},
+    { strict = false }: { strict?: boolean } = {}
 ) => {
     const server = serve(events)
-    await render(<Host {...props} />, { wrapper: server.wrapper })
+    await render(
+        strict ? (
+            <StrictMode>
+                <Host {...props} />
+            </StrictMode>
+        ) : (
+            <Host {...props} />
+        ),
+        { wrapper: server.wrapper }
+    )
     return server
 }
 

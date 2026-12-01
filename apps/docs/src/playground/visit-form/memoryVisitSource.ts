@@ -46,10 +46,11 @@ const READY = { status: 'ready', loaded: null } satisfies VisitLoad<null>
 
 /**
  * A visit held in memory: its forms, an add menu of the offered stages, and a save that keeps what it is sent. What a
- * save keeps outlives the session: the next session of the same source, a form or a viewer, opens on the stored forms.
+ * save keeps outlives the session: the next session of the same source on that date, a form or a viewer, opens on the
+ * stored forms.
  */
 export const createMemoryVisitSource = (options: MemoryOptions) => {
-    let stored: readonly VisitEntry[] | undefined
+    const stored = new Map<string, readonly VisitEntry[]>()
 
     const useLoad = () => READY
 
@@ -91,7 +92,7 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
         }
         const [entries, setEntries] = useState<readonly VisitEntry[]>(
             () =>
-                stored ??
+                stored.get(subject.date) ??
                 options.forms.map((form) =>
                     entryOf(form, form.eventId ?? generateUid(), !form.saved)
                 )
@@ -159,23 +160,24 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
                     },
                 ])
             )
-            setEntries((current) => {
-                const next = current.map((entry) => {
-                    const each = sent.get(entry.key)
-                    return each === undefined
-                        ? entry
-                        : {
-                              ...entry,
-                              saved: true,
-                              occurredAt: each.day,
-                              eventId: each.eventId,
-                          }
-                })
-                stored = next
+            const next = entries.map((entry) => {
+                const each = sent.get(entry.key)
+                return each === undefined
+                    ? entry
+                    : {
+                          ...entry,
+                          saved: true,
+                          occurredAt: each.day,
+                          eventId: each.eventId,
+                      }
+            })
+            stored.set(
+                subject.date,
+                next
                     .filter((entry) => entry.saved)
                     .map((entry) => ({ ...entry, open: false }))
-                return next
-            })
+            )
+            setEntries(next)
             return {
                 ok: true,
                 eventIds: events.map((event) => event.event),

@@ -39,6 +39,7 @@ export const VisitViewerCanvas = ({
             orgUnitId={orgUnitId}
             date={date}
             source={source}
+            collapsible
         >
             <VisitViewerHeader>
                 <div className="flex gap-2 print:hidden">

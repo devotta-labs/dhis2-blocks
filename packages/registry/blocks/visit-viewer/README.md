@@ -15,9 +15,17 @@ It is the companion of `visit-form`: the same props and the same `VisitSource`, 
 the viewer. It changes nothing: no edit, save or print buttons. It needs the DHIS2 app-runtime provider and a React
 Query `QueryClientProvider`.
 
-Props: `trackedEntityId`, `orgUnitId`, `date` (`YYYY-MM-DD`), `source?`, `client?`, `headingLevel?`, `children?`,
-`className?`. `headingLevel` is `2` (the default) or `3`: the visit's heading; its forms, the flags and `Next visits`
-are one deeper, and the forms' sections and notes at `h4`.
+Props: `trackedEntityId`, `orgUnitId`, `date` (`YYYY-MM-DD`), `source?`, `client?`, `headingLevel?`, `collapsible?`,
+`defaultOpen?`, `open?`, `onOpenChange?`, `children?`, `className?`. `headingLevel` is `2` (the default) or `3`: the visit's heading; its forms and `Next visits` are one
+deeper, and the forms' sections and notes one deeper again.
+
+## Collapsed
+
+With `collapsible` the visit's heading is a button that closes the visit to its heading and one line, and opens it
+again: `defaultOpen` (`true` by default) says how it starts, and `open` with `onOpenChange` lets the host hold it. The
+line says the visit: its forms' names, `<n> to look at` when the rules flag any, `Completed` when every form is, and
+`Next visit <date>`, the soonest booked. What is not so is not said. A closed visit keeps its forms loaded, hidden, so
+the count of flags is true; a list of closed visits loads every form in it.
 
 ## Parts
 
@@ -71,6 +79,8 @@ and is a region named by how many there are, `<n> to look at`, with no heading o
 ## Booked in the same sitting
 
 DHIS2 does not link a scheduled event to the visit that booked it. `bookedWith(record, visitEvents, date)` lists her
-events that are not the visit's own, are scheduled after the visit's day, and were created on a day one of the visit's
-events was created on, soonest first; a visit typed in the next morning books that morning, and is still matched. Days
-are compared as stored strings (`storedDay`), with no calendar arithmetic.
+events that are not the visit's own, are scheduled after the visit's day, are still ahead (`SCHEDULE` or `OVERDUE`, with
+no visit date), and were created on a day the visit was typed in, soonest first. Those days are the ones, on or after
+the visit's day, that one of its events was created on: a visit typed in the next morning books that morning, and is
+still matched, while an event of the visit that was itself booked weeks before says nothing of this sitting. Days are
+compared as stored strings (`storedDay`), with no calendar arithmetic.

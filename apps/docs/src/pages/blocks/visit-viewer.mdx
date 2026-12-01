@@ -33,16 +33,20 @@ import { VisitViewer } from '@/components/visit-viewer'
 ;<VisitViewer trackedEntityId={personId} orgUnitId={clinicId} date={date} />
 ```
 
-| Prop              | Meaning                                                                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| `trackedEntityId` | The person.                                                                                                 |
-| `orgUnitId`       | The clinic. The visit is her events here on `date`.                                                         |
-| `date`            | The visit's day, `YYYY-MM-DD`. Another date is another visit.                                               |
-| `source`          | What a visit is, as the visit form's (see [Source](#source)); the default is DHIS2's tracker.               |
-| `client`          | Reads the person and the clinic's programmes for the default source; the default is app-runtime's engine.   |
-| `headingLevel`    | `2` (the default) or `3`: the visit's heading. The forms, the flags and _Next visits_ are one level deeper. |
-| `children`        | The parts, placed. Without them the viewer shows all five.                                                  |
-| `className`       | Classes for the visit's container.                                                                          |
+| Prop              | Meaning                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `trackedEntityId` | The person.                                                                                               |
+| `orgUnitId`       | The clinic. The visit is her events here on `date`.                                                       |
+| `date`            | The visit's day, `YYYY-MM-DD`. Another date is another visit.                                             |
+| `source`          | What a visit is, as the visit form's (see [Source](#source)); the default is DHIS2's tracker.             |
+| `client`          | Reads the person and the clinic's programmes for the default source; the default is app-runtime's engine. |
+| `headingLevel`    | `2` (the default) or `3`: the visit's heading. The forms and _Next visits_ are one level deeper.          |
+| `collapsible`     | Makes the heading a button that closes the visit to one line. See [Collapsed](#collapsed).                |
+| `defaultOpen`     | Whether a collapsible visit starts open; `true` by default.                                               |
+| `open`            | Whether a collapsible visit is open, when you hold it yourself, with `onOpenChange`.                      |
+| `onOpenChange`    | Called with what the visit would become when the heading is pressed.                                      |
+| `children`        | The parts, placed. Without them the viewer shows all five.                                                |
+| `className`       | Classes for the visit's container.                                                                        |
 
 The viewer changes nothing. It has no Edit, Save or Print of its own: those
 are the host's, and go in the header.
@@ -53,6 +57,27 @@ The viewer fills its container, so the pane you put it in decides how wide it is
 own. It lays itself out by its own width, not the window's. In a wide pane a form's sections sit side by side, in as
 many columns as fit. In a narrow one they stack, and a label goes over its answer when a column is too narrow for
 both. The flags, the notes and _Next visits_ keep to a reading width however wide the pane is.
+
+## Collapsed
+
+<ExampleCard slug="visit-viewer/visit-history" />
+
+With `collapsible` the visit's heading is a button that closes the visit to its heading and one line, and opens it
+again. The line says the visit: the names of its forms, _2 to look at_ when the rules flag anything, _Completed_ when
+every form is completed, and _Next visit_ with the soonest day booked. What is not so is not said.
+
+```tsx
+<VisitViewer
+    trackedEntityId={personId}
+    orgUnitId={clinicId}
+    date={date}
+    collapsible
+    defaultOpen={false}
+/>
+```
+
+A closed visit keeps its forms loaded, hidden, so the count of flags is true. A list of closed visits loads every
+form in it, so show a page of visits at a time.
 
 ## What it shows
 
@@ -92,10 +117,12 @@ booked, there is no list.
 
 DHIS2 does not link a booked event to the visit that booked it, so the viewer
 matches by the day it was typed in. It lists her events that are not one of
-the visit's own, are booked for after the visit's day, and were created on a
-day one of the visit's events was created on. A visit typed in the next
-morning books that morning, and is still matched. A booking made on another
-day, at another visit or from her chart, is not listed.
+the visit's own, are booked for after the visit's day, are still ahead, and
+were created on a day the visit was typed in: the visit's day or a later one
+that one of its events was created on. A visit typed in the next morning books
+that morning, and is still matched. A booking made on another day, at another
+visit or from her chart, is not listed; nor is one she has since come for, or
+one that was skipped or cancelled.
 
 ## Parts
 

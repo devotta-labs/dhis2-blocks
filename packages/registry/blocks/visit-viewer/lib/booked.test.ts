@@ -109,6 +109,51 @@ describe('bookedWith', () => {
         ).toEqual([])
     })
 
+    it("leaves out what was booked with one of the visit's events, at an earlier visit", () => {
+        const booked = event({
+            ...visit,
+            scheduledAt: `${DATE}T00:00:00.000`,
+            createdAt: '2026-10-19T10:00:00.000',
+        })
+        const bookedThen = event({
+            event: 'evThen00001',
+            scheduledAt: '2026-12-14T00:00:00.000',
+            createdAt: '2026-10-19T10:01:00.000',
+        })
+        expect(
+            bookedWith({ events: [booked, bookedThen] }, [booked], DATE)
+        ).toEqual([])
+    })
+
+    it('leaves out a booking that was skipped, or that she has since come for', () => {
+        const skipped = event({
+            event: 'evSkipped01',
+            status: 'SKIPPED',
+            scheduledAt: '2026-12-14T00:00:00.000',
+            createdAt: `${DATE}T09:40:00.000`,
+        })
+        const attended = event({
+            event: 'evAttended1',
+            status: 'ACTIVE',
+            scheduledAt: '2026-12-14T00:00:00.000',
+            occurredAt: '2026-12-15T00:00:00.000',
+            createdAt: `${DATE}T09:40:00.000`,
+        })
+        const overdue = event({
+            event: 'evOverdue01',
+            status: 'OVERDUE',
+            scheduledAt: '2026-12-01T00:00:00.000',
+            createdAt: `${DATE}T09:40:00.000`,
+        })
+        expect(
+            bookedWith(
+                { events: [visit, skipped, attended, overdue] },
+                [visit],
+                DATE
+            )
+        ).toEqual([overdue])
+    })
+
     it('lists the soonest first', () => {
         const later = event({
             event: 'evLater0001',

@@ -4,8 +4,8 @@ import { useVisitViewerContext } from './context'
 
 /** `Nothing recorded on this date`, while the visit has no stored form; nothing otherwise. */
 export const VisitViewerEmpty = ({ className }: { className?: string }) => {
-    const { entries } = useVisitViewerContext()
-    return entries.length > 0 ? null : (
+    const { entries, open } = useVisitViewerContext()
+    return entries.length > 0 || !open ? null : (
         <p
             data-slot="visit-viewer-empty"
             className={cn('m-0 text-sm text-dhis2-muted-foreground', className)}

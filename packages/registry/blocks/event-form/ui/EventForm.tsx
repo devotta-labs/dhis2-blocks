@@ -88,7 +88,7 @@ export interface EventFormProps {
      */
     onValuesChange?(values: Readonly<Record<string, string>>): void
     /** The level of the section headings: 2 by default, under the page's `h1`; deeper under a heading of the host's. */
-    headingLevel?: 2 | 3 | 4
+    headingLevel?: 2 | 3 | 4 | 5
     /**
      * How far a point may be from a point org unit, in kilometres, before the form warns that latitude and longitude
      * may be swapped. Without it the distance is said with no warning; a point is never held back for being far.

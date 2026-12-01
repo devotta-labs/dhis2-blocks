@@ -1,0 +1,18 @@
+{
+    "name": "@dhis2-blocks/walk-in",
+    "version": "1.0.0",
+    "private": true,
+    "description": "DHIS2 metadata and seed data for the Walk-in Clinic demo: a general clinic where each visit is built from the forms it needs",
+    "license": "BSD-3-Clause",
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc --noEmit",
+        "metadata": "tsx src/cli/metadata.ts",
+        "seed": "tsx src/cli/seed.ts"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "tsx": "^4.20.0",
+        "typescript": "^5.9.3"
+    }
+}

@@ -1,0 +1,41 @@
+services:
+    database:
+        image: ghcr.io/baosystems/postgis:16-3.5
+        environment:
+            POSTGRES_DB: dhis
+            POSTGRES_USER: dhis
+            POSTGRES_PASSWORD: dhis
+            PGPASSWORD: dhis
+        volumes:
+            - database-data:/var/lib/postgresql/data
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - >-
+                    psql --no-password --quiet --username "$${POSTGRES_USER}"
+                    postgres://127.0.0.1/"$${POSTGRES_DB}" -p 5432
+                    --command "SELECT 'ok'" > /dev/null
+            start_period: 60s
+            interval: 2s
+            timeout: 5s
+            retries: 30
+
+    dhis2:
+        image: ${DHIS2_IMAGE:?Set DHIS2_IMAGE}
+        environment:
+            DB_HOSTNAME: database
+            DB_NAME: dhis
+            DB_USERNAME: dhis
+            DB_PASSWORD: dhis
+            JAVA_TOOL_OPTIONS: -Xms256m -Xmx1536m
+        ports:
+            - 127.0.0.1:${DHIS2_HTTP_PORT:?Set DHIS2_HTTP_PORT}:8080
+        volumes:
+            - ../e2e/dhis.conf:/opt/dhis2/dhis.conf:ro
+        depends_on:
+            database:
+                condition: service_healthy
+        stop_grace_period: 30s
+
+volumes:
+    database-data: {}

@@ -36,7 +36,12 @@
         "docs:up:dev": "bash scripts/docs/up.sh dev",
         "docs:down": "bash scripts/docs/down.sh",
         "docs:reset": "bash scripts/docs/reset.sh 42",
-        "docs:e2e": "bash scripts/docs/test-e2e.sh 42"
+        "docs:e2e": "bash scripts/docs/test-e2e.sh 42",
+        "dev:walk-in": "pnpm --filter @dhis2-blocks/walk-in-app start",
+        "build:walk-in": "pnpm --filter @dhis2-blocks/walk-in-app build",
+        "walk-in:up": "bash scripts/walk-in/up.sh",
+        "walk-in:down": "bash scripts/walk-in/down.sh",
+        "walk-in:reset": "bash scripts/walk-in/reset.sh"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.13.0",

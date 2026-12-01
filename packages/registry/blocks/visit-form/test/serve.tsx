@@ -546,18 +546,25 @@ export const loaded = async () => {
         .toBeVisible()
 }
 
-/** Adds the form named `name` from the add menu, opening it if it is closed. */
-export const addForm = async (name: RegExp) => {
-    const toggle = page.getByRole('button', { name: 'Add a form' })
-    if (toggle.element().getAttribute('aria-expanded') !== 'true') {
-        await userEvent.click(toggle)
+/** What opens the add dropdown. */
+export const addOpener = () => page.getByText('Add a form', { exact: true })
+
+/** Opens the add dropdown if it is closed. */
+export const openAdd = async () => {
+    if (addOpener().element().getAttribute('aria-expanded') !== 'true') {
+        await userEvent.click(addOpener())
     }
+    await expect.element(addOpener()).toHaveAttribute('aria-expanded', 'true')
+}
+
+/** Adds the form named `name` from the add dropdown, opening it if it is closed. */
+export const addForm = async (name: RegExp) => {
+    await openAdd()
     await userEvent.click(addable(name))
 }
 
-/** A form in the add menu, apart from the row of a form already in the visit. */
-export const addable = (name: RegExp) =>
-    page.getByRole('listitem').getByRole('button', { name })
+/** A form in the add dropdown. */
+export const addable = (name: RegExp) => page.getByRole('option', { name })
 
 /** The form whose heading is `heading`, as a region. */
 export const formOf = (heading: string) =>

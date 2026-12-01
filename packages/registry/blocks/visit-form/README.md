@@ -20,7 +20,7 @@ pnpm dlx shadcn@latest add devotta-labs/dhis2-blocks/visit-form
 ```
 
 A visit is derived, never stored: her events at `orgUnitId` with a visit date on `date` (`visitOf`). Opening a visit
-that has some shows each as a collapsed form with **Edit**. A new visit opens with no forms and the add menu open.
+that has some shows each as a collapsed form with **Edit**. A new visit opens with no forms.
 `addEventId` adds the form of one of her scheduled events at open. Inside `VisitForm`, `useVisitFormActions()` gives
 `addScheduled(eventId)` and `addStage(programStageId)` to add a form at any time (and `print(mode)`, under Printing), such as from a Due list a host places
 among the children; a form already on the page is unfolded and focused instead, and a form it adds takes focus.
@@ -42,15 +42,16 @@ soonest first, then the stages of programmes she has recorded forms in (not only
 programme name and stage order. Each shows its name with the programme beside it; only programmes of her tracked
 entity type and stages the user can write are offered, and a stage that is not repeatable only while she has no event
 in it. It filters on the page as typed.
-`VisitFormAdd` draws it; a visit places one, as the ids of its controls are the visit's. `look="button"`, the default,
-is an **Add a form** button with a search field and the list under it, for the visit's own column. `look="row"` is
-the last row of an outline, **Add a form**, that opens a dropdown with a search at its top and the forms under it
-grouped by programme, each by its name: arrows move through them, Enter adds one, Escape closes it. Once a form is
+`VisitFormAdd` draws it; a visit places one, as the ids of its controls are the visit's. **Add a form** opens a
+dropdown with a search at its top and the forms under it grouped by programme, each by its name: arrows move through
+them, Enter adds one, Escape closes it, and keys typed on **Add a form** go to the search. `look="button"`, the
+default, opens it from a button in the visit's own column; `look="row"` from the last row of an outline. Once a form is
 added, focus is on its heading.
 `onAdd()` is called after a form is added, by either look, such as to close a dialog the control sits in.
 Each form is a `section` headed by an `h2`, `<stage> · <programme>`, set apart from the next by a rule above its
-heading rather than a box (`VisitFormForms`'s `look="rules"`, the default). It holds an `EventForm` with a
-controller and `headingLevel={3}`, so its sections are `h3`, with `EventFormFields`, `EventFormFeedback` and `EventFormNotes`; the visit has its own actions. A form can be removed
+heading rather than a box (`VisitFormForms`'s `look="rules"`, the default). `VisitFormForms headingLevel={3}` heads
+them with `h3` instead, for a page that titles the visit with an `h2`. It holds an `EventForm` with a
+controller, its sections a level below the form's heading, with `EventFormFields`, `EventFormFeedback` and `EventFormNotes`; the visit has its own actions. A form can be removed
 until it is saved. Its heading is a button (`aria-expanded`) that folds and unfolds it, and opens a saved one as
 **Edit** does; a folded form stays on the page with what it holds, and unfolds when a Save or Complete stops at it,
 with focus on what stops it. `formNote({ programId, programStageId, eventId })` puts the host's content beside a

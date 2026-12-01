@@ -30,7 +30,7 @@ export const useVisitForm = (
 ) => {
     const { entries, addable, asks, settings, reads } = session
     const formId = useId()
-    const [adding, setAdding] = useState(session.entries.length === 0)
+    const [adding, setAdding] = useState(false)
     const [focus, setFocus] = useState<{ key: string; seq: number }>()
     const focusKey = focus?.key
     const setFocusKey = (key: string) =>

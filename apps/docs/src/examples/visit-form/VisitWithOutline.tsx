@@ -156,30 +156,33 @@ const Page = () => {
     const due = useDue()
     return (
         <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-            <VisitFormOutline
-                before={[
-                    {
-                        id: 'due',
-                        label: 'Due and overdue',
-                        targetId: 'due-heading',
-                        badge:
-                            due.length === 0 ? undefined : String(due.length),
-                    },
-                ]}
-                after={[
-                    {
-                        id: 'next',
-                        label: 'Next visits',
-                        targetId: 'next-heading',
-                    },
-                ]}
-                className="md:sticky md:top-4 md:self-start"
-            />
+            <div className="flex flex-col gap-2 md:sticky md:top-4 md:self-start">
+                <VisitFormOutline
+                    before={[
+                        {
+                            id: 'due',
+                            label: 'Due and overdue',
+                            targetId: 'due-heading',
+                            badge:
+                                due.length === 0
+                                    ? undefined
+                                    : String(due.length),
+                        },
+                    ]}
+                    after={[
+                        {
+                            id: 'next',
+                            label: 'Next visits',
+                            targetId: 'next-heading',
+                        },
+                    ]}
+                />
+                <VisitFormAdd look="row" />
+            </div>
             <div className="flex min-w-0 flex-col gap-6">
                 <VisitFormDate />
                 <DueList />
                 <VisitFormForms />
-                <VisitFormAdd />
                 <NextVisit />
                 <VisitFormFeedback />
                 <VisitFormActions>

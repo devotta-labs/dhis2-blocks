@@ -59,27 +59,31 @@ import { VisitForm } from '@/components/visit-form'
 
 The visit is derived, never stored: her events at the clinic with a visit date
 on `date`. Opening a visit that has some shows each as a form, collapsed, with
-**Edit** to open it. A new visit opens with no forms and the add menu open.
+**Edit** to open it. A new visit opens with no forms.
 
 Dates belong to events, as in Capture. The visit date at the top is the date
 new forms take; it is today by default and can be changed freely, since
 yesterday's or this morning's paper is normal, and changing it changes the date
-of every new form on the page. A saved form shows its own date in the form:
-changing it moves only that event, which then belongs to that day's visit. The
-forms on the page stay when the visit date changes.
+of every new form on the page. Each form's own date is a button on its heading
+row: a form can be given a day of its own, new or saved, and keeps it when the
+visit date changes. A form dated off the visit's day is saved on that day, so it
+belongs to that day's visit from then on. The forms on the page stay when the
+visit date changes.
 
-**Add a form** lists the forms she can have now in one list, by name with the
-programme beside it: those due for her at this clinic first, soonest first, then
+**Add a form** opens a dropdown of the forms she can have now, each by name under
+its programme: those due for her at this clinic first, soonest first, then
 the forms of programmes she has recorded forms in (a form she is only
 scheduled for does not count), then every other form the clinic
 offers, each by programme name and stage order. Only programmes of her tracked
 entity type, and only forms the user can enter data in, are offered; a form
 that is not repeatable is offered only while she has no event in it. Typing in
-**Find a form** filters the list on the page; it sends nothing.
+**Find a form** filters the list on the page; it sends nothing. A visit with an
+outline can open it from the outline's last row instead of a button.
 
 Each form is an `EventForm` with its programme's rules, in a section headed
-by its name and programme (`h2`), with its own sections at `h3`. A rule above
-each heading, not a box, separates the forms. The heading is a button that
+by its name and programme (`h2`, or `h3` with `headingLevel={3}`), with its own
+sections a level below. A rule above each heading separates the forms, or with
+`look="sheets"` each form is its own sheet. The heading is a button that
 folds the form and unfolds it; a folded form keeps what it holds. A form can be
 removed until it is saved; nothing is deleted. A form in a programme she is not
 in starts her care with the same Save: its heading asks for the incident date

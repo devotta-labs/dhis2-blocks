@@ -140,20 +140,14 @@ const Visit = ({
                 )}
             >
                 {outline && wide ? (
-                    <aside
-                        className={cn(
-                            'sticky top-4 flex flex-col gap-2 self-start',
-                            look === 'sheets' &&
-                                '[--dhis2-accent:var(--dhis2-background)]'
-                        )}
-                    >
+                    <aside className="sticky top-4 flex flex-col gap-2 self-start">
                         <VisitFormOutline sections={sections} />
                         <VisitFormAdd look="row" />
                     </aside>
                 ) : null}
                 <div className="flex max-w-2xl min-w-0 flex-col gap-6">
                     <VisitFormDate />
-                    <VisitFormForms look={look} />
+                    <VisitFormForms look={look} headingLevel={3} />
                     {outline ? null : <VisitFormAdd />}
                     <VisitFormFeedback />
                     <div

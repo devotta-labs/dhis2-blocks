@@ -101,7 +101,7 @@ export const VisitFormOutline = ({
             aria-label={i18n.t('This visit')}
             data-slot="visit-form-outline"
             className={cn(
-                'flex min-w-0 flex-col text-sm print:hidden',
+                'flex min-w-0 flex-col text-sm print:hidden [--dhis2-accent:var(--dhis2-accent-strong)]',
                 className
             )}
         >

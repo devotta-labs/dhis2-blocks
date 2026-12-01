@@ -11,6 +11,7 @@ import {
     editable,
     FOLLOW_UP,
     loaded,
+    openAdd,
     renderVisit,
     SCHEDULED,
     scheduledFollowUp,
@@ -87,14 +88,16 @@ test('addStage adds a new form of that stage', async () => {
         .toBe(2)
 })
 
-test('offerStage keeps a stage out of the menu and out of addStage', async () => {
+test('offerStage keeps a stage out of the dropdown and out of addStage', async () => {
     await renderVisit(events, {
         children: parts,
         offerStage: ({ programStageId }) => programStageId !== CHILD_VISIT,
     })
     await loaded()
+    await openAdd()
     await expect.element(addable(/^Follow-up/)).toBeVisible()
     expect(addable(/^Child visit/).query()).toBeNull()
+    await userEvent.keyboard('{Escape}')
     await press('Press child visit')
     expect(regions()).toBe(0)
 })
@@ -105,6 +108,8 @@ test('addEventId and addScheduled still add a scheduled event in a rejected stag
     await renderVisit(events, { offerStage, addEventId: SCHEDULED })
     await loaded()
     await editable('Follow-up · Child health')
+    await openAdd()
+    await expect.element(addable(/^Child visit/)).toBeVisible()
     expect(addable(/^Follow-up/).query()).toBeNull()
 })
 

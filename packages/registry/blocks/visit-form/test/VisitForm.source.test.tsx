@@ -20,6 +20,7 @@ import {
     CHILD_VISIT,
     editable,
     formOf,
+    openAdd,
     renderVisit,
 } from './serve'
 import { save, weigh } from './parts'
@@ -103,7 +104,7 @@ const parts = (
     </>
 )
 
-test("the page shows the source's notice, forms and add menu", async () => {
+test("the page shows the source's notice, forms and add dropdown", async () => {
     const added: string[] = []
     const add = (id: string) => {
         added.push(id)
@@ -115,12 +116,12 @@ test("the page shows the source's notice, forms and add menu", async () => {
         .element(page.getByRole('button', { name: FORM, exact: true }))
         .toBeVisible()
 
-    await userEvent.click(page.getByRole('button', { name: 'Add a form' }))
-    await userEvent.click(
-        page
-            .getByRole('listitem')
-            .getByRole('button', { name: /^Measles dose/ })
-    )
+    await openAdd()
+    const measles = page
+        .getByRole('group', { name: 'Shots' })
+        .getByRole('option', { name: 'Measles dose' })
+    await expect.element(measles).toBeVisible()
+    await userEvent.click(measles)
     expect(added).toEqual(['other'])
 })
 

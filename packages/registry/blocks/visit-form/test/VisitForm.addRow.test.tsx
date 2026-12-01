@@ -32,7 +32,14 @@ const options = () =>
 const headingOf = (form: string) =>
     page.getByRole('heading', { level: 2, name: form }).getByRole('button')
 
-test('a new visit opens with the dropdown open, without taking focus', async () => {
+test('Add a form is named for screen readers', async () => {
+    await renderRow()
+    await expect
+        .element(page.getByRole('combobox', { name: 'Add a form' }))
+        .toBeVisible()
+})
+
+test('a new visit opens with the dropdown closed', async () => {
     await renderVisit(
         {},
         {
@@ -46,8 +53,8 @@ test('a new visit opens with the dropdown open, without taking focus', async () 
         }
     )
     await loaded()
-    await expect.element(find()).toBeVisible()
-    await expect.element(find()).not.toHaveFocus()
+    await expect.element(row()).toHaveAttribute('aria-expanded', 'false')
+    expect(find().query()).toBeNull()
 })
 
 test('the row opens a dropdown with its search focused; typing filters the forms, grouped by programme', async () => {
@@ -84,6 +91,21 @@ test('the row opens a dropdown with its search focused; typing filters the forms
     await userEvent.fill(find(), 'zzz')
     await expect.element(page.getByText('No form matches')).toBeVisible()
     expect(page.getByRole('option').elements()).toEqual([])
+})
+
+test('keys typed as the row opens, or on the closed row, reach the search', async () => {
+    await renderRow()
+    row().element().focus()
+    await userEvent.keyboard('{Enter}malar')
+    await expect.element(find()).toHaveValue('malar')
+    await expect.element(find()).toHaveFocus()
+    await expect.poll(options).toEqual(['Malaria test', 'Malaria review'])
+
+    await userEvent.keyboard('{Escape}')
+    await expect.element(row()).toHaveFocus()
+    await userEvent.keyboard('nut')
+    await expect.element(find()).toHaveValue('nut')
+    await expect.element(find()).toHaveFocus()
 })
 
 test('ArrowDown and Enter add the first form, and focus goes to its heading', async () => {

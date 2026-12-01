@@ -49,6 +49,41 @@ test('its sections are h3', async () => {
         .toBeVisible()
 })
 
+test('with headingLevel 3 a form is an h3 and its sections h4', async () => {
+    await renderVisit(
+        {},
+        {
+            addEventId: SCHEDULED,
+            children: (
+                <>
+                    <VisitFormDate />
+                    <VisitFormForms headingLevel={3} />
+                    <VisitFormAdd />
+                </>
+            ),
+        }
+    )
+    await loaded()
+    await editable('Follow-up · Child health')
+    await expect
+        .element(
+            page.getByRole('heading', {
+                level: 3,
+                name: 'Follow-up · Child health',
+            })
+        )
+        .toBeVisible()
+    await expect
+        .element(
+            formOf('Follow-up · Child health').getByRole('heading', {
+                level: 4,
+                name: 'Measurements',
+            })
+        )
+        .toBeVisible()
+    expect(page.getByRole('heading', { level: 2 }).elements()).toEqual([])
+})
+
 test("a saved form's heading button folds and unfolds it", async () => {
     await renderVisit({ events: { [CHILD]: [savedChildVisit] } })
     await loaded()

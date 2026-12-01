@@ -2,7 +2,14 @@ import { page, userEvent } from 'vitest/browser'
 import { roleColour } from '../../../test/roleColour'
 import { VisitFormForms } from '../ui/VisitFormForms'
 import { VisitFormOutline } from '../ui/VisitFormOutline'
-import { addForm, editable, loaded, renderVisit, SCHEDULED } from './serve'
+import {
+    addForm,
+    editable,
+    loaded,
+    openAdd,
+    renderVisit,
+    SCHEDULED,
+} from './serve'
 
 describe('visit form with more contrast', () => {
     it('runs with more contrast', () => {
@@ -13,10 +20,16 @@ describe('visit form with more contrast', () => {
         await renderVisit()
         await loaded()
         const colour = (element: Element) => getComputedStyle(element).color
-        const programme = page
-            .getByRole('button', { name: 'Follow-up Child health' })
-            .getByText('Child health')
-        expect(colour(programme.element())).toBe(roleColour('muted-foreground'))
+        await openAdd()
+        const programme = page.getByRole('group', { name: 'Child health' })
+        const form = programme.getByRole('option', { name: 'Follow-up' })
+        await expect.element(form).toBeVisible()
+        expect(colour(form.element())).toBe(roleColour('foreground'))
+        expect(
+            colour(
+                programme.getByText('Child health', { exact: true }).element()
+            )
+        ).toBe(roleColour('muted-foreground'))
 
         await addForm(/^Nutrition check/)
         await editable('Nutrition check · Nutrition')

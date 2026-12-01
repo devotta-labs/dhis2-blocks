@@ -11,6 +11,7 @@ import {
 } from './parts'
 import {
     addForm,
+    addOpener,
     editable,
     formOf,
     loaded,
@@ -84,9 +85,7 @@ test('one flag and one field are said in the singular', async () => {
 test('with no form there is no line', async () => {
     await renderVisit({ events: {} }, { children: parts(null) })
     await loaded()
-    await expect
-        .element(page.getByRole('button', { name: 'Add a form' }))
-        .toBeVisible()
+    await expect.element(addOpener()).toBeVisible()
     expect(lines()).toEqual([])
 })
 

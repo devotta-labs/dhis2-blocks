@@ -164,10 +164,13 @@ const EntryDate = ({ entry }: { entry: VisitEntry }) => {
 const Entry = ({
     entry,
     look,
+    headingLevel,
 }: {
     entry: VisitEntry
     look: VisitFormFormsLook
+    headingLevel: 2 | 3
 }) => {
+    const Heading = headingLevel === 3 ? 'h3' : 'h2'
     const {
         formId,
         outlines,
@@ -267,7 +270,7 @@ const Entry = ({
                         : 'flex flex-wrap items-center gap-1'
                 }
             >
-                <h2
+                <Heading
                     className={
                         sheets
                             ? 'm-0 flex min-w-48 flex-1 flex-wrap items-center gap-2 text-base font-semibold text-dhis2-foreground'
@@ -321,7 +324,7 @@ const Entry = ({
                             {entry.context}
                         </span>
                     ) : null}
-                </h2>
+                </Heading>
                 {sheets ? (
                     <SheetStatus
                         entry={entry}
@@ -394,7 +397,7 @@ const Entry = ({
                         controller={controller}
                         history={earlier}
                         confirmSaved="off"
-                        headingLevel={3}
+                        headingLevel={headingLevel === 3 ? 4 : 3}
                         onOutlineChange={(outline) => setOutline(key, outline)}
                         onValuesChange={(held) => values.set(key, held)}
                         onDirtyChange={(dirty) => setFormDirty(key, dirty)}
@@ -416,8 +419,9 @@ const Entry = ({
 }
 
 /**
- * The visit's forms, stacked, each a section under an h2 of its name and programme, whose button folds it; a saved
- * one opens when asked. In print each form is its summary: what was recorded, or blank to fill by hand.
+ * The visit's forms, stacked, each a section under a heading of its name and programme, whose button folds it; a
+ * saved one opens when asked. `headingLevel` (2, the default, or 3) is that heading's level, the forms' own sections a
+ * level below. In print each form is its summary: what was recorded, or blank to fill by hand.
  *
  * `look` sets the forms apart: `rules` (the default) draws a rule above each heading; `sheets` draws each form as its
  * own sheet, the programme beside the name, `Saved` or its counts beside the heading, a folded one stacked on a
@@ -425,8 +429,10 @@ const Entry = ({
  */
 export const VisitFormForms = ({
     look = 'rules',
+    headingLevel = 2,
 }: {
     look?: VisitFormFormsLook
+    headingLevel?: 2 | 3
 }) => {
     const { entries } = useVisitFormContext()
     return entries.length === 0 ? null : (
@@ -436,7 +442,12 @@ export const VisitFormForms = ({
             }
         >
             {entries.map((entry) => (
-                <Entry key={entry.key} entry={entry} look={look} />
+                <Entry
+                    key={entry.key}
+                    entry={entry}
+                    look={look}
+                    headingLevel={headingLevel}
+                />
             ))}
         </div>
     )

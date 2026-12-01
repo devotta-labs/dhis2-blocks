@@ -61,6 +61,7 @@ key-value pairs and form-level warnings. `EventFormNotes` holds the event's
 notes and a box for one more. `EventFormActions` holds what to fix, Save,
 Complete and Reopen. Without children the form shows them in that order; place them
 yourself to put something between them, or leave out the notes.
+`EventFormOutline` and `EventFormSummary` are never shown unless you place them.
 
 ```tsx
 <EventForm programId={programId} programStageId={stageId} orgUnitId={orgUnitId}>
@@ -114,6 +115,32 @@ For an outline of your own over headings you know, `useCurrentAnchor(anchorIds)`
 returns the id of the one in view (scrolled to the end, the one a jump focused, else the last one in view),
 `jumpTo(anchorId)` jumps to any element as the outline does, and
 `useHeadingFocusMovesOn(anchorIds)` moves focus on from a heading that leaves.
+
+## Printing the form
+
+`EventFormSummary` is the form as text, for printing; it is not in the default
+children. It lists the event date unless the host dates the form, then each
+section the rules show, its name a heading over a list of label and answer.
+As a record it lists only the answered fields, each answer as its value type
+reads (an option by its name, a yes/no as _Yes_ or _No_, an org unit or a file
+by its name), and only the sections with one; with nothing answered it says
+_Nothing recorded_. With `blank` it lists every field the rules show, answered
+or not, and prints no answer: a field with six options or fewer, or a yes/no,
+gets a box per option (leaving out the options the rules hide), a long text
+three ruled lines and every other field one, and a required field says
+_Required_ after its label. Fields and sections the rules hide are left out in
+both, and so are the categories and the location. Its headings are at
+`headingLevel` and carry no id, so it can sit beside `EventFormFields`.
+
+```tsx
+<EventForm programId={programId} programStageId={stageId} orgUnitId={orgUnitId}>
+    <div className="print:hidden">
+        <EventFormFields />
+    </div>
+    <EventFormSummary className="hidden print:block" />
+    <EventFormActions />
+</EventForm>
+```
 
 ## Notes
 

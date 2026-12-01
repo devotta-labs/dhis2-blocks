@@ -207,7 +207,7 @@ export const SiteShell = () => {
 
     return (
         <div className="min-h-screen bg-background text-foreground">
-            <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-border bg-background/95 backdrop-blur">
+            <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-border bg-background/95 backdrop-blur print:hidden">
                 <div className="flex h-full items-center gap-3 px-4 md:px-6">
                     <button
                         type="button"
@@ -289,7 +289,7 @@ export const SiteShell = () => {
             </header>
 
             {mobileOpen && (
-                <div className="fixed inset-0 top-14 z-40 md:hidden">
+                <div className="fixed inset-0 top-14 z-40 md:hidden print:hidden">
                     <button
                         type="button"
                         aria-label="Close navigation"
@@ -302,7 +302,7 @@ export const SiteShell = () => {
                 </div>
             )}
 
-            <div className="pt-14">
+            <div className="pt-14 print:pt-0">
                 <Outlet />
             </div>
         </div>

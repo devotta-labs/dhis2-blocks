@@ -63,6 +63,11 @@ const LABS = {
             ({ LocationInputLab }) => ({ default: LocationInputLab })
         )
     ),
+    'visit-form': lazy(() =>
+        import('./visit-form/VisitFormLab').then(({ VisitFormLab }) => ({
+            default: VisitFormLab,
+        }))
+    ),
 } satisfies Record<PlaygroundSlug, ComponentType>
 
 const isPlaygroundSlug = (slug?: string): slug is PlaygroundSlug =>
@@ -113,7 +118,7 @@ export const PlaygroundPage = () => {
     }
     const Lab = LABS[slug]
     return (
-        <div className="h-[calc(100dvh-3.5rem)]">
+        <div className="h-[calc(100dvh-3.5rem)] print:h-auto">
             <LabPicker.Provider value={<BlockPicker slug={slug} />}>
                 <Suspense fallback={<div className="h-full bg-muted" />}>
                     <Lab key={slug} />

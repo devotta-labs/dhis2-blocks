@@ -16,6 +16,8 @@ import {
     VisitFormDate,
     VisitFormFeedback,
     VisitFormForms,
+    VisitFormNext,
+    VisitFormStatus,
 } from '@/components/visit-form'
 import type { VisitSchedule } from '@/components/visit-schedule'
 
@@ -94,7 +96,10 @@ const VisitDue = () => {
             <VisitFormForms />
             <VisitFormAdd />
             <VisitFormFeedback />
-            <VisitFormActions />
+            <VisitFormActions>
+                <VisitFormStatus />
+                <VisitFormNext />
+            </VisitFormActions>
         </VisitForm>
     )
 }

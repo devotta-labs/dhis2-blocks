@@ -12,6 +12,9 @@ This preview records today's visit of a woman in the Sierra Leone demo
 database. The preview is live: what you save is saved to the demo database
 behind this site.
 
+[Try the playground](/playground/visit-form) to explore a small, a clinic and a
+massive visit, at desktop and phone width, from DHIS2's tracker or from memory.
+
 ## Installation
 
 <InstallCommand item="visit-form" />
@@ -49,6 +52,7 @@ import { VisitForm } from '@/components/visit-form'
 | `onDirtyChange(dirty)`                             | Called when the visit gains or loses changes it has not saved: a form added, or one changed.                                      |
 | `onCancel()`                                       | Called by the footer's **Cancel**, shown only with it. Leaving, and asking about unsaved changes, is yours.                       |
 | `client`                                           | Reads the person and the clinic's programmes; the default is app-runtime's engine.                                                |
+| `source`                                           | What a visit is and how it is saved (see [Source](#source)); the default is DHIS2's tracker. Read when the visit opens.           |
 | `children`                                         | The parts, placed. Without them the visit shows all five.                                                                         |
 
 ## What it does
@@ -103,7 +107,10 @@ back, it says how many fields to fix instead (_1 to fix_), or _something to
 fix_ when what holds it back is not a field, such as a part of your page. The
 line is announced on each held-back Save or Complete, even when it reads the
 same. Typing changes it without a word. Removing a form starts the counts
-afresh.
+afresh. With one form the line leaves out the count of forms, says the flags
+only when there are some, and the last part only when fields are left or an
+attempt was held back (_1 flag · 2 required left_); with nothing to say, or no
+form, there is no line.
 
 ## A long visit
 
@@ -122,7 +129,36 @@ form lists only its heading. Each of your entries is
 `{ id, label, targetId, badge? }`: `targetId` is the id of a heading to jump
 to, `badge` a short count beside the label. Pressing an entry scrolls its
 heading to the top and moves focus to it; a folded form unfolds first. The
-entry in view is marked (`aria-current="location"`).
+entry in view is marked (`aria-current="location"`). A folded form's link
+carries its sections' counts summed (**2 flags**, **7 left** or **To fix**);
+unfolded, its sections carry their own. `onJump()` is called after each jump,
+such as to close a sheet the outline sits in on a phone.
+
+A place is one of your entries, a form's heading, or a named section of an
+unfolded form. With fewer than three the visit is short enough to see whole,
+and the outline draws nothing. The `nav` carries
+`data-slot="visit-form-outline"`, so your grid can drop its column when it is
+absent, with `:has()`. `useVisitFormPlaces(host?)` gives the count, with `host`
+of your own entries, such as to show a button that opens the outline only when
+it draws.
+
+```tsx
+<div className="grid gap-6 md:has-[[data-slot=visit-form-outline]]:grid-cols-[14rem_minmax(0,1fr)]">
+    <aside className="empty:hidden md:sticky md:top-4 md:self-start">
+        <VisitFormOutline onJump={closeSheet} />
+    </aside>
+    <div className="flex min-w-0 flex-col gap-6">…</div>
+</div>
+```
+
+Beside the status line, `VisitFormNext` is one button to what is left, named
+for where it goes: _Next: Measurements · Follow-up_ for a named section, _Next:
+Follow-up · Child health_ for a form's unnamed one. It goes to the first
+section in page order with fields to fix after a held-back Save or Complete,
+else with required fields left, and moves focus to its heading; a folded form
+unfolds on the way. It draws nothing when nothing is left, or when the visit
+has fewer than three places (your entries not counted). It is part of
+`VisitFormActions`, and exported on its own.
 
 `useVisitFormActions()` gives `addScheduled(eventId)` and
 `addStage(programStageId)`, so a due list can add a form at any time. A form
@@ -163,6 +199,115 @@ programme, the enrolment the visit uses, an id already made for one it starts),
 `useVisitFormEvents()` (per programme, what the save leaves scheduled) and
 `useVisitFormValue(eventId, dataElementId)` (one value a form holds now).
 
+## Printing
+
+In print each form is its `EventFormSummary`: its heading, then what was
+recorded. The visit date prints as text. The outline, the add menu, the
+feedback, the actions, a form's **Edit** and **Remove**, and what a form asks
+above its fields do not print. The browser's own print prints the forms that
+are open as records; a folded form prints its heading alone.
+
+`VisitFormPrint` is a **Print** menu with two choices: **What was recorded**,
+each form listing its answered fields, and **Blank forms**, each listing every
+field the rules show with room to write, to fill by hand and type in later. It
+is not in the default children: place it where your page keeps its secondary
+actions. `useVisitFormActions().print('record' | 'blank')` does the same from a
+button of your own. Either opens every form, waits until each has loaded, then
+prints; the forms folded by hand fold again and blank mode is put away. The
+forms it opened stay open. While it waits the menu reads **Preparing…** and is
+disabled.
+
+```tsx
+<VisitForm trackedEntityId={personId} orgUnitId={clinicId} date={date}>
+    <VisitFormDate />
+    <VisitFormForms />
+    <VisitFormAdd />
+    <VisitFormFeedback />
+    <div className="flex flex-wrap items-center justify-between gap-2">
+        <VisitFormPrint />
+        <VisitFormActions />
+    </div>
+</VisitForm>
+```
+
+## Source
+
+A source decides what a visit is: which forms are on the page, what can be
+added, what a form asks before saving, and how the visit is saved. It is two
+hooks. `useLoad(subject)` reads what the visit stands on and says `loading`,
+`failed` or `ready`, with an optional `notice` shown above the visit as a
+warning. `useSession(subject, loaded)` holds the visit being built; the visit
+mounts it once `useLoad` is ready. The subject is what the props say, live:
+`trackedEntityId`, `orgUnitId`, `date`, `addEventId` and `offerStage`.
+
+The default is `createTrackerVisitSource({ client })`, which is everything
+above: her events at the clinic on the date, a new enrolment with a form of a
+programme she is not in, and one tracker import. `source` is read when the
+visit opens, so a source made inline is kept.
+
+| The source's session                                                       | The visit                                                                                          |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Which forms are on the page, saved or not, opened or not                   | Focus, folding, the outline, the status line                                                       |
+| What can be added; what adding does (an enrolment to start, ids made once) | The add menu's open state and its filter                                                           |
+| What a form asks before saving, its answers and their errors               | Drawing those fields; focusing them                                                                |
+| Building and sending the save; what a refusal means for each form and part | Collecting the forms and parts; busy, Saved, Nothing to save, the Complete question, announcements |
+| What parts read (`reads`)                                                  | Dirty; `onSaved`, `onDirtyChange`, `onCancel`                                                      |
+
+`reads` is optional. Under a session without it, `useVisitFormVisit`,
+`useVisitFormEnrollments` and `useVisitFormEvents` throw.
+
+A source of one fixed form, saved elsewhere:
+
+```tsx
+const bookSource: VisitSource<null> = {
+    useLoad: () => ({ status: 'ready', loaded: null }),
+    useSession: ({ trackedEntityId, orgUnitId }) => {
+        const [saved, setSaved] = useState(false)
+        const entry = {
+            key: weighingId,
+            title: 'Weighing',
+            context: 'Under-fives',
+            programId,
+            programStageId,
+            trackedEntityId,
+            orgUnitId,
+            saved,
+            open: true,
+        }
+        return {
+            settings: { calendar: 'gregorian', dateFormat: 'YYYY-MM-DD' },
+            entries: [entry],
+            addable: [],
+            add: () => undefined,
+            addScheduled: () => undefined,
+            addStage: () => undefined,
+            remove: () => {},
+            open: () => {},
+            asks: [],
+            answer: () => {},
+            begin: () => [],
+            lacking: () => [],
+            save: async ({ forms }) => {
+                await keepInBook(forms.map(({ event }) => event))
+                setSaved(true)
+                return {
+                    ok: true,
+                    eventIds: forms.map(({ key }) => key),
+                    enrollmentIds: [],
+                }
+            },
+        }
+    },
+}
+
+;<VisitForm
+    trackedEntityId={personId}
+    orgUnitId={clinicId}
+    date={date}
+    source={bookSource}
+/>
+```
+
 ## Reading her once
 
 `personRecordQueryOptions(client, trackedEntityId)` is the query the visit
@@ -195,6 +340,13 @@ const { data: person } = useQuery(personRecordQueryOptions(client, personId))
 `VisitFormAdd` holds the add menu. `VisitFormFeedback` holds what stopped the
 last Save or Complete. `VisitFormActions` holds **Cancel**, when you pass
 `onCancel`, then Save and Complete, with the line that says how the visit
-stands. Without children the visit shows them in that order; place them
-yourself to put something between them. `VisitFormOutline` is never shown
-unless you place it. Leaving the visit is your navigation.
+stands and `VisitFormNext`. Without children the visit shows them in that
+order; place them yourself to put something between them. `VisitFormOutline`
+and `VisitFormPrint` are never shown unless you place them. Leaving the visit
+is your navigation.
+
+Inside the visit, `useVisitFormActions()` gives `addScheduled`, `addStage` and
+`print`; `useVisitFormPlaces(host?)` the number of places the outline counts;
+`useVisitFormContribution` joins the save; and `useVisitFormVisit`,
+`useVisitFormEnrollments`, `useVisitFormEvents` and `useVisitFormValue` read
+the visit.

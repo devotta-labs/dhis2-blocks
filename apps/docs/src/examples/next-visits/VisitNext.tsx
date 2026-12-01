@@ -21,7 +21,9 @@ import {
     VisitFormDate,
     VisitFormFeedback,
     VisitFormForms,
+    VisitFormNext,
     VisitFormOutline,
+    VisitFormStatus,
 } from '@/components/visit-form'
 import type { VisitSchedule } from '@/components/visit-schedule'
 
@@ -129,7 +131,10 @@ const Page = () => {
                     <NextVisitsList />
                 </NextVisits>
                 <VisitFormFeedback />
-                <VisitFormActions />
+                <VisitFormActions>
+                    <VisitFormStatus />
+                    <VisitFormNext />
+                </VisitFormActions>
             </div>
         </div>
     )

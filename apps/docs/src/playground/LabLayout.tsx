@@ -43,9 +43,9 @@ export const LabLayout = ({
     const [controls, setControls] = useState(false)
 
     return (
-        <div className="lab flex h-full flex-col bg-background md:flex-row">
+        <div className="lab flex h-full flex-col bg-background md:flex-row print:block print:h-auto print:bg-transparent">
             <aside
-                className={`lab-chrome flex shrink-0 flex-col border-b border-border bg-background md:max-h-none md:w-80 md:border-e md:border-b-0 ${controls ? 'max-h-[60%]' : ''}`}
+                className={`lab-chrome flex shrink-0 flex-col border-b border-border bg-background md:max-h-none md:w-80 md:border-e md:border-b-0 print:hidden ${controls ? 'max-h-[60%]' : ''}`}
             >
                 <div className="flex h-12 shrink-0 items-center gap-2 px-4 md:h-14">
                     <h1 className="m-0 text-sm font-semibold text-foreground">
@@ -67,12 +67,12 @@ export const LabLayout = ({
                     {sidebar}
                 </div>
             </aside>
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 bg-muted/40 p-2 md:p-4">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 bg-muted/40 p-2 md:p-4 print:block print:bg-transparent print:p-0">
                 <LabCanvas source={source}>{children}</LabCanvas>
                 {panel && (
                     <section
                         aria-label={panel.title}
-                        className={`lab-chrome flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card ${open ? 'h-[38%]' : ''}`}
+                        className={`lab-chrome flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card print:hidden ${open ? 'h-[38%]' : ''}`}
                     >
                         <button
                             type="button"

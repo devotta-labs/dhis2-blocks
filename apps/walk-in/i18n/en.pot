@@ -1,0 +1,1670 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: i18next-conv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"POT-Creation-Date: 2026-12-01T09:24:40.924Z\n"
+"PO-Revision-Date: 2026-12-01T09:24:40.925Z\n"
+
+msgid "Choose a clinic"
+msgstr "Choose a clinic"
+
+msgid "Your clinics could not be loaded"
+msgstr "Your clinics could not be loaded"
+
+msgid "No clinic assigned"
+msgstr "No clinic assigned"
+
+msgid "You are not assigned to a clinic. Ask your administrator for access."
+msgstr "You are not assigned to a clinic. Ask your administrator for access."
+
+msgid "Today"
+msgstr "Today"
+
+msgid "Clinic"
+msgstr "Clinic"
+
+msgid "Search clinics"
+msgstr "Search clinics"
+
+msgid "Clinics could not be loaded"
+msgstr "Clinics could not be loaded"
+
+msgid "All clinics"
+msgstr "All clinics"
+
+msgid "No clinics found"
+msgstr "No clinics found"
+
+msgid "Loading more clinics"
+msgstr "Loading more clinics"
+
+msgid "More clinics could not be loaded. Try again"
+msgstr "More clinics could not be loaded. Try again"
+
+msgid "Clinic changed to {{name}}"
+msgstr "Clinic changed to {{name}}"
+
+msgid "File"
+msgstr "File"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "No"
+msgstr "No"
+
+msgid "Edit this field in its own form"
+msgstr "Edit this field in its own form"
+
+msgid "required"
+msgstr "required"
+
+msgid "Showing {{shown}} of {{total}} matches"
+msgstr "Showing {{shown}} of {{total}} matches"
+
+msgid "Years: {{years}}, months: {{months}}, days: {{days}}"
+msgstr "Years: {{years}}, months: {{months}}, days: {{days}}"
+
+msgid "Enter whole numbers of zero or more"
+msgstr "Enter whole numbers of zero or more"
+
+msgid "No date of birth is this age today"
+msgstr "No date of birth is this age today"
+
+msgid "Date of birth"
+msgstr "Date of birth"
+
+msgid "Years"
+msgstr "Years"
+
+msgid "Months"
+msgstr "Months"
+
+msgid "Days"
+msgstr "Days"
+
+msgid "Enter a latitude between -90 and 90"
+msgstr "Enter a latitude between -90 and 90"
+
+msgid "Enter a longitude between -180 and 180"
+msgstr "Enter a longitude between -180 and 180"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Connect to the internet to upload files"
+msgstr "Connect to the internet to upload files"
+
+msgid "Choose an image"
+msgstr "Choose an image"
+
+msgid "Choose a file"
+msgstr "Choose a file"
+
+msgid "Remove"
+msgstr "Remove"
+
+msgid "Ctrl+Enter or ⌘+Enter saves"
+msgstr "Ctrl+Enter or ⌘+Enter saves"
+
+msgid "Selected options: {{options}}"
+msgstr "Selected options: {{options}}"
+
+msgid "No matches"
+msgstr "No matches"
+
+msgid "Clear all"
+msgstr "Clear all"
+
+msgid "Remove {{name}}"
+msgstr "Remove {{name}}"
+
+msgid "Could not upload the file: {{reason}}"
+msgstr "Could not upload the file: {{reason}}"
+
+msgid "Could not upload the file. Try again."
+msgstr "Could not upload the file. Try again."
+
+msgid "Choose an image file"
+msgstr "Choose an image file"
+
+msgid "Uploading {{file}}"
+msgstr "Uploading {{file}}"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "Date format: {{format}}"
+msgstr "Date format: {{format}}"
+
+msgid "Choose date"
+msgstr "Choose date"
+
+msgid "Previous month"
+msgstr "Previous month"
+
+msgid "Next month"
+msgstr "Next month"
+
+msgid "Still uploading"
+msgstr "Still uploading"
+
+msgid "Unknown ({{id}})"
+msgstr "Unknown ({{id}})"
+
+msgid "Connect to the internet to search"
+msgstr "Connect to the internet to search"
+
+msgid "Type two or more characters to search"
+msgstr "Type two or more characters to search"
+
+msgid "Searching…"
+msgstr "Searching…"
+
+msgid "Error: {{message}}"
+msgstr "Error: {{message}}"
+
+msgid "Error:"
+msgstr "Error:"
+
+msgid "Warning: {{message}}"
+msgstr "Warning: {{message}}"
+
+msgid "Warning:"
+msgstr "Warning:"
+
+msgid "No organisation units found"
+msgstr "No organisation units found"
+
+msgid "No users found"
+msgstr "No users found"
+
+msgid "You are offline"
+msgstr "You are offline"
+
+msgid "Could not search. Try again."
+msgstr "Could not search. Try again."
+
+msgid "Enter a date of birth that is not in the future"
+msgstr "Enter a date of birth that is not in the future"
+
+msgid "Choose one of the options"
+msgstr "Choose one of the options"
+
+msgid "Enter a number"
+msgstr "Enter a number"
+
+msgid "Use a full stop for decimals"
+msgstr "Use a full stop for decimals"
+
+msgid "Enter a valid date"
+msgstr "Enter a valid date"
+
+msgid "Enter a valid date and time"
+msgstr "Enter a valid date and time"
+
+msgid "Enter a whole number between -2147483648 and 2147483647"
+msgstr "Enter a whole number between -2147483648 and 2147483647"
+
+msgid "Enter a value in the required format"
+msgstr "Enter a value in the required format"
+
+msgid "Enter a valid coordinate"
+msgstr "Enter a valid coordinate"
+
+msgid "Enter a whole number"
+msgstr "Enter a whole number"
+
+msgid "Enter a whole number greater than zero"
+msgstr "Enter a whole number greater than zero"
+
+msgid "Enter a whole number less than zero"
+msgstr "Enter a whole number less than zero"
+
+msgid "Enter a whole number of zero or more"
+msgstr "Enter a whole number of zero or more"
+
+msgid "Enter a percentage between 0 and 100"
+msgstr "Enter a percentage between 0 and 100"
+
+msgid "Enter a number between 0 and 1"
+msgstr "Enter a number between 0 and 1"
+
+msgid "Enter a single letter"
+msgstr "Enter a single letter"
+
+msgid "Enter a valid email address"
+msgstr "Enter a valid email address"
+
+msgid "Enter a valid phone number"
+msgstr "Enter a valid phone number"
+
+msgid "Enter a valid URL"
+msgstr "Enter a valid URL"
+
+msgid "Enter a valid time"
+msgstr "Enter a valid time"
+
+msgid "Select a valid organisation unit"
+msgstr "Select a valid organisation unit"
+
+msgid "Select Yes or No"
+msgstr "Select Yes or No"
+
+msgid "Only Yes can be selected"
+msgstr "Only Yes can be selected"
+
+msgid "You cannot enter data in this stage"
+msgstr "You cannot enter data in this stage"
+
+msgid "This event is completed and locked"
+msgstr "This event is completed and locked"
+
+msgid "Program rules didn't load, so the form is read-only"
+msgstr "Program rules didn't load, so the form is read-only"
+
+msgid "Saving"
+msgstr "Saving"
+
+msgid "Reopened"
+msgstr "Reopened"
+
+msgid "This program has no such stage"
+msgstr "This program has no such stage"
+
+msgid "DHIS2 did not confirm the save. Check your connection and save again."
+msgstr "DHIS2 did not confirm the save. Check your connection and save again."
+
+msgid "You cannot enter data for {{option}}"
+msgstr "You cannot enter data for {{option}}"
+
+msgid "{{option}} is not used at this org unit"
+msgstr "{{option}} is not used at this org unit"
+
+msgid "{{option}} starts on {{date}}"
+msgstr "{{option}} starts on {{date}}"
+
+msgid "{{option}} ended on {{date}}"
+msgstr "{{option}} ended on {{date}}"
+
+msgid "{{label}} (from the enrolment)"
+msgstr "{{label}} (from the enrolment)"
+
+msgid "{{label}} (previous event)"
+msgstr "{{label}} (previous event)"
+
+msgid "{{label}} (another event)"
+msgstr "{{label}} (another event)"
+
+msgid "{{label}} ({{stage}})"
+msgstr "{{label}} ({{stage}})"
+
+msgid "{{label}} is not answered"
+msgstr "{{label}} is not answered"
+
+msgid "{{label}} is {{value}}"
+msgstr "{{label}} is {{value}}"
+
+msgid "{{count}} more"
+msgid_plural "{{count}} more"
+msgstr[0] "{{count}} more"
+msgstr[1] "{{count}} more"
+
+msgid "Cleared by rule \"{{rule}}\""
+msgstr "Cleared by rule \"{{rule}}\""
+
+msgid "Set by rule \"{{rule}}\""
+msgstr "Set by rule \"{{rule}}\""
+
+msgid "Required by rule \"{{rule}}\""
+msgstr "Required by rule \"{{rule}}\""
+
+msgid "Some options removed by rule \"{{rule}}\""
+msgstr "Some options removed by rule \"{{rule}}\""
+
+msgid "Said by rule \"{{rule}}\""
+msgstr "Said by rule \"{{rule}}\""
+
+msgid "{{label}}: hidden by rule \"{{rule}}\""
+msgstr "{{label}}: hidden by rule \"{{rule}}\""
+
+msgid "{{sentence}} because {{reasons}}"
+msgstr "{{sentence}} because {{reasons}}"
+
+msgid "{{sentence}}. Your answer \"{{value}}\" will be removed when you save."
+msgstr "{{sentence}}. Your answer \"{{value}}\" will be removed when you save."
+
+msgid "{{sentence}}. Your answer \"{{value}}\" is not saved while it is hidden."
+msgstr "{{sentence}}. Your answer \"{{value}}\" is not saved while it is hidden."
+
+msgid "Cleared"
+msgstr "Cleared"
+
+msgid "Set to {{value}}"
+msgstr "Set to {{value}}"
+
+msgid "Required"
+msgstr "Required"
+
+msgid "Some options removed"
+msgstr "Some options removed"
+
+msgid "Hidden"
+msgstr "Hidden"
+
+msgid "{{lead}} because {{reasons}}."
+msgstr "{{lead}} because {{reasons}}."
+
+msgid "Set automatically"
+msgstr "Set automatically"
+
+msgid "Required here"
+msgstr "Required here"
+
+msgid "Fewer options"
+msgstr "Fewer options"
+
+msgid "{{label}} hidden."
+msgstr "{{label}} hidden."
+
+msgid "{{label}} shown."
+msgstr "{{label}} shown."
+
+msgid "{{label}} required."
+msgstr "{{label}} required."
+
+msgid "{{label}} not required."
+msgstr "{{label}} not required."
+
+msgid "{{label}} cleared."
+msgstr "{{label}} cleared."
+
+msgid "{{label}} set to {{value}}."
+msgstr "{{label}} set to {{value}}."
+
+msgid "You do not have access to enter data for {{program}}."
+msgstr "You do not have access to enter data for {{program}}."
+
+msgid "{{orgUnit}} is not set up for {{program}}."
+msgstr "{{orgUnit}} is not set up for {{program}}."
+
+msgid "You do not have access to enter data at {{orgUnit}}."
+msgstr "You do not have access to enter data at {{orgUnit}}."
+
+msgid "{{sentence}} ({{code}})"
+msgstr "{{sentence}} ({{code}})"
+
+msgid "Coordinate"
+msgstr "Coordinate"
+
+msgid "Area"
+msgstr "Area"
+
+msgid "Report date"
+msgstr "Report date"
+
+msgid "A date in the future is not allowed"
+msgstr "A date in the future is not allowed"
+
+msgid "{{label}}: {{text}}"
+msgstr "{{label}}: {{text}}"
+
+msgid "Loading the form"
+msgstr "Loading the form"
+
+msgid "The form could not be loaded"
+msgstr "The form could not be loaded"
+
+msgid "Fix these before completing"
+msgstr "Fix these before completing"
+
+msgid "Fix these before saving"
+msgstr "Fix these before saving"
+
+msgid "Didn't reopen"
+msgstr "Didn't reopen"
+
+msgid "Didn't save"
+msgstr "Didn't save"
+
+msgid "Saved"
+msgstr "Saved"
+
+msgid "Still saving…"
+msgstr "Still saving…"
+
+msgid "Saving…"
+msgstr "Saving…"
+
+msgid "Completing…"
+msgstr "Completing…"
+
+msgid "Complete"
+msgstr "Complete"
+
+msgid "Reopening…"
+msgstr "Reopening…"
+
+msgid "Reopen"
+msgstr "Reopen"
+
+msgid "Stop waiting"
+msgstr "Stop waiting"
+
+msgid "Complete anyway?"
+msgstr "Complete anyway?"
+
+msgid "Complete anyway"
+msgstr "Complete anyway"
+
+msgid "Error: {{text}}"
+msgstr "Error: {{text}}"
+
+msgid "Warning: {{text}}"
+msgstr "Warning: {{text}}"
+
+msgid "On completing: {{text}}"
+msgstr "On completing: {{text}}"
+
+msgid "{{label}}: {{value}}"
+msgstr "{{label}}: {{value}}"
+
+msgid "{{count}} question hidden by rules"
+msgid_plural "{{count}} question hidden by rules"
+msgstr[0] "{{count}} question hidden by rules"
+msgstr[1] "{{count}} question hidden by rules"
+
+msgid "{{count}} questions hidden by rules"
+msgid_plural "{{count}} questions hidden by rules"
+msgstr[0] "{{count}} questions hidden by rules"
+msgstr[1] "{{count}} questions hidden by rules"
+
+msgid "\"{{section}}\" hidden by rules"
+msgstr "\"{{section}}\" hidden by rules"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "You"
+msgstr "You"
+
+msgid "Add a note"
+msgstr "Add a note"
+
+msgid "Sections of {{stage}}"
+msgstr "Sections of {{stage}}"
+
+msgid "{{sections}} hidden by rules"
+msgstr "{{sections}} hidden by rules"
+
+msgid "File attached"
+msgstr "File attached"
+
+msgid "Nothing recorded"
+msgstr "Nothing recorded"
+
+msgid "Earlier values for {{label}}"
+msgstr "Earlier values for {{label}}"
+
+msgid "Earlier values: {{label}}"
+msgstr "Earlier values: {{label}}"
+
+msgid "Set by a program rule"
+msgstr "Set by a program rule"
+
+msgid "To fix"
+msgstr "To fix"
+
+msgid "{{count}} flag"
+msgid_plural "{{count}} flag"
+msgstr[0] "{{count}} flag"
+msgstr[1] "{{count}} flag"
+
+msgid "{{count}} flags"
+msgid_plural "{{count}} flags"
+msgstr[0] "{{count}} flags"
+msgstr[1] "{{count}} flags"
+
+msgid "{{count}} left"
+msgid_plural "{{count}} left"
+msgstr[0] "{{count}} left"
+msgstr[1] "{{count}} left"
+
+msgid "not answered"
+msgstr "not answered"
+
+msgid "Rule: {{rule}}"
+msgstr "Rule: {{rule}}"
+
+msgid "Show rule"
+msgstr "Show rule"
+
+msgid "Why?"
+msgstr "Why?"
+
+msgid "{{marker}}, {{label}}: why"
+msgstr "{{marker}}, {{label}}: why"
+
+msgid "Why? {{label}}"
+msgstr "Why? {{label}}"
+
+msgid "Undone, {{count}} points"
+msgid_plural "Undone, {{count}} points"
+msgstr[0] "Undone, {{count}} points"
+msgstr[1] "Undone, {{count}} points"
+
+msgid "Stopped finding your location"
+msgstr "Stopped finding your location"
+
+msgid "Finding your location"
+msgstr "Finding your location"
+
+msgid "Point {{number}} added, {{accuracy}}"
+msgstr "Point {{number}} added, {{accuracy}}"
+
+msgid "That area has holes. This field takes one boundary."
+msgstr "That area has holes. This field takes one boundary."
+
+msgid "That is not a list of coordinates or a GeoJSON polygon"
+msgstr "That is not a list of coordinates or a GeoJSON polygon"
+
+msgid "1 point pasted"
+msgstr "1 point pasted"
+
+msgid "{{count}} points pasted"
+msgid_plural "{{count}} points pasted"
+msgstr[0] "{{count}} points pasted"
+msgstr[1] "{{count}} points pasted"
+
+msgid "Finding your location…"
+msgstr "Finding your location…"
+
+msgid "Finding your location… {{accuracy}}"
+msgstr "Finding your location… {{accuracy}}"
+
+msgid "This area cannot be changed here"
+msgstr "This area cannot be changed here"
+
+msgid "Area recorded"
+msgstr "Area recorded"
+
+msgid "area"
+msgstr "area"
+
+msgid "No area, paste points or use the map"
+msgstr "No area, paste points or use the map"
+
+msgid "Area cleared"
+msgstr "Area cleared"
+
+msgid "Add my location as a point"
+msgstr "Add my location as a point"
+
+msgid "Open map"
+msgstr "Open map"
+
+msgid "Show on map"
+msgstr "Show on map"
+
+msgid "Map moved to {{name}}"
+msgstr "Map moved to {{name}}"
+
+msgid "Click the map to add points"
+msgstr "Click the map to add points"
+
+msgid "Undo"
+msgstr "Undo"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "My location"
+msgstr "My location"
+
+msgid "Done"
+msgstr "Done"
+
+msgid "No places found"
+msgstr "No places found"
+
+msgid "1 place found"
+msgstr "1 place found"
+
+msgid "{{count}} places found"
+msgid_plural "{{count}} places found"
+msgstr[0] "{{count}} places found"
+msgstr[1] "{{count}} places found"
+
+msgid "Search is not available right now"
+msgstr "Search is not available right now"
+
+msgid "Search for a place"
+msgstr "Search for a place"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Enter"
+msgstr "Enter"
+
+msgid "Places found"
+msgstr "Places found"
+
+msgid "Not a coordinate. Type latitude, then longitude."
+msgstr "Not a coordinate. Type latitude, then longitude."
+
+msgid "Your location · {{place}}"
+msgstr "Your location · {{place}}"
+
+msgid "Latitude, longitude"
+msgstr "Latitude, longitude"
+
+msgid "Location cleared"
+msgstr "Location cleared"
+
+msgid "Use my location"
+msgstr "Use my location"
+
+msgid "Point placed at {{name}}"
+msgstr "Point placed at {{name}}"
+
+msgid "Click the map to place the point"
+msgstr "Click the map to place the point"
+
+msgid "At {{name}}"
+msgstr "At {{name}}"
+
+msgid "Latitude {{lat}}, longitude {{lng}}"
+msgstr "Latitude {{lat}}, longitude {{lng}}"
+
+msgid "{{distance}} from {{name}}. Check latitude and longitude are not swapped."
+msgstr "{{distance}} from {{name}}. Check latitude and longitude are not swapped."
+
+msgid "{{distance}} from {{name}}"
+msgstr "{{distance}} from {{name}}"
+
+msgid "Inside {{name}}"
+msgstr "Inside {{name}}"
+
+msgid "Outside {{name}}"
+msgstr "Outside {{name}}"
+
+msgid "An area needs at least 3 points"
+msgstr "An area needs at least 3 points"
+
+msgid "The boundary crosses itself"
+msgstr "The boundary crosses itself"
+
+msgid "Partly outside {{name}}"
+msgstr "Partly outside {{name}}"
+
+msgid "{{distance}} north-east of {{name}}"
+msgstr "{{distance}} north-east of {{name}}"
+
+msgid "{{distance}} east of {{name}}"
+msgstr "{{distance}} east of {{name}}"
+
+msgid "{{distance}} south-east of {{name}}"
+msgstr "{{distance}} south-east of {{name}}"
+
+msgid "{{distance}} south of {{name}}"
+msgstr "{{distance}} south of {{name}}"
+
+msgid "{{distance}} south-west of {{name}}"
+msgstr "{{distance}} south-west of {{name}}"
+
+msgid "{{distance}} west of {{name}}"
+msgstr "{{distance}} west of {{name}}"
+
+msgid "{{distance}} north-west of {{name}}"
+msgstr "{{distance}} north-west of {{name}}"
+
+msgid "{{distance}} north of {{name}}"
+msgstr "{{distance}} north of {{name}}"
+
+msgid "{{size}} · {{place}}"
+msgstr "{{size}} · {{place}}"
+
+msgid "{{size}} · inside {{name}}"
+msgstr "{{size}} · inside {{name}}"
+
+msgid "1 point"
+msgstr "1 point"
+
+msgid "{{count}} points"
+msgid_plural "{{count}} points"
+msgstr[0] "{{count}} points"
+msgstr[1] "{{count}} points"
+
+msgid "{{count}} points · {{area}}"
+msgid_plural "{{count}} points · {{area}}"
+msgstr[0] "{{count}} points · {{area}}"
+msgstr[1] "{{count}} points · {{area}}"
+
+msgid "good"
+msgstr "good"
+
+msgid "fair"
+msgstr "fair"
+
+msgid "poor"
+msgstr "poor"
+
+msgid "Within {{distance}}, {{quality}}"
+msgstr "Within {{distance}}, {{quality}}"
+
+msgid ""
+"Location is blocked for this site. Allow it in the browser’s site settings, "
+"or type the coordinates."
+msgstr ""
+"Location is blocked for this site. Allow it in the browser’s site settings, "
+"or type the coordinates."
+
+msgid "Finding your location took too long. Try again, or type the coordinates."
+msgstr "Finding your location took too long. Try again, or type the coordinates."
+
+msgid ""
+"Your device could not find your location. Try again, or type the "
+"coordinates."
+msgstr ""
+"Your device could not find your location. Try again, or type the "
+"coordinates."
+
+msgid "Stop finding your location"
+msgstr "Stop finding your location"
+
+msgid "Use the location found so far"
+msgstr "Use the location found so far"
+
+msgid "This browser cannot give your location. Type the coordinates."
+msgstr "This browser cannot give your location. Type the coordinates."
+
+msgid "Area closed, {{count}} points"
+msgid_plural "Area closed, {{count}} points"
+msgstr[0] "Area closed, {{count}} points"
+msgstr[1] "Area closed, {{count}} points"
+
+msgid "Point 1 added"
+msgstr "Point 1 added"
+
+msgid "Point {{number}} added, {{count}} points"
+msgid_plural "Point {{number}} added, {{count}} points"
+msgstr[0] "Point {{number}} added, {{count}} points"
+msgstr[1] "Point {{number}} added, {{count}} points"
+
+msgid "Point {{number}} removed, {{count}} left"
+msgid_plural "Point {{number}} removed, {{count}} left"
+msgstr[0] "Point {{number}} removed, {{count}} left"
+msgstr[1] "Point {{number}} removed, {{count}} left"
+
+msgid "Point placed at latitude {{lat}}, longitude {{lng}}"
+msgstr "Point placed at latitude {{lat}}, longitude {{lng}}"
+
+msgid "Map"
+msgstr "Map"
+
+msgid "Point at latitude {{lat}}, longitude {{lng}}"
+msgstr "Point at latitude {{lat}}, longitude {{lng}}"
+
+msgid "Point {{number}} moved"
+msgstr "Point {{number}} moved"
+
+msgid "Point 1 of {{count}}, Enter closes the area"
+msgid_plural "Point 1 of {{count}}, Enter closes the area"
+msgstr[0] "Point 1 of {{count}}, Enter closes the area"
+msgstr[1] "Point 1 of {{count}}, Enter closes the area"
+
+msgid "Point {{number}} of {{count}}"
+msgid_plural "Point {{number}} of {{count}}"
+msgstr[0] "Point {{number}} of {{count}}"
+msgstr[1] "Point {{number}} of {{count}}"
+
+msgid "Close the area"
+msgstr "Close the area"
+
+msgid "Remove point {{number}}"
+msgstr "Remove point {{number}}"
+
+msgid "Remove point"
+msgstr "Remove point"
+
+msgid "No map background"
+msgstr "No map background"
+
+msgid "Observation"
+msgstr "Observation"
+
+msgid "Loading"
+msgstr "Loading"
+
+msgid "This value type can't be shown here"
+msgstr "This value type can't be shown here"
+
+msgid "Never recorded"
+msgstr "Never recorded"
+
+msgid "Couldn't load this value"
+msgstr "Couldn't load this value"
+
+msgid "This card isn't set up correctly"
+msgstr "This card isn't set up correctly"
+
+msgid "Not recorded"
+msgstr "Not recorded"
+
+msgid "No change since {{date}}"
+msgstr "No change since {{date}}"
+
+msgid "{{change}} since {{date}}, now {{legend}} (was {{previous}})"
+msgstr "{{change}} since {{date}}, now {{legend}} (was {{previous}})"
+
+msgid "{{change}} since {{date}}"
+msgstr "{{change}} since {{date}}"
+
+msgid "Yes since {{date}}"
+msgstr "Yes since {{date}}"
+
+msgid "Last recorded Yes on {{date}}"
+msgstr "Last recorded Yes on {{date}}"
+
+msgid "Changed from {{previous}} on {{date}}"
+msgstr "Changed from {{previous}} on {{date}}"
+
+msgid "This part isn't set up correctly"
+msgstr "This part isn't set up correctly"
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "up"
+msgstr "up"
+
+msgid "down"
+msgstr "down"
+
+msgid "Out of date: last recorded over {{count}} day ago"
+msgid_plural "Out of date: last recorded over {{count}} day ago"
+msgstr[0] "Out of date: last recorded over {{count}} day ago"
+msgstr[1] "Out of date: last recorded over {{count}} day ago"
+
+msgid "Out of date: last recorded over {{count}} days ago"
+msgid_plural "Out of date: last recorded over {{count}} days ago"
+msgstr[0] "Out of date: last recorded over {{count}} days ago"
+msgstr[1] "Out of date: last recorded over {{count}} days ago"
+
+msgid "Recorded {{date}} · {{stage}}"
+msgstr "Recorded {{date}} · {{stage}}"
+
+msgid "Out of date"
+msgstr "Out of date"
+
+msgid "Some visits are hidden by your access"
+msgstr "Some visits are hidden by your access"
+
+msgid "Restricted access"
+msgstr "Restricted access"
+
+msgid "1 reading on {{date}}, latest {{latest}}"
+msgstr "1 reading on {{date}}, latest {{latest}}"
+
+msgid "{{count}} readings from {{from}} to {{to}}, latest {{latest}}"
+msgid_plural "{{count}} readings from {{from}} to {{to}}, latest {{latest}}"
+msgstr[0] "{{count}} readings from {{from}} to {{to}}, latest {{latest}}"
+msgstr[1] "{{count}} readings from {{from}} to {{to}}, latest {{latest}}"
+
+msgid "Organisation unit changed to {{name}}"
+msgstr "Organisation unit changed to {{name}}"
+
+msgid "Choose an organisation unit"
+msgstr "Choose an organisation unit"
+
+msgid "Organisation units could not be loaded"
+msgstr "Organisation units could not be loaded"
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "No organisation unit assigned"
+msgstr "No organisation unit assigned"
+
+msgid "Organisation unit"
+msgstr "Organisation unit"
+
+msgid "{{label}}: {{name}}"
+msgstr "{{label}}: {{name}}"
+
+msgid "Recent"
+msgstr "Recent"
+
+msgid "Assigned"
+msgstr "Assigned"
+
+msgid "All organisation units"
+msgstr "All organisation units"
+
+msgid "Show more"
+msgstr "Show more"
+
+msgid "Loading more organisation units"
+msgstr "Loading more organisation units"
+
+msgid "More organisation units could not be loaded. Try again"
+msgstr "More organisation units could not be loaded. Try again"
+
+msgid "Search organisation units"
+msgstr "Search organisation units"
+
+msgid "The enrollment of this event could not be read"
+msgstr "The enrollment of this event could not be read"
+
+msgid "Event date"
+msgstr "Event date"
+
+msgid "Due date"
+msgstr "Due date"
+
+msgid "Completed date"
+msgstr "Completed date"
+
+msgid "Coordinates"
+msgstr "Coordinates"
+
+msgid "{{name}} entered {{count}} field"
+msgid_plural "{{name}} entered {{count}} field"
+msgstr[0] "{{name}} entered {{count}} field"
+msgstr[1] "{{name}} entered {{count}} field"
+
+msgid "{{name}} entered {{count}} fields"
+msgid_plural "{{name}} entered {{count}} fields"
+msgstr[0] "{{name}} entered {{count}} fields"
+msgstr[1] "{{name}} entered {{count}} fields"
+
+msgid "{{name}} changed {{count}} field"
+msgid_plural "{{name}} changed {{count}} field"
+msgstr[0] "{{name}} changed {{count}} field"
+msgstr[1] "{{name}} changed {{count}} field"
+
+msgid "{{name}} changed {{count}} fields"
+msgid_plural "{{name}} changed {{count}} fields"
+msgstr[0] "{{name}} changed {{count}} fields"
+msgstr[1] "{{name}} changed {{count}} fields"
+
+msgid "(empty)"
+msgstr "(empty)"
+
+msgid "{{action}}, {{event}}"
+msgstr "{{action}}, {{event}}"
+
+msgid "Completed"
+msgstr "Completed"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "Scheduled"
+msgstr "Scheduled"
+
+msgid "Overdue"
+msgstr "Overdue"
+
+msgid "Skipped"
+msgstr "Skipped"
+
+msgid "Due {{date}}"
+msgstr "Due {{date}}"
+
+msgid "Completed by {{name}}"
+msgstr "Completed by {{name}}"
+
+msgid "Show fewer"
+msgstr "Show fewer"
+
+msgid "Show {{count}} more"
+msgid_plural "Show {{count}} more"
+msgstr[0] "Show {{count}} more"
+msgstr[1] "Show {{count}} more"
+
+msgid "Hide notes"
+msgstr "Hide notes"
+
+msgid "{{count}} notes"
+msgid_plural "{{count}} notes"
+msgstr[0] "{{count}} notes"
+msgstr[1] "{{count}} notes"
+
+msgid "Changes aren't available on this DHIS2 version."
+msgstr "Changes aren't available on this DHIS2 version."
+
+msgid "Loading changes"
+msgstr "Loading changes"
+
+msgid "Couldn't load changes."
+msgstr "Couldn't load changes."
+
+msgid "No changes"
+msgstr "No changes"
+
+msgid "Older changes aren't shown."
+msgstr "Older changes aren't shown."
+
+msgid "Hide changes"
+msgstr "Hide changes"
+
+msgid "Show changes"
+msgstr "Show changes"
+
+msgid "{{event}}, {{date}}"
+msgstr "{{event}}, {{date}}"
+
+msgid "Enrolled"
+msgstr "Enrolled"
+
+msgid "Incident date"
+msgstr "Incident date"
+
+msgid "Enrollment completed"
+msgstr "Enrollment completed"
+
+msgid "Enrollment cancelled"
+msgstr "Enrollment cancelled"
+
+msgid "Show less"
+msgstr "Show less"
+
+msgid "Changes in {{program}} couldn't load."
+msgstr "Changes in {{program}} couldn't load."
+
+msgid "Older changes in {{program}} aren't shown."
+msgstr "Older changes in {{program}} aren't shown."
+
+msgid "The enrollments couldn't load."
+msgstr "The enrollments couldn't load."
+
+msgid "Events in {{program}} couldn't load."
+msgstr "Events in {{program}} couldn't load."
+
+msgid "Showing the most recent {{count}} events in {{program}}."
+msgid_plural "Showing the most recent {{count}} events in {{program}}."
+msgstr[0] "Showing the most recent {{count}} events in {{program}}."
+msgstr[1] "Showing the most recent {{count}} events in {{program}}."
+
+msgid "Org unit names couldn't load, so ids are shown."
+msgstr "Org unit names couldn't load, so ids are shown."
+
+msgid "Details of program {{program}} couldn't load, so ids are shown."
+msgstr "Details of program {{program}} couldn't load, so ids are shown."
+
+msgid "Undated"
+msgstr "Undated"
+
+msgid "All entries"
+msgstr "All entries"
+
+msgid "Today · {{date}}"
+msgstr "Today · {{date}}"
+
+msgid "1 older entry shown"
+msgstr "1 older entry shown"
+
+msgid "{{count}} older entries shown"
+msgid_plural "{{count}} older entries shown"
+msgstr[0] "{{count}} older entries shown"
+msgstr[1] "{{count}} older entries shown"
+
+msgid "Loading more"
+msgstr "Loading more"
+
+msgid "Show older entries"
+msgstr "Show older entries"
+
+msgid "Start of the record"
+msgstr "Start of the record"
+
+msgid "No history yet"
+msgstr "No history yet"
+
+msgid "Couldn't load the history"
+msgstr "Couldn't load the history"
+
+msgid "The search couldn't be loaded"
+msgstr "The search couldn't be loaded"
+
+msgid "Searching by {{label}} only"
+msgstr "Searching by {{label}} only"
+
+msgid "Search by one ID at a time"
+msgstr "Search by one ID at a time"
+
+msgid "Add 1 more detail to search"
+msgstr "Add 1 more detail to search"
+
+msgid "Add {{count}} more details to search"
+msgid_plural "Add {{count}} more details to search"
+msgstr[0] "Add {{count}} more details to search"
+msgstr[1] "Add {{count}} more details to search"
+
+msgid "Enter at least {{count}} characters"
+msgid_plural "Enter at least {{count}} characters"
+msgstr[0] "Enter at least {{count}} characters"
+msgstr[1] "Enter at least {{count}} characters"
+
+msgid "From must not be after To"
+msgstr "From must not be after To"
+
+msgid "Any"
+msgstr "Any"
+
+msgid "Filter options"
+msgstr "Filter options"
+
+msgid "Filter {{label}}"
+msgstr "Filter {{label}}"
+
+msgid "No options match"
+msgstr "No options match"
+
+msgid "From"
+msgstr "From"
+
+msgid "To"
+msgstr "To"
+
+msgid "This search isn't set up correctly"
+msgstr "This search isn't set up correctly"
+
+msgid "At least {{count}} people found"
+msgid_plural "At least {{count}} people found"
+msgstr[0] "At least {{count}} people found"
+msgstr[1] "At least {{count}} people found"
+
+msgid "{{count}} person found"
+msgid_plural "{{count}} person found"
+msgstr[0] "{{count}} person found"
+msgstr[1] "{{count}} person found"
+
+msgid "{{count}} people found"
+msgid_plural "{{count}} people found"
+msgstr[0] "{{count}} people found"
+msgstr[1] "{{count}} people found"
+
+msgid "Results pages"
+msgstr "Results pages"
+
+msgid "Previous"
+msgstr "Previous"
+
+msgid "Page {{page}}"
+msgstr "Page {{page}}"
+
+msgid "Next"
+msgstr "Next"
+
+msgid "No one found"
+msgstr "No one found"
+
+msgid "Too many matches. Add another detail."
+msgstr "Too many matches. Add another detail."
+
+msgid "The search couldn't be completed"
+msgstr "The search couldn't be completed"
+
+msgid ""
+"This form can never search in {{program}}. It has no usable ID field and "
+"too few usable fields to reach the program's minimum."
+msgstr ""
+"This form can never search in {{program}}. It has no usable ID field and "
+"too few usable fields to reach the program's minimum."
+
+msgid "`{{attribute}}` is not an attribute of {{program}}."
+msgstr "`{{attribute}}` is not an attribute of {{program}}."
+
+msgid "`{{attribute}}` isn't searchable in {{program}}."
+msgstr "`{{attribute}}` isn't searchable in {{program}}."
+
+msgid ""
+"`{{attribute}}` ({{label}}) has value type {{valueType}}, which can't be "
+"searched in {{program}}."
+msgstr ""
+"`{{attribute}}` ({{label}}) has value type {{valueType}}, which can't be "
+"searched in {{program}}."
+
+msgid ""
+"`{{attribute}}` ({{label}}) can't be searched this way in {{program}} "
+"because the search operators it needs are blocked."
+msgstr ""
+"`{{attribute}}` ({{label}}) can't be searched this way in {{program}} "
+"because the search operators it needs are blocked."
+
+msgid ""
+"`{{attribute}}` ({{label}}) can't be a range in {{program}}. "
+"FinderRangeField works only for number, date and date-time attributes that "
+"aren't unique; use FinderField."
+msgstr ""
+"`{{attribute}}` ({{label}}) can't be a range in {{program}}. "
+"FinderRangeField works only for number, date and date-time attributes that "
+"aren't unique; use FinderField."
+
+msgid ""
+"`{{attribute}}` ({{label}}) is composed both as FinderField and as "
+"FinderRangeField in one FinderForm for {{program}}; they cannot share a "
+"value, so use one."
+msgstr ""
+"`{{attribute}}` ({{label}}) is composed both as FinderField and as "
+"FinderRangeField in one FinderForm for {{program}}; they cannot share a "
+"value, so use one."
+
+msgid "{{label}} (`{{id}}`, unique)"
+msgstr "{{label}} (`{{id}}`, unique)"
+
+msgid "{{label}} (`{{id}}`)"
+msgstr "{{label}} (`{{id}}`)"
+
+msgid "Searchable attributes are {{list}}."
+msgstr "Searchable attributes are {{list}}."
+
+msgid "Nothing is searchable."
+msgstr "Nothing is searchable."
+
+msgid "This program needs 1 detail unless an ID is used."
+msgstr "This program needs 1 detail unless an ID is used."
+
+msgid "This program needs {{count}} details unless an ID is used."
+msgid_plural "This program needs {{count}} details unless an ID is used."
+msgstr[0] "This program needs {{count}} details unless an ID is used."
+msgstr[1] "This program needs {{count}} details unless an ID is used."
+
+msgid "Record"
+msgstr "Record"
+
+msgid "Couldn't load this record"
+msgstr "Couldn't load this record"
+
+msgid "You don't have access to this record in {{program}}"
+msgstr "You don't have access to this record in {{program}}"
+
+msgid "You don't have access to this record"
+msgstr "You don't have access to this record"
+
+msgid "This record doesn't exist"
+msgstr "This record doesn't exist"
+
+msgid "{{count}} years"
+msgid_plural "{{count}} years"
+msgstr[0] "{{count}} years"
+msgstr[1] "{{count}} years"
+
+msgid "1 month"
+msgstr "1 month"
+
+msgid "{{count}} months"
+msgid_plural "{{count}} months"
+msgstr[0] "{{count}} months"
+msgstr[1] "{{count}} months"
+
+msgid "1 day"
+msgstr "1 day"
+
+msgid "{{count}} days"
+msgid_plural "{{count}} days"
+msgstr[0] "{{count}} days"
+msgstr[1] "{{count}} days"
+
+msgid "Attribute"
+msgstr "Attribute"
+
+msgid "{{date}} ({{age}})"
+msgstr "{{date}} ({{age}})"
+
+msgid "Enrollment date"
+msgstr "Enrollment date"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Not enrolled"
+msgstr "Not enrolled"
+
+msgid "Cancelled"
+msgstr "Cancelled"
+
+msgid "Completed {{date}}"
+msgstr "Completed {{date}}"
+
+msgid "Enrolled {{date}}"
+msgstr "Enrolled {{date}}"
+
+msgid "Name not recorded"
+msgstr "Name not recorded"
+
+msgid "Name unavailable"
+msgstr "Name unavailable"
+
+msgid "Owned by"
+msgstr "Owned by"
+
+msgid "Owned by {{orgUnit}}"
+msgstr "Owned by {{orgUnit}}"
+
+msgid "Relationship"
+msgstr "Relationship"
+
+msgid "and {{count}} more"
+msgid_plural "and {{count}} more"
+msgstr[0] "and {{count}} more"
+msgstr[1] "and {{count}} more"
+
+msgid "and {{count}} more {{label}}"
+msgid_plural "and {{count}} more {{label}}"
+msgstr[0] "and {{count}} more {{label}}"
+msgstr[1] "and {{count}} more {{label}}"
+
+msgid "Related"
+msgstr "Related"
+
+msgid "No related records"
+msgstr "No related records"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "Possible duplicate"
+msgstr "Possible duplicate"
+
+msgid "1 event"
+msgstr "1 event"
+
+msgid "{{count}} events"
+msgid_plural "{{count}} events"
+msgstr[0] "{{count}} events"
+msgstr[1] "{{count}} events"
+
+msgid "1 enrollment"
+msgstr "1 enrollment"
+
+msgid "{{count}} enrollments"
+msgid_plural "{{count}} enrollments"
+msgstr[0] "{{count}} enrollments"
+msgstr[1] "{{count}} enrollments"
+
+msgid "Starts care in {{program}}"
+msgstr "Starts care in {{program}}"
+
+msgid "Her forms in {{programs}} could not be read."
+msgstr "Her forms in {{programs}} could not be read."
+
+msgid ""
+"Her forms in {{programs}} could not be read again, so they may be out of "
+"date."
+msgstr ""
+"Her forms in {{programs}} could not be read again, so they may be out of "
+"date."
+
+msgid "Loading the visit"
+msgstr "Loading the visit"
+
+msgid "The visit could not be loaded"
+msgstr "The visit could not be loaded"
+
+msgid "Nothing to save"
+msgstr "Nothing to save"
+
+msgid "No form to add"
+msgstr "No form to add"
+
+msgid "No form matches"
+msgstr "No form matches"
+
+msgid "Add a form"
+msgstr "Add a form"
+
+msgid "Find a form"
+msgstr "Find a form"
+
+msgid "Visit date"
+msgstr "Visit date"
+
+msgid "Set where the visit was opened"
+msgstr "Set where the visit was opened"
+
+msgid "Visit date: {{date}}"
+msgstr "Visit date: {{date}}"
+
+msgid "Fix these forms before saving"
+msgstr "Fix these forms before saving"
+
+msgid "Fix these forms before completing"
+msgstr "Fix these forms before completing"
+
+msgid "Date of {{form}}: {{date}}"
+msgstr "Date of {{form}}: {{date}}"
+
+msgid "Date of {{form}}"
+msgstr "Date of {{form}}"
+
+msgid "Date: {{date}}"
+msgstr "Date: {{date}}"
+
+msgid "Edit {{form}}"
+msgstr "Edit {{form}}"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Remove {{form}}"
+msgstr "Remove {{form}}"
+
+msgid "Next: {{place}}"
+msgstr "Next: {{place}}"
+
+msgid "This visit"
+msgstr "This visit"
+
+msgid "Print"
+msgstr "Print"
+
+msgid "Preparing…"
+msgstr "Preparing…"
+
+msgid "What was recorded"
+msgstr "What was recorded"
+
+msgid "Blank forms"
+msgstr "Blank forms"
+
+msgid "something to fix"
+msgstr "something to fix"
+
+msgid "{{count}} to fix"
+msgid_plural "{{count}} to fix"
+msgstr[0] "{{count}} to fix"
+msgstr[1] "{{count}} to fix"
+
+msgid "nothing missing"
+msgstr "nothing missing"
+
+msgid "{{count}} required left"
+msgid_plural "{{count}} required left"
+msgstr[0] "{{count}} required left"
+msgstr[1] "{{count}} required left"
+
+msgid "no flags"
+msgstr "no flags"
+
+msgid "{{count}} forms"
+msgid_plural "{{count}} forms"
+msgstr[0] "{{count}} forms"
+msgstr[1] "{{count}} forms"
+
+msgid "{{form}}: {{text}}"
+msgstr "{{form}}: {{text}}"
+
+msgid "Visit saved"
+msgstr "Visit saved"
+
+msgid "Find a person"
+msgstr "Find a person"
+
+msgid "By clinic number"
+msgstr "By clinic number"
+
+msgid "Find"
+msgstr "Find"
+
+msgid "By name"
+msgstr "By name"
+
+msgid "Register a new person"
+msgstr "Register a new person"
+
+msgid "The list could not be loaded"
+msgstr "The list could not be loaded"
+
+msgid "No one seen here yet"
+msgstr "No one seen here yet"
+
+msgid "Seen recently"
+msgstr "Seen recently"
+
+msgid "Walk-in Clinic"
+msgstr "Walk-in Clinic"
+
+msgid "Main"
+msgstr "Main"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "Leave without saving?"
+msgstr "Leave without saving?"
+
+msgid "Keep editing"
+msgstr "Keep editing"
+
+msgid "Leave without saving"
+msgstr "Leave without saving"
+
+msgid "This page does not exist."
+msgstr "This page does not exist."
+
+msgid "Something went wrong on this page."
+msgstr "Something went wrong on this page."
+
+msgid "Back to Find"
+msgstr "Back to Find"
+
+msgid "Blood pressure"
+msgstr "Blood pressure"
+
+msgid "Weight"
+msgstr "Weight"
+
+msgid "Temperature"
+msgstr "Temperature"
+
+msgid "Oxygen saturation"
+msgstr "Oxygen saturation"
+
+msgid "Blood glucose"
+msgstr "Blood glucose"
+
+msgid "Haemoglobin"
+msgstr "Haemoglobin"
+
+msgid "Measurements"
+msgstr "Measurements"
+
+msgid "Past visits"
+msgstr "Past visits"
+
+msgid "No visits recorded"
+msgstr "No visits recorded"
+
+msgid "Born"
+msgstr "Born"
+
+msgid "Clinic number"
+msgstr "Clinic number"
+
+msgid "Village"
+msgstr "Village"
+
+msgid "Her record could not be loaded"
+msgstr "Her record could not be loaded"
+
+msgid "Try again"
+msgstr "Try again"
+
+msgid "Today's visit"
+msgstr "Today's visit"
+
+msgid "Start a visit"
+msgstr "Start a visit"
+
+msgid "Continue today's visit"
+msgstr "Continue today's visit"
+
+msgid "The clinic number could not be made"
+msgstr "The clinic number could not be made"
+
+msgid "Register a person"
+msgstr "Register a person"
+
+msgid "Enter this"
+msgstr "Enter this"
+
+msgid "The person could not be registered"
+msgstr "The person could not be registered"
+
+msgid "Check your connection and register again."
+msgstr "Check your connection and register again."
+
+msgid "What you entered has not been saved."
+msgstr "What you entered has not been saved."
+
+msgid "Visit at {{clinic}}"
+msgstr "Visit at {{clinic}}"
+
+msgid "What you entered on this visit has not been saved."
+msgstr "What you entered on this visit has not been saved."
+
+msgid "Completed by {{user}}"
+msgstr "Completed by {{user}}"
+
+msgid "Nothing recorded on this date"
+msgstr "Nothing recorded on this date"
+
+msgid "Visit on {{date}}"
+msgstr "Visit on {{date}}"
+
+msgid "1 form"
+msgstr "1 form"
+
+msgid "Edit visit"
+msgstr "Edit visit"
+
+msgctxt ""
+"TEXT), which DHIS2 searches only from version 2.43, so it can't be searched "
+"in {{program}} on this server."
+msgid "`{{attribute}}` ({{label}}) holds several options (MULTI"
+msgstr ""
+"`{{attribute}}` ({{label}}) holds several options (MULTI_TEXT), which DHIS2 "
+"searches only from version 2.43, so it can't be searched in {{program}} on "
+"this server."

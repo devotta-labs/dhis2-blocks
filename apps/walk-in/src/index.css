@@ -208,6 +208,10 @@
 } /*
  ---break---
  */
+.app-shell-app:has([data-pinned-person]) {
+    scroll-padding-top: calc(var(--person-panel, 5rem) + 0.75rem);
+}
+
 @media print {
     .app-shell-adapter > div:not(.app-shell-app) {
         display: none !important;

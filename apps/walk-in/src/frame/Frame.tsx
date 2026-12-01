@@ -16,11 +16,11 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
             : 'text-dhis2-foreground'
     )
 
-/** The app bar under the DHIS2 header: the app, its clinic and its two pages; then the page in a centred column. */
+/** The app bar under the DHIS2 header: the app, its clinic and its two pages; then the page, which lays out its own column. */
 export function Frame() {
     const texts = useMemo(clinicTexts, [])
     return (
-        <div className="flex min-h-full flex-col bg-dhis2-background-subtle font-dhis2 text-dhis2-foreground">
+        <div className="relative flex min-h-full flex-col bg-dhis2-background-subtle font-dhis2 text-dhis2-foreground">
             <header className="border-b border-dhis2-border-strong bg-dhis2-background print:hidden">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
                     <Link
@@ -48,7 +48,7 @@ export function Frame() {
                     </nav>
                 </div>
             </header>
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 print:p-0">
+            <main className="flex w-full flex-1 flex-col">
                 <ClinicGate>
                     <Outlet />
                 </ClinicGate>

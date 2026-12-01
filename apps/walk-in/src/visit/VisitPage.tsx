@@ -31,7 +31,7 @@ function VisitLayout() {
                 places > 0 && 'md:grid-cols-[14rem_minmax(0,1fr)]'
             )}
         >
-            <VisitFormOutline className="max-md:hidden md:sticky md:top-4 md:self-start" />
+            <VisitFormOutline className="max-md:hidden md:sticky md:top-[calc(var(--person-panel,5rem)+1rem)] md:self-start" />
             <div className="flex min-w-0 flex-col gap-6">
                 <VisitFormDate />
                 <VisitFormForms look="sheets" />

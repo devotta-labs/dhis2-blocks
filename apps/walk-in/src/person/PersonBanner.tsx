@@ -8,6 +8,7 @@ import {
     TrackedEntityStatus,
     useTrackedEntityHeader,
 } from '@/components/tracked-entity-header'
+import { cn } from '@/components/dhis2/ui/cn'
 import i18n from '@dhis2/d2-i18n'
 
 const A = attributeIds
@@ -29,10 +30,17 @@ function Cautions() {
     )
 }
 
-/** Who she is at a glance: name, age and sex, clinic number, phone and village, and her allergies and long-term conditions when she has any. */
-export function PersonBanner() {
+/**
+ * Who she is at a glance: name, age and sex, clinic number, phone and village, and her allergies and long-term
+ * conditions when she has any. `pinned` is the tighter one a visit keeps in view, without phone and village on a narrow
+ * screen.
+ */
+export function PersonBanner({ pinned = false }: { pinned?: boolean }) {
+    const aside = pinned ? 'max-md:hidden' : undefined
     return (
-        <TrackedEntityBanner className="rounded-dhis2-md border border-dhis2-border-strong px-5 py-4 print:border-0 print:px-0">
+        <TrackedEntityBanner
+            className={cn('bg-transparent px-0 py-3', pinned && 'py-2')}
+        >
             <TrackedEntityName attributes={[A.FIRST_NAME, A.LAST_NAME]} />
             <TrackedEntityStatus />
             <TrackedEntityDate attribute={A.DOB} label={i18n.t('Born')} age />
@@ -41,10 +49,11 @@ export function PersonBanner() {
                 attribute={A.CLINIC_NUMBER}
                 label={i18n.t('Clinic number')}
             />
-            <TrackedEntityAttribute attribute={A.PHONE} />
+            <TrackedEntityAttribute attribute={A.PHONE} className={aside} />
             <TrackedEntityAttribute
                 attribute={A.VILLAGE}
                 label={i18n.t('Village')}
+                className={aside}
             />
             <Cautions />
         </TrackedEntityBanner>

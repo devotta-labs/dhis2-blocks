@@ -1,4 +1,5 @@
 import { FindPage } from '@/find/FindPage'
+import { Column } from '@/frame/Column'
 import { Frame } from '@/frame/Frame'
 import { RouteProblem } from '@/frame/RouteProblem'
 import { paths } from '@/paths'
@@ -14,8 +15,22 @@ export const routes: RouteObject[] = [
         element: <Frame />,
         errorElement: <RouteProblem />,
         children: [
-            { path: paths.find, element: <FindPage /> },
-            { path: 'register', element: <RegisterPage /> },
+            {
+                path: paths.find,
+                element: (
+                    <Column>
+                        <FindPage />
+                    </Column>
+                ),
+            },
+            {
+                path: 'register',
+                element: (
+                    <Column>
+                        <RegisterPage />
+                    </Column>
+                ),
+            },
             {
                 path: paths.person(':id'),
                 element: <PersonLayout />,
@@ -25,7 +40,14 @@ export const routes: RouteObject[] = [
                     { path: 'visits/:date', element: <VisitRecordPage /> },
                 ],
             },
-            { path: '*', element: <RouteProblem missing /> },
+            {
+                path: '*',
+                element: (
+                    <Column>
+                        <RouteProblem missing />
+                    </Column>
+                ),
+            },
         ],
     },
 ]

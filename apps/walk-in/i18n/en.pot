@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T11:27:58.674Z\n"
-"PO-Revision-Date: 2026-12-01T11:27:58.675Z\n"
+"POT-Creation-Date: 2026-12-01T11:42:52.182Z\n"
+"PO-Revision-Date: 2026-12-01T11:42:52.183Z\n"
 
 msgid "Choose a clinic"
 msgstr "Choose a clinic"
@@ -1634,6 +1634,9 @@ msgstr "Clinic number"
 
 msgid "Village"
 msgstr "Village"
+
+msgid "Back to person"
+msgstr "Back to person"
 
 msgid "Her record could not be loaded"
 msgstr "Her record could not be loaded"

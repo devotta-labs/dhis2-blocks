@@ -1,5 +1,4 @@
 import { VISIT_TEMPLATES, stageId, stageName } from '@/clinic/catalogue'
-import { buttonVariants } from '@/components/dhis2/ui/button'
 import { todayIso } from '@/components/dhis2-value-types'
 import { hasVisitOn, visitOf, type PersonEvent } from '@/components/visit-form'
 import { paths } from '@/paths'
@@ -34,18 +33,19 @@ export function StartVisit({
                     : i18n.t('Start a visit')}
             </h2>
             {todays.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Link
-                        to={paths.visit(person, today)}
-                        className={buttonVariants({ size: 'lg' })}
-                    >
-                        {i18n.t("Continue today's visit")}
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <Link to={paths.visit(person, today)} className={tile}>
+                        <span className="text-base font-semibold">
+                            {i18n.t("Continue today's visit")}
+                        </span>
+                        <span className="text-sm text-dhis2-muted-foreground">
+                            {todays
+                                .map(({ programStage }) =>
+                                    stageName(programStage)
+                                )
+                                .join(' · ')}
+                        </span>
                     </Link>
-                    <span className="text-sm text-dhis2-muted-foreground">
-                        {todays
-                            .map(({ programStage }) => stageName(programStage))
-                            .join(' · ')}
-                    </span>
                 </div>
             ) : (
                 <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">

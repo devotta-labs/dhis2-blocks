@@ -2,6 +2,7 @@ import { ErrorAlert } from '@/components/dhis2/ui/alert'
 import { Skeleton } from '@/components/dhis2/ui/skeleton'
 import { useOrgUnit, type OrgUnit } from '@/components/org-unit-switcher'
 import { useDataEngine } from '@dhis2/app-runtime'
+import { Column } from '@/frame/Column'
 import i18n from '@dhis2/d2-i18n'
 import { useQuery } from '@tanstack/react-query'
 import { createContext, useContext, useId, type ReactNode } from 'react'
@@ -109,19 +110,35 @@ export function ClinicGate({ children }: { children: ReactNode }) {
         )
     }
     if (status === 'pending') {
-        return <div aria-busy="true" className="min-h-40" />
+        return (
+            <Column>
+                <div aria-busy="true" className="min-h-40" />
+            </Column>
+        )
     }
     if (status === 'failed') {
-        return <ErrorAlert title={i18n.t('Your clinics could not be loaded')} />
+        return (
+            <Column>
+                <ErrorAlert
+                    title={i18n.t('Your clinics could not be loaded')}
+                />
+            </Column>
+        )
     }
     if (status === 'none') {
         return (
-            <p className="m-0 text-sm text-dhis2-muted-foreground">
-                {i18n.t(
-                    'You are not assigned to a clinic. Ask your administrator for access.'
-                )}
-            </p>
+            <Column>
+                <p className="m-0 text-sm text-dhis2-muted-foreground">
+                    {i18n.t(
+                        'You are not assigned to a clinic. Ask your administrator for access.'
+                    )}
+                </p>
+            </Column>
         )
     }
-    return <ChooseClinic />
+    return (
+        <Column>
+            <ChooseClinic />
+        </Column>
+    )
 }

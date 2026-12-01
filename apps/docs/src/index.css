@@ -17,8 +17,6 @@
 @source '../../../packages/registry/blocks/location-map';
 @source '../../../packages/registry/blocks/location-input';
 @source '../../../packages/registry/blocks/visit-form';
-@source '../../../packages/registry/blocks/visit-schedule';
-@source '../../../packages/registry/blocks/next-visits';
 
 @import 'shadcn/tailwind.css';
 

@@ -1,10 +1,4 @@
-import {
-    addDaysIso,
-    addMonthsIso,
-    addToIsoDay,
-    parseDateFormat,
-    todayIso,
-} from './dates'
+import { addDaysIso, addMonthsIso, parseDateFormat, todayIso } from './dates'
 import { checkStored, parseTyped, typedText } from './valueTypes'
 
 test('DD-MM-YYYY is typed and shown day first', () => {
@@ -132,22 +126,3 @@ test.each([['+99:99'], ['+24:00'], ['-0560']])(
             checkStored({ valueType: 'DATETIME' }, `2026-10-20T09:30${offset}`)
         ).toMatchObject({ code: 'dateTime' })
 )
-
-test('addToIsoDay adds years, then months, then days', () => {
-    expect(addToIsoDay('2024-01-31', { years: 1, months: 1, days: 1 })).toBe(
-        '2025-03-01'
-    )
-})
-
-test('addToIsoDay with nothing to add is the same day', () => {
-    expect(addToIsoDay('2026-11-18', {})).toBe('2026-11-18')
-})
-
-test('addToIsoDay counts on the system calendar', () => {
-    expect(addToIsoDay('2026-08-01', { months: 2 }, 'ethiopian')).toBe(
-        '2026-09-10'
-    )
-    expect(addToIsoDay('2026-08-01', { months: 2 }, 'gregorian')).toBe(
-        '2026-10-01'
-    )
-})

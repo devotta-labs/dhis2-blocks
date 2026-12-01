@@ -1583,77 +1583,6 @@
             ]
         },
         {
-            "name": "next-visits",
-            "type": "registry:block",
-            "title": "DHIS2 Next Visits",
-            "description": "Suggest and book a person's next visit per programme, saved with the visit.",
-            "dependencies": ["@dhis2/d2-i18n@1.2.0"],
-            "registryDependencies": [
-                "devotta-labs/dhis2-blocks/button",
-                "devotta-labs/dhis2-blocks/checkbox",
-                "devotta-labs/dhis2-blocks/cn",
-                "devotta-labs/dhis2-blocks/dhis2-theme",
-                "devotta-labs/dhis2-blocks/dhis2-value-display",
-                "devotta-labs/dhis2-blocks/dhis2-value-input",
-                "devotta-labs/dhis2-blocks/event-form",
-                "devotta-labs/dhis2-blocks/field",
-                "devotta-labs/dhis2-blocks/visit-form",
-                "devotta-labs/dhis2-blocks/visit-schedule"
-            ],
-            "files": [
-                {
-                    "path": "packages/registry/blocks/next-visits/index.ts",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/index.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/lib/row.ts",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/lib/row.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/lib/send.ts",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/lib/send.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/BookingLateness.tsx",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/BookingLateness.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/NextVisits.tsx",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/NextVisits.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/NextVisitsHeading.tsx",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/NextVisitsHeading.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/NextVisitsList.tsx",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/NextVisitsList.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/NextVisitsRow.tsx",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/NextVisitsRow.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/context.ts",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/context.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/next-visits/ui/useRowFacts.ts",
-                    "type": "registry:file",
-                    "target": "@components/next-visits/ui/useRowFacts.ts"
-                }
-            ]
-        },
-        {
             "name": "observation-cards",
             "type": "registry:block",
             "title": "DHIS2 Observation Cards",
@@ -3517,44 +3446,6 @@
                 }
             ],
             "docs": "See the visit form docs page for examples."
-        },
-        {
-            "name": "visit-schedule",
-            "type": "registry:block",
-            "title": "DHIS2 Visit Schedule",
-            "description": "Describe a programme's bookings (sequences, repeats, on request) and say how late one is, in the system calendar.",
-            "registryDependencies": [
-                "devotta-labs/dhis2-blocks/dhis2-theme",
-                "devotta-labs/dhis2-blocks/dhis2-value-display",
-                "devotta-labs/dhis2-blocks/dhis2-value-types"
-            ],
-            "files": [
-                {
-                    "path": "packages/registry/blocks/visit-schedule/index.ts",
-                    "type": "registry:file",
-                    "target": "@components/visit-schedule/index.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/visit-schedule/lateness.ts",
-                    "type": "registry:file",
-                    "target": "@components/visit-schedule/lateness.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/visit-schedule/nextVisit.ts",
-                    "type": "registry:file",
-                    "target": "@components/visit-schedule/nextVisit.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/visit-schedule/schedule.ts",
-                    "type": "registry:file",
-                    "target": "@components/visit-schedule/schedule.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/visit-schedule/types.ts",
-                    "type": "registry:file",
-                    "target": "@components/visit-schedule/types.ts"
-                }
-            ]
         },
         {
             "name": "working-list",

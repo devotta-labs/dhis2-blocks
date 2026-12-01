@@ -208,7 +208,7 @@ count, with `host` of the host's own entries, such as for a host that leaves the
         <div className="flex min-w-0 flex-col gap-6">
             <VisitFormDate />
             <VisitFormForms />
-            <NextVisits headingId="next-heading" />
+            <BookNextVisit headingId="next-heading" />
             <VisitFormFeedback />
             <VisitFormActions />
         </div>

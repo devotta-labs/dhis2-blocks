@@ -485,17 +485,34 @@ test('occurredAt from the host replaces the date field and is what the payload c
     })
 })
 
-test("a stored event with a date shows its own date field and keeps it, whatever the host's", async () => {
+test('a stored event given its own day keeps its stored time, with no date field', async () => {
+    const { controller } = await renderControlled({
+        eventId: CHILD_VISIT.eventId,
+        occurredAt: '2026-11-02',
+    })
+    await expect
+        .element(page.getByRole('textbox', { name: 'Weight (kg)' }))
+        .toBeVisible()
+    expect(
+        page.getByRole('textbox', { name: 'Visit date' }).elements()
+    ).toHaveLength(0)
+    expect(controller().collect()).toMatchObject({
+        ok: true,
+        event: { occurredAt: SAVED_VISIT.occurredAt },
+    })
+})
+
+test("a stored event given another day carries the host's day", async () => {
     const { controller } = await renderControlled({
         eventId: CHILD_VISIT.eventId,
         occurredAt: '2026-11-12',
     })
     await expect
-        .element(page.getByRole('textbox', { name: 'Visit date' }))
-        .toHaveValue('2026-11-02')
+        .element(page.getByRole('textbox', { name: 'Weight (kg)' }))
+        .toBeVisible()
     expect(controller().collect()).toMatchObject({
         ok: true,
-        event: { occurredAt: SAVED_VISIT.occurredAt },
+        event: { occurredAt: '2026-11-12' },
     })
 })
 

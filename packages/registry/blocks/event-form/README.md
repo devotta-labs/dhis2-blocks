@@ -105,8 +105,7 @@ host's own import the block exports `TrackerPayload`, `TrackerEventPayload`, `Im
 a refusal's body), `IMPORT_PARAMS` and `generateUid`.
 
 `occurredAt` is the event's date as a `YYYY-MM-DD` day when the host owns it: the form shows no date field and the
-event carries that day. Under a controller it dates only a new or scheduled event; an event DHIS2 holds with a date
-shows its own date field, and an edit keeps the stored time of day when the day is unchanged.
+event carries that day, new or stored; a stored event keeps its stored time of day while the day is its own.
 `newEnrollment={{ enrollment, enrolledAt, occurredAt }}` is for an enrolment the host imports with the event: the event
 carries that enrolment id, the rules see an enrolment with those dates and no attributes, and nothing is fetched for it.
 `newEventId` is the id a new event is created under, for a host that names the event before it is saved, such as in
@@ -182,6 +181,28 @@ next one still there), `OutlineLink` (a link marked and styled as the outline's,
             <EventFormActions />
         </div>
     </div>
+</EventForm>
+```
+
+## Printing the form
+
+`EventFormSummary` is the form as text, for printing; it is not in the default children. It lists the event date
+unless the host dates the form, then each section the rules show, its name a heading over a list of label and answer.
+As a record it lists only the answered fields, each answer as its value type reads (an option by its name, a yes/no as
+`Yes` or `No`, an org unit or a file by its name), and only the sections with one; with nothing answered it says
+`Nothing recorded`. With `blank` it lists every field the rules show, answered or not, and prints no answer: a field
+with six options or fewer, or a yes/no, gets a box per option (leaving out the options the rules hide), a long text
+three ruled lines and every other field one, and a required field says `Required` after its label. Fields and sections
+the rules hide are left out in both, and so are the categories and the location. Its headings are at `headingLevel`
+and carry no id, so it can sit beside `EventFormFields`.
+
+```tsx
+<EventForm programId={programId} programStageId={stageId} orgUnitId={orgUnitId}>
+    <div className="print:hidden">
+        <EventFormFields />
+    </div>
+    <EventFormSummary className="hidden print:block" />
+    <EventFormActions />
 </EventForm>
 ```
 

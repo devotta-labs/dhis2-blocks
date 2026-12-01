@@ -152,9 +152,7 @@ export const useEventForm = (
     const { baseUrl } = useConfig()
     // An enrolment not on the server yet is the rules' own: nothing fetches it.
     const enrollmentId = newEnrollment?.enrollment ?? givenEnrollmentId
-    // Under a controller, an event DHIS2 holds with a date keeps its own; the host dates a new or scheduled one.
-    const hostDate =
-        controller !== undefined && held?.occurredAt ? undefined : occurredAt
+    const hostDate = occurredAt
     const today = hostDate ?? todayIso()
     const [state, setState] = useState(() => ({
         ...initialFormState(held, today, form.categories, props.newEventId),

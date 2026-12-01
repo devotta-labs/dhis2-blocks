@@ -18,6 +18,7 @@ import {
     EventFormFields,
     EventFormNotes,
     EventFormOutline,
+    EventFormSummary,
     generateUid,
     jumpTo,
     IMPORT_PARAMS,
@@ -84,6 +85,20 @@ export const longForm = (props: EventFormProps) =>
         createElement(EventFormFields),
         createElement(EventFormActions)
     )
+/** A form whose fields show on screen and whose summary prints, blank for a paper copy. */
+export const printableForm = (
+    props: EventFormProps,
+    blank: boolean
+) =>
+    createElement(
+        EventForm,
+        props,
+        createElement(EventFormFields),
+        createElement(EventFormSummary, {
+            blank,
+            className: 'hidden print:block',
+        })
+    )
 /** A host's own outline over headings it knows, marking the one in view and jumping to one. */
 export const useHostOutline = (anchorIds: string[]) => {
     const current = useCurrentAnchor(anchorIds)
@@ -94,7 +109,7 @@ export const useHostOutline = (anchorIds: string[]) => {
 export const hostOutlineLink = (
     section: EventFormOutlineSection,
     current: string | undefined
-): ReactNode =>
+) =>
     createElement(OutlineLink, {
         targetId: section.anchorId,
         current,

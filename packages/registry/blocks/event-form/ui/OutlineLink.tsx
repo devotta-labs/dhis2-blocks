@@ -11,7 +11,10 @@ export const outlineBadges = ({
     errors,
     missing,
     blocking,
-}: EventFormOutlineSection): string[] => {
+}: Pick<
+    EventFormOutlineSection,
+    'warnings' | 'errors' | 'missing' | 'blocking'
+>): string[] => {
     if (blocking > 0) {
         return [i18n.t('To fix')]
     }

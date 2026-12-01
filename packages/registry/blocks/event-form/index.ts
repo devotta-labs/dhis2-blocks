@@ -10,6 +10,7 @@ export { EventFormFeedback } from './ui/EventFormFeedback'
 export { EventFormFields } from './ui/EventFormFields'
 export { EventFormNotes } from './ui/EventFormNotes'
 export { EventFormOutline } from './ui/EventFormOutline'
+export { EventFormSummary } from './ui/EventFormSummary'
 export { OutlineLink, outlineBadges } from './ui/OutlineLink'
 export {
     jumpTo,

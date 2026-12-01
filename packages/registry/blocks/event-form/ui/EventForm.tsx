@@ -48,8 +48,7 @@ export interface EventFormProps {
     trackedEntityId?: string
     /**
      * The event's date as a `YYYY-MM-DD` day, which the host owns: the form shows no date field, and the event carries
-     * this day. Under a `controller` it dates a new or scheduled event; an event DHIS2 holds with a date keeps its own,
-     * in its own date field.
+     * this day. An event DHIS2 holds keeps its stored time of day while the day is its own.
      */
     occurredAt?: string
     /**

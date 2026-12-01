@@ -1,0 +1,152 @@
+---
+title: Visit viewer
+description: Read one visit of a person at a clinic as it is stored, with what the rules flag and what was booked.
+---
+
+import { ExampleCard } from '../../components/ExampleCard'
+import { InstallCommand } from '../../components/InstallCommand'
+
+<ExampleCard slug="visit-viewer/read-visit" />
+
+This preview reads the latest visit of a woman in the Sierra Leone demo
+database at her clinic: the latest day she has a form stored there. The preview
+is live.
+
+[Try the playground](/playground/visit-form?preset=Stored+visit) to record a
+visit with the visit form, then read it back, from DHIS2's tracker or from
+memory.
+
+## Installation
+
+<InstallCommand item="visit-viewer" />
+
+It installs `visit-form` (the source), `event-form` (each form's summary and
+rules), `dhis2-value-display` and `dhis2-value-types` with it. The viewer needs
+the DHIS2 app-runtime provider and a React Query `QueryClientProvider` above
+it. The text goes through `@dhis2/d2-i18n` as literal `i18n.t` calls.
+
+## Usage
+
+```tsx
+import { VisitViewer } from '@/components/visit-viewer'
+
+;<VisitViewer trackedEntityId={personId} orgUnitId={clinicId} date={date} />
+```
+
+| Prop              | Meaning                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `trackedEntityId` | The person.                                                                                                 |
+| `orgUnitId`       | The clinic. The visit is her events here on `date`.                                                         |
+| `date`            | The visit's day, `YYYY-MM-DD`. Another date is another visit.                                               |
+| `source`          | What a visit is, as the visit form's (see [Source](#source)); the default is DHIS2's tracker.               |
+| `client`          | Reads the person and the clinic's programmes for the default source; the default is app-runtime's engine.   |
+| `headingLevel`    | `2` (the default) or `3`: the visit's heading. The forms, the flags and _Next visits_ are one level deeper. |
+| `children`        | The parts, placed. Without them the viewer shows all five.                                                  |
+| `className`       | Classes for the visit's container.                                                                          |
+
+The viewer changes nothing. It has no Edit, Save or Print of its own: those
+are the host's, and go in the header.
+
+## What it shows
+
+In this order, it answers: when, what needs attention, what was done and
+found, and what was booked.
+
+The header reads `Visit on <date>`, the day in the system calendar, with the
+number of forms under it. Each stored form follows as a section headed by its
+stage, with the programme beside it. Under the heading are its own date when it
+is not the visit's, **Completed** and who completed it when the event is
+completed, then its summary: the answered fields only, under the sections the
+rules show, as the form prints. Its notes follow, each with who wrote it and
+when. A form that is not completed says nothing about it, and an unanswered
+field is left out.
+
+A form opened in the visit form but never saved is not shown. A date with no
+stored form reads _Nothing recorded on this date_.
+
+## Flags
+
+The rule warnings and errors of every form are gathered above the forms, one
+line each: the field and its answer, the message, then the form it is in. The heading is a count,
+_2 to look at_. The list is bordered in the warning colour, or the error colour
+once any flag is an error. With no flag, there is no list.
+
+Each flagged value is marked in its form's summary too, with an icon and the
+messages under it. A flagged field with no answer gets a row of its own, and
+messages about the whole form are listed above its sections. Messages that
+speak to completing a form are left out: they are about the act of completing,
+not about what was found.
+
+## Next visits
+
+_Next visits_ lists what was booked in the same sitting: each row is the stage,
+the programme and the day it is booked for, soonest first. With nothing
+booked, there is no list.
+
+DHIS2 does not link a booked event to the visit that booked it, so the viewer
+matches by the day it was typed in. It lists her events that are not one of
+the visit's own, are booked for after the visit's day, and were created on a
+day one of the visit's events was created on. A visit typed in the next
+morning books that morning, and is still matched. A booking made on another
+day, at another visit or from her chart, is not listed.
+
+## Parts
+
+Without `children` the viewer draws all five, in this order. Each carries
+`data-slot` and takes `className`; outside `VisitViewer` they throw.
+
+| Part                | Draws                                                                             |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `VisitViewerHeader` | `Visit on <date>` and the number of forms. Its `children` sit beside the heading. |
+| `VisitViewerFlags`  | `<n> to look at`: the flags across the forms. Nothing with none.                  |
+| `VisitViewerForms`  | Each stored form, with its date, Completed, summary and notes.                    |
+| `VisitViewerBooked` | _Next visits_: what was booked in the same sitting. Nothing with none.            |
+| `VisitViewerEmpty`  | _Nothing recorded on this date_, while the visit has no stored form.              |
+
+Place them to put your own actions in the header, or to leave a part out:
+
+```tsx
+import {
+    VisitViewer,
+    VisitViewerBooked,
+    VisitViewerEmpty,
+    VisitViewerFlags,
+    VisitViewerForms,
+    VisitViewerHeader,
+} from '@/components/visit-viewer'
+
+;<VisitViewer trackedEntityId={personId} orgUnitId={clinicId} date={date}>
+    <VisitViewerHeader>
+        <Button variant="outline" onClick={() => openVisitForm(date)}>
+            Edit
+        </Button>
+        <Button variant="outline" onClick={() => window.print()}>
+            Print
+        </Button>
+    </VisitViewerHeader>
+    <VisitViewerFlags />
+    <VisitViewerForms />
+    <VisitViewerBooked />
+    <VisitViewerEmpty />
+</VisitViewer>
+```
+
+## Source
+
+The viewer reads the visit through the same `VisitSource` as the visit form,
+with the same `trackedEntityId`, `orgUnitId` and `date`, so a source that
+serves the form serves the viewer. See the visit form's
+[Source](/blocks/visit-form#source) for what a source is.
+
+The viewer mounts the source's `useLoad`, then `useSession`, and reads only
+the entries that are `saved`, the `settings` and `reads`. It calls nothing else
+on the session. Each new read of her record mounts the session afresh, so a
+visit changed elsewhere shows as stored once it is read again.
+
+Completed, who completed it, the notes and _Next visits_ come from
+`reads.visit.record`, her stored events. Under a source without `reads` the
+viewer shows the forms and their flags, and none of those.
+
+Each form loads its stage and rules to run them, so a visit of five forms
+costs five loads. Read her record with `personRecordQueryOptions`, as the
+example does, and the viewer shares that request.

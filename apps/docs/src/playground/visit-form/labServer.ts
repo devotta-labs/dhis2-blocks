@@ -4,12 +4,69 @@ import {
     CLINIC,
     CLINIC_NAME,
     PERSON,
+    LAB_USER,
     PERSON_TYPE,
-    programJson,
     type LabEnrollment,
     type LabEvent,
+    type LabProgram,
     type LabVisit,
 } from './labData'
+
+const PHONE = 'labAttPhone'
+
+const access = { data: { write: true } }
+
+/** A programme as DHIS2 answers it, with what the visit and its event forms read. */
+export const programJson = ({
+    id,
+    name,
+    enrollmentId,
+    stages,
+}: LabProgram) => ({
+    id,
+    name,
+    displayName: name,
+    programType: 'WITH_REGISTRATION',
+    trackedEntityType: { id: PERSON_TYPE },
+    access,
+    ...(enrollmentId === undefined && { displayIncidentDate: true }),
+    programTrackedEntityAttributes:
+        enrollmentId === undefined
+            ? [
+                  {
+                      mandatory: true,
+                      trackedEntityAttribute: {
+                          id: PHONE,
+                          displayName: 'Phone number',
+                          valueType: 'PHONE_NUMBER',
+                      },
+                  },
+              ]
+            : [],
+    programStages: stages.map((stage, at) => ({
+        id: stage.id,
+        name: stage.name,
+        displayName: stage.name,
+        sortOrder: at + 1,
+        minDaysFromStart: 0,
+        ...(stage.spec.repeatable && { repeatable: true }),
+        access,
+        programStageDataElements: stage.fields.map((field) => ({
+            ...(field.compulsory && { compulsory: true }),
+            dataElement: {
+                id: field.id,
+                displayFormName: field.name,
+                valueType: field.valueType,
+                ...(field.optionSet && { optionSet: field.optionSet }),
+            },
+        })),
+        programStageSections: stage.sections.map((section) => ({
+            id: section.id,
+            displayName: section.name,
+            dataElements: section.fieldIds.map((fieldId) => ({ id: fieldId })),
+        })),
+    })),
+})
 
 /** One request as the visit and its forms send it through app-runtime. */
 export interface LabRequest {
@@ -54,15 +111,16 @@ export interface LabRecords {
 }
 
 /** The records an example's server holds, fresh for each run, so what one run saves is gone in the next. */
-export const labRecords = (visit: LabVisit) => ({
-    events: new Map(visit.events.map((event) => [event.event, event])),
-    enrollments: new Map(
-        visit.enrollments.map((enrollment) => [
-            enrollment.enrollment,
-            enrollment,
-        ])
-    ),
-})
+export const labRecords = (visit: LabVisit) =>
+    ({
+        events: new Map(visit.events.map((event) => [event.event, event])),
+        enrollments: new Map(
+            visit.enrollments.map((enrollment) => [
+                enrollment.enrollment,
+                enrollment,
+            ])
+        ),
+    }) satisfies LabRecords
 
 const payloadSchema = z.object({
     enrollments: z
@@ -138,7 +196,7 @@ const refusal = (visit: LabVisit, payload: Payload) => {
     ])
 }
 
-const save = (records: LabRecords, payload: Payload) => {
+const save = (records: LabRecords, payload: Payload, today: string) => {
     const stats = { created: 0, updated: 0 }
     const count = (isNew: boolean) => {
         if (isNew) stats.created++
@@ -163,6 +221,11 @@ const save = (records: LabRecords, payload: Payload) => {
         )
         records.events.set(own.event, {
             ...own,
+            createdAt: held?.createdAt ?? `${today}T12:00:00.000`,
+            ...(own.status === 'COMPLETED' && {
+                completedBy: held?.completedBy ?? LAB_USER.username,
+            }),
+            ...(held?.notes && { notes: held.notes }),
             dataValues: [...values].flatMap(([dataElement, value]) =>
                 value ? [{ dataElement, value }] : []
             ),
@@ -182,6 +245,15 @@ const save = (records: LabRecords, payload: Payload) => {
 
 const programFilter = (params: LabRequest['params']) =>
     /program\.id:eq:(\w+)/.exec(String(params?.filter ?? ''))?.[1]
+
+/** Stores events saved without the server, as the memory source saves them, so each form reads its event back. */
+export const keepEvents = (
+    records: LabRecords,
+    today: string,
+    events: readonly unknown[]
+) => {
+    save(records, payloadSchema.parse({ events }), today)
+}
 
 /**
  * What the lab's DHIS2 answers for one example's visit (`labVisit` of the settings' example), from and into `records`, which hold what the visit saves until
@@ -270,7 +342,7 @@ export const answer = (visit: LabVisit, records: LabRecords) => {
                 if (visit.refuse) {
                     throw refusal(visit, payload)
                 }
-                return save(records, payload)
+                return save(records, payload, visit.today)
             }
             case 'programRules': {
                 const program = programs.get(programFilter(params) ?? '')

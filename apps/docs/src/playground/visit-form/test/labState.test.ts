@@ -130,6 +130,57 @@ describe('the visit form lab state', () => {
         expect(network.run).toBe(0)
     })
 
+    it('switches between recording and reading the visit in place, so the server keeps what was saved', () => {
+        const saved = labReducer(withRequest, {
+            type: 'changeDate',
+            date: '2026-11-02',
+        })
+        const read = labReducer(saved, {
+            type: 'changeSettings',
+            changes: { mode: 'read' },
+        })
+        expect(read.settings.mode).toBe('read')
+        expect(read.preset).toBeUndefined()
+        expect(read.run).toBe(0)
+        expect(read.date).toBe('2026-11-02')
+        expect(read.requests).toEqual([REQUEST])
+        const recorded = labReducer(read, {
+            type: 'changeSettings',
+            changes: { mode: 'record' },
+        })
+        expect(recorded.settings.mode).toBe('record')
+        expect(recorded.run).toBe(0)
+    })
+
+    it('opens the read presets in read mode, and the others in record mode, keeping the source', () => {
+        const memory = labReducer(withRequest, {
+            type: 'changeSettings',
+            changes: { source: 'memory' },
+        })
+        for (const name of ['Stored visit', 'Flagged visit']) {
+            const state = labReducer(memory, {
+                type: 'pickPreset',
+                preset: presetNamed(name),
+            })
+            expect(state.settings.mode).toBe('read')
+            expect(state.settings.source).toBe('memory')
+            expect(state.run).toBe(memory.run + 1)
+        }
+        const flagged = labReducer(memory, {
+            type: 'pickPreset',
+            preset: presetNamed('Flagged visit'),
+        })
+        expect(flagged.settings.example).toBe('flagged')
+        const back = labReducer(flagged, {
+            type: 'pickPreset',
+            preset: presetNamed('Clinic visit'),
+        })
+        expect(back.settings.mode).toBe('record')
+        expect(initialLabState({ preset: 'Stored visit' }).settings).toEqual(
+            expect.objectContaining({ example: 'stored', mode: 'read' })
+        )
+    })
+
     it('restarts for another source', () => {
         const state = labReducer(withRequest, {
             type: 'changeSettings',

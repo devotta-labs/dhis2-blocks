@@ -1,9 +1,10 @@
-import { todayIso } from '@/components/dhis2-value-types'
+import { addDaysIso, todayIso } from '@/components/dhis2-value-types'
 import type { LabNetwork } from '../network'
 import {
     ASSESSMENT,
     CHECK_UP,
     LAB_RESULTS,
+    stored,
     ULTRASOUND,
     VACCINE,
 } from './labForms'
@@ -14,7 +15,6 @@ import {
     FEEDING,
     GROWTH,
 } from './labMassiveForms'
-import type { MemoryForm } from './memoryVisitSource'
 
 export type Example =
     | 'small'
@@ -23,9 +23,13 @@ export type Example =
     | 'reopened'
     | 'startsCare'
     | 'refused'
+    | 'stored'
+    | 'flagged'
 
 export interface LabSettings {
     example: Example
+    /** The canvas records the visit with `VisitForm`, or reads what is stored of it with `VisitViewer`. */
+    mode: 'record' | 'read'
     /** Where the visit's forms come from and are saved to: the fake DHIS2's tracker, or the lab's memory. */
     source: 'tracker' | 'memory'
     /** The canvas as wide as the lab allows, or as a phone. */
@@ -75,6 +79,10 @@ export interface FormSpec {
     saved?: boolean
     /** She is in the programme (the default); else the form starts her care. */
     enrolled?: boolean
+    /** The stored event is completed. */
+    completed?: boolean
+    /** A note on the stored event. */
+    note?: string
 }
 
 export interface ExampleSpec {
@@ -87,6 +95,8 @@ export interface ExampleSpec {
     refuse?: boolean
     /** The stages the add menu offers besides the forms; `OFFERED` by default. */
     offered?: readonly FormSpec[]
+    /** A stage booked for her `days` after today, in the same sitting as the stored forms. */
+    booked?: { programme: string; stage: string; days: number }
 }
 
 const OFFERED: readonly FormSpec[] = [
@@ -140,15 +150,54 @@ export const EXAMPLES = {
         forms: CLINIC_FORMS,
         refuse: true,
     },
+    stored: {
+        title: 'Stored visit',
+        forms: [
+            stored(CHECK_UP, {
+                completed: true,
+                note: 'Wants to deliver at the health centre. Husband to come to the next visit.',
+            }),
+            stored(LAB_RESULTS, {
+                values: {
+                    'Haemoglobin (g/dL)': '11.8',
+                    'Blood group': 'O',
+                    'Rhesus factor': 'POSITIVE',
+                    'HIV test result': 'NEGATIVE',
+                    'Syphilis test result': 'NON_REACTIVE',
+                },
+                completed: true,
+            }),
+            stored(VACCINE),
+        ],
+        booked: { programme: 'Antenatal care', stage: 'Check-up', days: 28 },
+    },
+    flagged: {
+        title: 'Flagged visit',
+        forms: [
+            stored(CHECK_UP, {
+                values: {
+                    'Systolic blood pressure (mmHg)': '152',
+                    'Diastolic blood pressure (mmHg)': '98',
+                },
+            }),
+            stored(LAB_RESULTS, {
+                values: {
+                    'Haemoglobin (g/dL)': '9.4',
+                    'HIV test result': 'NEGATIVE',
+                },
+            }),
+        ],
+    },
 } satisfies Record<Example, ExampleSpec>
 
 export const PERSON = 'labPerson01'
 export const CLINIC = 'labClinic01'
 /** Her name and the clinic's, as the canvas header shows them. */
 export const PERSON_NAME = 'Amina Diallo'
+/** Who the lab's server says stored, completed and wrote notes on her events. */
+export const LAB_USER = { username: 'fkamara', displayName: 'Fatmata Kamara' }
 export const CLINIC_NAME = 'Kaliyo Health Centre'
 export const PERSON_TYPE = 'labTypePrsn'
-const PHONE = 'labAttPhone'
 
 const uid = (tag: string, ...indexes: number[]) =>
     tag +
@@ -215,6 +264,15 @@ export interface LabEvent {
     trackedEntity?: string
     occurredAt?: string
     scheduledAt?: string
+    createdAt?: string
+    completedBy?: string
+    notes?: Array<{
+        note: string
+        value: string
+        storedAt: string
+        storedBy: string
+        createdBy: { username: string; displayName: string }
+    }>
     dataValues: Array<{ dataElement: string; value: string }>
 }
 
@@ -230,6 +288,8 @@ export interface LabEnrollment {
 }
 
 export interface LabVisit {
+    /** The day the visit's records were made on, `YYYY-MM-DD`. */
+    today: string
     programs: readonly LabProgram[]
     stages: ReadonlyMap<string, LabStage>
     /** The forms on the page when the lab opens, by stage id, in page order. */
@@ -344,7 +404,7 @@ const stageOf = (stageAt: number, programId: string, spec: FormSpec) => {
                         },
                     }),
                     ...(saved !== undefined && { saved }),
-                }
+                } satisfies LabField
             }
         ),
     }))
@@ -367,7 +427,7 @@ const stageOf = (stageAt: number, programId: string, spec: FormSpec) => {
                   ]
         ),
         ...rulesOf(stageAt, id, fields, spec.rules),
-    }
+    } satisfies LabStage
 }
 
 /** An example's programmes, stages and her records, made from its form specs and the stages the clinic offers. */
@@ -394,7 +454,7 @@ export const labVisit = (example: Example, today = todayIso()) => {
             name,
             ...(enrolled && { enrollmentId: uid('labEnr', at + 1) }),
             stages: own.map((each) => stageOf(++stageAt, id, each)),
-        }
+        } satisfies LabProgram
     })
     const byKey = new Map(
         programs.flatMap((program) =>
@@ -415,27 +475,59 @@ export const labVisit = (example: Example, today = todayIso()) => {
     if (first === undefined) {
         throw new Error(`The ${example} example has no forms`)
     }
-    const saved = placed.flatMap(({ program, stage }, at) =>
-        stage.spec.saved
+    const saved = placed.flatMap(({ program, stage }, at) => {
+        const { saved: isSaved, completed, note } = stage.spec
+        if (!isSaved) return []
+        const event = uid('labEvt', at + 1)
+        return [
+            {
+                event,
+                program: program.id,
+                programStage: stage.id,
+                status: completed ? 'COMPLETED' : 'ACTIVE',
+                orgUnit: CLINIC,
+                enrollment: program.enrollmentId,
+                trackedEntity: PERSON,
+                occurredAt: `${today}T09:30:00.000`,
+                createdAt: `${today}T09:40:00.000`,
+                ...(completed && { completedBy: LAB_USER.username }),
+                ...(note !== undefined && {
+                    notes: [
+                        {
+                            note: uid('labNte', at + 1),
+                            value: note,
+                            storedAt: `${today}T09:50:00.000`,
+                            storedBy: LAB_USER.username,
+                            createdBy: LAB_USER,
+                        },
+                    ],
+                }),
+                dataValues: stage.fields.flatMap(({ id, saved }) =>
+                    saved === undefined
+                        ? []
+                        : [{ dataElement: id, value: saved }]
+                ),
+            } satisfies LabEvent,
+        ]
+    })
+    const nextVisit = spec.booked && byKey.get(key(spec.booked))
+    const bookings: LabEvent[] =
+        spec.booked && nextVisit
             ? [
                   {
-                      event: uid('labEvt', at + 1),
-                      program: program.id,
-                      programStage: stage.id,
-                      status: 'ACTIVE',
+                      event: 'labBooked01',
+                      program: nextVisit.program.id,
+                      programStage: nextVisit.stage.id,
+                      status: 'SCHEDULE',
                       orgUnit: CLINIC,
-                      enrollment: program.enrollmentId,
+                      enrollment: nextVisit.program.enrollmentId,
                       trackedEntity: PERSON,
-                      occurredAt: `${today}T09:30:00.000`,
-                      dataValues: stage.fields.flatMap(({ id, saved }) =>
-                          saved === undefined
-                              ? []
-                              : [{ dataElement: id, value: saved }]
-                      ),
+                      scheduledAt: `${addDaysIso(today, spec.booked.days)}T00:00:00.000`,
+                      createdAt: `${today}T09:55:00.000`,
+                      dataValues: [],
                   },
               ]
             : []
-    )
     const booked = spec.scheduled && byKey.get(key(spec.scheduled))
     const scheduled: LabEvent[] = booked
         ? [
@@ -452,7 +544,8 @@ export const labVisit = (example: Example, today = todayIso()) => {
               },
           ]
         : []
-    return {
+    const visit: LabVisit = {
+        today,
         programs,
         stages: new Map(
             programs.flatMap(({ stages }) =>
@@ -464,7 +557,7 @@ export const labVisit = (example: Example, today = todayIso()) => {
             .filter(({ stage }) => !stage.spec.saved)
             .map(({ stage }) => stage.id),
         first,
-        events: [...saved, ...scheduled],
+        events: [...saved, ...scheduled, ...bookings],
         enrollments: programs.flatMap(({ id, enrollmentId }) =>
             enrollmentId === undefined
                 ? []
@@ -482,100 +575,5 @@ export const labVisit = (example: Example, today = todayIso()) => {
         ),
         refuse: spec.refuse === true,
     }
-}
-
-const access = { data: { write: true } }
-
-/** A programme as DHIS2 answers it, with what the visit and its event forms read. */
-export const programJson = ({
-    id,
-    name,
-    enrollmentId,
-    stages,
-}: LabProgram) => ({
-    id,
-    name,
-    displayName: name,
-    programType: 'WITH_REGISTRATION',
-    trackedEntityType: { id: PERSON_TYPE },
-    access,
-    ...(enrollmentId === undefined && { displayIncidentDate: true }),
-    programTrackedEntityAttributes:
-        enrollmentId === undefined
-            ? [
-                  {
-                      mandatory: true,
-                      trackedEntityAttribute: {
-                          id: PHONE,
-                          displayName: 'Phone number',
-                          valueType: 'PHONE_NUMBER',
-                      },
-                  },
-              ]
-            : [],
-    programStages: stages.map((stage, at) => ({
-        id: stage.id,
-        name: stage.name,
-        displayName: stage.name,
-        sortOrder: at + 1,
-        minDaysFromStart: 0,
-        ...(stage.spec.repeatable && { repeatable: true }),
-        access,
-        programStageDataElements: stage.fields.map((field) => ({
-            ...(field.compulsory && { compulsory: true }),
-            dataElement: {
-                id: field.id,
-                displayFormName: field.name,
-                valueType: field.valueType,
-                ...(field.optionSet && { optionSet: field.optionSet }),
-            },
-        })),
-        programStageSections: stage.sections.map((section) => ({
-            id: section.id,
-            displayName: section.name,
-            dataElements: section.fieldIds.map((fieldId) => ({ id: fieldId })),
-        })),
-    })),
-})
-
-/** The lab's visit as the memory source holds it: the forms on the page, and every stage the clinic offers. */
-export const memoryForms = (visit: LabVisit) => {
-    const programs = new Map(
-        visit.programs.map((program) => [program.id, program])
-    )
-    const formOf = (programStageId: string) => {
-        const stage = visit.stages.get(programStageId)
-        const program = stage && programs.get(stage.programId)
-        if (stage === undefined || program === undefined) return undefined
-        return {
-            title: stage.name,
-            context: program.name,
-            programId: program.id,
-            programStageId: stage.id,
-            repeatable: stage.spec.repeatable === true,
-            saved: false,
-            ...(program.enrollmentId !== undefined && {
-                enrollmentId: program.enrollmentId,
-            }),
-        }
-    }
-    const forms = visit.placed.flatMap<MemoryForm>((programStageId) => {
-        const form = formOf(programStageId)
-        if (form === undefined) return []
-        const stored = visit.events.find(
-            (event) =>
-                event.programStage === programStageId &&
-                event.status !== 'SCHEDULE'
-        )
-        return [
-            stored === undefined
-                ? form
-                : { ...form, eventId: stored.event, saved: true },
-        ]
-    })
-    const offered = [...visit.stages.keys()].flatMap((programStageId) => {
-        const form = formOf(programStageId)
-        return form === undefined ? [] : [form]
-    })
-    return { forms, offered }
+    return visit
 }

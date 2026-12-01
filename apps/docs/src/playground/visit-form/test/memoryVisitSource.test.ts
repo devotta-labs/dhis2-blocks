@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { labVisit, memoryForms } from '../labData'
+import { labVisit } from '../labData'
+import { memoryForms } from '../memoryForms'
 
 const named = ({ title, context }: { title: string; context: string }) =>
     `${title} · ${context}`
@@ -54,6 +55,17 @@ describe('the memory source made from the lab visit', () => {
         expect(forms.map(({ programStageId }) => programStageId)).toEqual(
             visit.events.map(({ programStage }) => programStage)
         )
+    })
+
+    it('opens the stored visit with its three stored forms, and not the visit it booked', () => {
+        const visit = labVisit('stored', '2026-11-30')
+        const { forms } = memoryForms(visit)
+        expect(forms.map(named)).toEqual([
+            'Check-up · Antenatal care',
+            'Lab results · Antenatal care',
+            'Vaccine · Immunisation',
+        ])
+        expect(forms.every(({ saved, eventId }) => saved && eventId)).toBe(true)
     })
 
     it('opens a visit that starts care with a form of a programme she is not in', () => {

@@ -10,24 +10,29 @@ import {
     CLINIC,
     CLINIC_NAME,
     labVisit,
-    memoryForms,
     PERSON,
     PERSON_NAME,
     type LabSettings,
 } from './labData'
-import { answer, labRecords, RESOURCES } from './labServer'
+import { answer, keepEvents, labRecords, RESOURCES } from './labServer'
 import { initialLabState, labReducer } from './labState'
+import { memoryForms } from './memoryForms'
 import { createMemoryVisitSource } from './memoryVisitSource'
 import { SettingsControls } from './settings'
 import { VisitFormCanvas } from './VisitFormCanvas'
-import canvasSource from './VisitFormCanvas.tsx?canvas'
+import formCanvasSource from './VisitFormCanvas.tsx?canvas'
+import { VisitViewerCanvas } from './VisitViewerCanvas'
+import viewerCanvasSource from './VisitViewerCanvas.tsx?canvas'
 
 const SETTINGS: ValueSettings = {
     calendar: 'gregorian',
     dateFormat: 'YYYY-MM-DD',
 }
 
-/** The visit form lab: one woman's visit at a clinic, at three sizes and more, saved to a fake DHIS2. */
+/**
+ * The visit form lab: one woman's visit at a clinic, at three sizes and more, saved to a fake DHIS2, and read back
+ * with the visit viewer.
+ */
 export const VisitFormLab = () => {
     const [linkedPreset, setLinkedPreset] = usePresetParam()
     const [state, dispatch] = useReducer(
@@ -69,10 +74,15 @@ export const VisitFormLab = () => {
         (next: string) => dispatch({ type: 'changeDate', date: next }),
         []
     )
+    const onEdit = useCallback(
+        () => dispatch({ type: 'changeSettings', changes: { mode: 'record' } }),
+        []
+    )
 
-    const { example, outline, network, width, look, sections } = settings
+    const { example, mode, outline, network, width, look, sections } = settings
     const visit = useMemo(() => labVisit(example), [example, run])
-    const respond = useMemo(() => answer(visit, labRecords(visit)), [visit])
+    const records = useMemo(() => labRecords(visit), [visit])
+    const respond = useMemo(() => answer(visit, records), [visit, records])
     const source = useMemo(
         () =>
             settings.source === 'memory'
@@ -88,11 +98,13 @@ export const VisitFormLab = () => {
                               callback: 'memorySave',
                               value,
                           }),
+                      keep: (events) =>
+                          keepEvents(records, visit.today, events),
                   })
                 : undefined,
-        [settings.source, visit, example]
+        [settings.source, visit, records, example]
     )
-    const canvasProps = {
+    const formProps = {
         trackedEntityId: PERSON,
         orgUnitId: CLINIC,
         personName: PERSON_NAME,
@@ -108,10 +120,22 @@ export const VisitFormLab = () => {
         onSaved,
         onDirtyChange,
     }
+    const viewerProps = {
+        trackedEntityId: PERSON,
+        orgUnitId: CLINIC,
+        date,
+        width,
+        source,
+        onEdit,
+    }
 
     return (
         <LabLayout
-            source={{ ...canvasSource, props: canvasProps }}
+            source={
+                mode === 'read'
+                    ? { ...viewerCanvasSource, props: viewerProps }
+                    : { ...formCanvasSource, props: formProps }
+            }
             panel={{
                 title: 'Logs',
                 children: (
@@ -155,7 +179,11 @@ export const VisitFormLab = () => {
                     respond={respond}
                     log={log}
                 >
-                    <VisitFormCanvas {...canvasProps} />
+                    {mode === 'read' ? (
+                        <VisitViewerCanvas {...viewerProps} />
+                    ) : (
+                        <VisitFormCanvas {...formProps} />
+                    )}
                 </LabServerScope>
             </CanvasBoundary>
         </LabLayout>

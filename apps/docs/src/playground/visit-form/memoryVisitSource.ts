@@ -2,10 +2,14 @@ import { useRef, useState } from 'react'
 import type { ValueSettings } from '@/components/dhis2-value-types'
 import { generateUid, type TrackerEventPayload } from '@/components/event-form'
 import type {
+    VisitAdded,
     VisitEntry,
     VisitLoad,
+    VisitSaveRequest,
+    VisitSaveResult,
     VisitSession,
     VisitSource,
+    VisitSubject,
 } from '@/components/visit-form'
 
 /** One form the memory source holds or offers. */
@@ -26,7 +30,7 @@ export interface MemoryOptions {
     trackedEntityId: string
     orgUnitId: string
     settings: ValueSettings
-    /** The forms the visit opens with. */
+    /** The forms the visit opens with, until a save keeps others. */
     forms: readonly MemoryForm[]
     /** Every stage that can be added. */
     offered: readonly MemoryForm[]
@@ -34,15 +38,22 @@ export interface MemoryOptions {
     refuse: boolean
     /** Told of each save: what it was sent, and whether it kept it. */
     onSave(saved: { forms: number; contributed: number; kept: boolean }): void
+    /** Given the events of each save it keeps, so the forms can read them back. */
+    keep?(events: readonly TrackerEventPayload[]): void
 }
 
-const READY: VisitLoad<null> = { status: 'ready', loaded: null }
+const READY = { status: 'ready', loaded: null } satisfies VisitLoad<null>
 
-/** A visit held in memory: its forms, an add menu of the offered stages, and a save that keeps what it is sent. */
+/**
+ * A visit held in memory: its forms, an add menu of the offered stages, and a save that keeps what it is sent. What a
+ * save keeps outlives the session: the next session of the same source, a form or a viewer, opens on the stored forms.
+ */
 export const createMemoryVisitSource = (options: MemoryOptions) => {
+    let stored: readonly VisitEntry[] | undefined
+
     const useLoad = () => READY
 
-    const useSession: VisitSource<null>['useSession'] = (subject) => {
+    const useSession = (subject: VisitSubject) => {
         const [enrollments] = useState(
             () =>
                 new Map(
@@ -76,12 +87,14 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
                 saved: form.saved,
                 ...(form.saved && { occurredAt: subject.date }),
                 open,
-            }
+            } satisfies VisitEntry
         }
-        const [entries, setEntries] = useState<readonly VisitEntry[]>(() =>
-            options.forms.map((form) =>
-                entryOf(form, form.eventId ?? generateUid(), !form.saved)
-            )
+        const [entries, setEntries] = useState<readonly VisitEntry[]>(
+            () =>
+                stored ??
+                options.forms.map((form) =>
+                    entryOf(form, form.eventId ?? generateUid(), !form.saved)
+                )
         )
         const kept = useRef<TrackerEventPayload[]>([])
 
@@ -114,12 +127,12 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
             const shown = onPage(programStageId)
             if (shown !== undefined && !form.repeatable) {
                 open(shown.key)
-                return { key: shown.key, added: false }
+                return { key: shown.key, added: false } satisfies VisitAdded
             }
-            return { key: append(form), added: true }
+            return { key: append(form), added: true } satisfies VisitAdded
         }
 
-        const save: VisitSession['save'] = async (request) => {
+        const save = async (request: VisitSaveRequest) => {
             options.onSave({
                 forms: request.forms.length,
                 contributed: request.contributed.length,
@@ -132,31 +145,42 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
                     parts: [],
                     keys: request.forms.slice(0, 1).map((form) => form.key),
                     lines: ['The memory source was told to refuse'],
-                }
+                } satisfies VisitSaveResult
             }
-            kept.current = [
-                ...kept.current,
-                ...request.forms.map((form) => form.event),
-            ]
+            const events = request.forms.map((form) => form.event)
+            kept.current = [...kept.current, ...events]
+            options.keep?.(events)
             const sent = new Map(
                 request.forms.map((form) => [
                     form.key,
-                    form.event.occurredAt.slice(0, 10),
+                    {
+                        day: form.event.occurredAt.slice(0, 10),
+                        eventId: form.event.event,
+                    },
                 ])
             )
-            setEntries((current) =>
-                current.map((entry) => {
-                    const day = sent.get(entry.key)
-                    return day === undefined
+            setEntries((current) => {
+                const next = current.map((entry) => {
+                    const each = sent.get(entry.key)
+                    return each === undefined
                         ? entry
-                        : { ...entry, saved: true, occurredAt: day }
+                        : {
+                              ...entry,
+                              saved: true,
+                              occurredAt: each.day,
+                              eventId: each.eventId,
+                          }
                 })
-            )
+                stored = next
+                    .filter((entry) => entry.saved)
+                    .map((entry) => ({ ...entry, open: false }))
+                return next
+            })
             return {
                 ok: true,
-                eventIds: request.forms.map((form) => form.event.event),
+                eventIds: events.map((event) => event.event),
                 enrollmentIds: [],
-            }
+            } satisfies VisitSaveResult
         }
 
         return {
@@ -173,13 +197,13 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
                     title,
                     context,
                 })),
-            add: (id) => {
+            add: (id: string) => {
                 const form = offeredOf(id)
                 return form === undefined ? undefined : append(form)
             },
             addScheduled: () => undefined,
             addStage,
-            remove: (key) =>
+            remove: (key: string) =>
                 setEntries((current) =>
                     current.filter((entry) => entry.key !== key)
                 ),
@@ -189,9 +213,8 @@ export const createMemoryVisitSource = (options: MemoryOptions) => {
             begin: () => [],
             lacking: () => [],
             save,
-        }
+        } satisfies VisitSession
     }
 
-    const source: VisitSource<null> = { useLoad, useSession }
-    return source
+    return { useLoad, useSession } satisfies VisitSource<null>
 }

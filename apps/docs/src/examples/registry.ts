@@ -11,6 +11,7 @@ import valueInputKindsSource from './dhis2-value-input/ValueInputKinds.tsx?raw'
 import { fieldExamples } from './fieldExamples'
 import { PersonVitalsPlaceholder } from './observation-cards/ObservationCardsPlaceholders'
 import { visitFormExamples } from './visitFormExamples'
+import { visitViewerExamples } from './visitViewerExamples'
 import personVitalsSource from './observation-cards/PersonVitals.tsx?raw'
 import personBannerSource from './tracked-entity-header/PersonBanner.tsx?raw'
 import { PersonBannerPlaceholder } from './tracked-entity-header/TrackedEntityHeaderPlaceholders'
@@ -330,6 +331,7 @@ const examples = [
         minHeight: 720,
     },
     ...visitFormExamples,
+    ...visitViewerExamples,
     {
         slug: 'tracked-entity-finder/find-person',
         title: 'Find a person by ID',

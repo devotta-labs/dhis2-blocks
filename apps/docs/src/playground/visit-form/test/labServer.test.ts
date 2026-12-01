@@ -14,12 +14,13 @@ import { z } from 'zod'
 import {
     CLINIC,
     EXAMPLES,
+    LAB_USER,
     labVisit,
     PERSON,
     type Example,
     type FormSpec,
 } from '../labData'
-import { answer, labRecords } from '../labServer'
+import { answer, keepEvents, labRecords } from '../labServer'
 
 const TODAY = '2026-11-30'
 
@@ -28,7 +29,10 @@ const serverFor = (example: Example) => {
     return { visit, respond: answer(visit, labRecords(visit)) }
 }
 
-const formsOf = (example: Example) => EXAMPLES[example].forms
+const formsOf = (example: Example) => {
+    const forms: readonly FormSpec[] = EXAMPLES[example].forms
+    return forms
+}
 
 const fieldsOf = (spec: FormSpec) =>
     spec.sections.flatMap(({ fields }) => fields)
@@ -205,6 +209,94 @@ describe('the visit form lab server', () => {
             .filter(({ status }) => status === 'SCHEDULE')
         expect(scheduled).toHaveLength(1)
         expect(scheduled[0]?.scheduledAt).toBe(`${TODAY}T00:00:00.000`)
+    })
+
+    it('holds the stored visit: completed forms with who completed them, a note, and a visit booked in the same sitting', () => {
+        const { visit, respond } = serverFor('stored')
+        expect(visit.added).toEqual([])
+        const events = visit.programs.flatMap(({ id }) => eventsIn(respond, id))
+        const stored = events.filter(({ status }) => status !== 'SCHEDULE')
+        expect(stored.map(({ status }) => status)).toEqual([
+            'COMPLETED',
+            'COMPLETED',
+            'ACTIVE',
+        ])
+        expect(stored[0]).toMatchObject({
+            completedBy: LAB_USER.username,
+            createdAt: `${TODAY}T09:40:00.000`,
+            notes: [
+                expect.objectContaining({
+                    storedBy: LAB_USER.username,
+                    createdBy: LAB_USER,
+                }),
+            ],
+        })
+        expect(stored[2]?.completedBy).toBeUndefined()
+        const booked = events.filter(({ status }) => status === 'SCHEDULE')
+        expect(booked).toEqual([
+            expect.objectContaining({
+                scheduledAt: '2026-12-28T00:00:00.000',
+                createdAt: `${TODAY}T09:55:00.000`,
+            }),
+        ])
+    })
+
+    it('stores the flagged visit with values its rules warn about', () => {
+        const { visit } = serverFor('flagged')
+        const warned = visit.events.flatMap(({ programStage, dataValues }) => {
+            const stage = visit.stages.get(programStage)
+            return dataValues.flatMap(({ dataElement, value }) => {
+                const name = stage?.fields.find(
+                    ({ id }) => id === dataElement
+                )?.name
+                const warn = stage?.spec.rules?.warn
+                if (warn === undefined || warn.field !== name) return []
+                const number = Number(value)
+                return (warn.above !== undefined && number > warn.above) ||
+                    (warn.below !== undefined && number < warn.below)
+                    ? [warn.message]
+                    : []
+            })
+        })
+        expect(warned).toEqual([
+            'Systolic pressure over 140: check for pre-eclampsia',
+            'Haemoglobin under 11 g/dL: treat for anaemia',
+        ])
+    })
+
+    it('dates a new event by the day the import was kept, and keeps its creation day and notes over an update', () => {
+        const visit = labVisit('stored', TODAY)
+        const records = labRecords(visit)
+        const held = visit.events[0]
+        keepEvents(records, TODAY, [
+            {
+                event: 'labKeptEvnt',
+                program: held?.program,
+                programStage: held?.programStage,
+                orgUnit: CLINIC,
+                status: 'COMPLETED',
+                dataValues: [],
+            },
+            {
+                event: held?.event,
+                program: held?.program,
+                programStage: held?.programStage,
+                orgUnit: CLINIC,
+                status: 'ACTIVE',
+                dataValues: [],
+            },
+        ])
+        expect(records.events.get('labKeptEvnt')).toMatchObject({
+            createdAt: `${TODAY}T12:00:00.000`,
+            completedBy: LAB_USER.username,
+        })
+        const updated = records.events.get(held?.event ?? '')
+        expect(updated).toMatchObject({
+            status: 'ACTIVE',
+            createdAt: held?.createdAt,
+            notes: held?.notes,
+        })
+        expect(updated?.completedBy).toBeUndefined()
     })
 
     it('asks for the incident date and a phone number of a programme she is not in', () => {

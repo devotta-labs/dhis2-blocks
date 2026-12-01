@@ -3,11 +3,8 @@ import type { FieldSpec, FormSpec } from './labData'
 /** What a field may add to its name and type: whether it is required, and the reopened visit's stored value. */
 type Extra = Pick<FieldSpec, 'compulsory' | 'saved'>
 
-const as = (valueType: string) => (name: string, extra?: Extra) => ({
-    name,
-    valueType,
-    ...extra,
-})
+const as = (valueType: string) => (name: string, extra?: Extra) =>
+    ({ name, valueType, ...extra }) satisfies FieldSpec
 
 export const text = as('TEXT')
 export const longText = as('LONG_TEXT')
@@ -25,7 +22,7 @@ export const choice = (
     name: string,
     options: readonly string[],
     extra?: Extra
-) => ({ name, valueType: 'TEXT', options, ...extra })
+) => ({ name, valueType: 'TEXT', options, ...extra }) satisfies FieldSpec
 
 export const BLOOD_GROUP = ['A', 'B', 'AB', 'O']
 export const RHESUS = ['Positive', 'Negative']
@@ -248,3 +245,30 @@ export const ASSESSMENT: FormSpec = {
         },
     },
 }
+
+/** `form` as stored at today's visit: its fields' `saved` values, with `values` (by field name) over them. */
+export const stored = (
+    form: FormSpec,
+    {
+        values = {},
+        completed,
+        note,
+    }: {
+        values?: Readonly<Record<string, string>>
+        completed?: boolean
+        note?: string
+    } = {}
+) =>
+    ({
+        ...form,
+        saved: true,
+        completed,
+        note,
+        sections: form.sections.map((section) => ({
+            ...section,
+            fields: section.fields.map((field) => {
+                const value = values[field.name]
+                return value === undefined ? field : { ...field, saved: value }
+            }),
+        })),
+    }) satisfies FormSpec

@@ -37,6 +37,7 @@ export type LabAction =
     | { type: 'clearCallbacks' }
 
 const IN_PLACE: ReadonlySet<string> = new Set<keyof LabSettings>([
+    'mode',
     'network',
     'outline',
     'width',
@@ -44,12 +45,13 @@ const IN_PLACE: ReadonlySet<string> = new Set<keyof LabSettings>([
     'sections',
 ])
 
-const restarted = (state: LabState) => ({
-    ...state,
-    date: todayIso(),
-    run: state.run + 1,
-    requests: [],
-})
+const restarted = (state: LabState) =>
+    ({
+        ...state,
+        date: todayIso(),
+        run: state.run + 1,
+        requests: [],
+    }) satisfies LabState
 
 /** The linked preset (`?preset=`), else the first preset. */
 export const initialLabState = ({
@@ -57,7 +59,7 @@ export const initialLabState = ({
 }: { preset?: string } = {}) => {
     const preset =
         PRESETS.find((each) => each.name === linkedPreset) ?? PRESETS[0]
-    return {
+    const state: LabState = {
         preset: preset?.name,
         settings: preset?.settings ?? DEFAULT_SETTINGS,
         date: todayIso(),
@@ -65,8 +67,14 @@ export const initialLabState = ({
         requests: [],
         callbacks: [],
     }
+    return state
 }
 
+/**
+ * The lab's state after `action`. A preset sets the visit, the mode and the network, and keeps the view the person
+ * chose. The mode, the network and the layout change in place, so the fake server keeps what was saved; any other
+ * setting restarts the block.
+ */
 export const labReducer = (state: LabState, action: LabAction) => {
     switch (action.type) {
         case 'pickPreset': {
@@ -85,7 +93,7 @@ export const labReducer = (state: LabState, action: LabAction) => {
             })
         }
         case 'changeSettings': {
-            const next: LabState = {
+            const next = {
                 ...state,
                 preset: undefined,
                 settings: { ...state.settings, ...action.changes },

@@ -1,11 +1,4 @@
 import { useState } from 'react'
-import {
-    DueAndMissed,
-    DueAndMissedAction,
-    DueAndMissedHeading,
-    DueAndMissedList,
-    useDueItem,
-} from '@/components/due-and-missed'
 import { todayIso } from '@/components/dhis2-value-types'
 import {
     NextVisits,
@@ -13,8 +6,6 @@ import {
     NextVisitsList,
 } from '@/components/next-visits'
 import {
-    useVisitFormActions,
-    useVisitFormVisit,
     VisitForm,
     VisitFormActions,
     VisitFormAdd,
@@ -78,58 +69,29 @@ const schedule: VisitSchedule = {
     ],
 }
 
-const AddAction = () => {
-    const { eventId } = useDueItem()
-    const { addScheduled } = useVisitFormActions()
-    return (
-        <DueAndMissedAction onClick={() => addScheduled(eventId)}>
-            Add
-        </DueAndMissedAction>
-    )
-}
-
-const Page = () => {
-    const visit = useVisitFormVisit()
-    return (
-        <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+const Page = () => (
+    <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <div className="flex flex-col gap-2 md:sticky md:top-4 md:self-start">
             <VisitFormOutline
-                before={[
-                    { id: 'due', label: 'Due and overdue', targetId: 'due' },
-                ]}
                 after={[{ id: 'next', label: 'Next visits', targetId: 'next' }]}
-                className="md:sticky md:top-4 md:self-start"
             />
-            <div className="flex min-w-0 flex-col gap-6">
-                <VisitFormDate />
-                <DueAndMissed
-                    record={visit.record}
-                    schedule={schedule}
-                    orgUnitId={visit.orgUnitId}
-                    calendar={visit.settings.calendar}
-                    today={visit.date}
-                    dueBy={visit.date}
-                    exclude={visit.forms.map(({ eventId }) => eventId)}
-                >
-                    <DueAndMissedHeading id="due">
-                        Due and overdue
-                    </DueAndMissedHeading>
-                    <DueAndMissedList action={<AddAction />} />
-                </DueAndMissed>
-                <VisitFormForms />
-                <VisitFormAdd />
-                <NextVisits schedule={schedule}>
-                    <NextVisitsHeading id="next" />
-                    <NextVisitsList />
-                </NextVisits>
-                <VisitFormFeedback />
-                <VisitFormActions>
-                    <VisitFormStatus />
-                    <VisitFormNext />
-                </VisitFormActions>
-            </div>
+            <VisitFormAdd look="row" />
         </div>
-    )
-}
+        <div className="flex min-w-0 flex-col gap-6">
+            <VisitFormDate />
+            <VisitFormForms />
+            <NextVisits schedule={schedule}>
+                <NextVisitsHeading id="next" />
+                <NextVisitsList />
+            </NextVisits>
+            <VisitFormFeedback />
+            <VisitFormActions>
+                <VisitFormStatus />
+                <VisitFormNext />
+            </VisitFormActions>
+        </div>
+    </div>
+)
 
 const VisitNext = () => {
     const [date, setDate] = useState(todayIso)

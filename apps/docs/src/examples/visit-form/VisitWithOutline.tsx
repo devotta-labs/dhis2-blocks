@@ -1,11 +1,8 @@
-import i18n from '@dhis2/d2-i18n'
 import { useId, useState } from 'react'
 import { ValueInput } from '@/components/dhis2-value-input'
 import { todayIso } from '@/components/dhis2-value-types'
-import { Button } from '@/components/dhis2/ui/button'
 import { generateUid } from '@/components/event-form'
 import {
-    useVisitFormActions,
     useVisitFormContribution,
     useVisitFormEnrollments,
     useVisitFormEvents,
@@ -23,51 +20,6 @@ import {
 
 const RMNCH = 'WSGAb5XwJ3Y'
 const ANC_VISIT = 'edqlbukwRfQ'
-
-const useDue = () => {
-    const events = useVisitFormEvents()
-    return [...events.values()]
-        .flat()
-        .filter(({ addable }) => addable)
-        .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
-}
-
-const DueList = () => {
-    const due = useDue()
-    const { addScheduled } = useVisitFormActions()
-    return (
-        <section aria-labelledby="due-heading" className="flex flex-col gap-2">
-            <h2 id="due-heading" className="m-0 text-lg font-semibold">
-                Due and overdue
-            </h2>
-            {due.length === 0 ? (
-                <p className="m-0 text-sm">Nothing is due.</p>
-            ) : (
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                    {due.map(({ eventId, scheduledAt }) => (
-                        <li key={eventId} className="flex items-center gap-3">
-                            <span>Visit due {scheduledAt}</span>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                aria-label={i18n.t(
-                                    'Add the visit due {{date}}',
-                                    {
-                                        date: scheduledAt,
-                                    }
-                                )}
-                                onClick={() => addScheduled(eventId)}
-                            >
-                                Add
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </section>
-    )
-}
 
 const NextVisit = () => {
     const { settings, orgUnitId, record } = useVisitFormVisit()
@@ -153,22 +105,10 @@ const NextVisit = () => {
 }
 
 const Page = () => {
-    const due = useDue()
     return (
         <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
             <div className="flex flex-col gap-2 md:sticky md:top-4 md:self-start">
                 <VisitFormOutline
-                    before={[
-                        {
-                            id: 'due',
-                            label: 'Due and overdue',
-                            targetId: 'due-heading',
-                            badge:
-                                due.length === 0
-                                    ? undefined
-                                    : String(due.length),
-                        },
-                    ]}
                     after={[
                         {
                             id: 'next',
@@ -181,7 +121,6 @@ const Page = () => {
             </div>
             <div className="flex min-w-0 flex-col gap-6">
                 <VisitFormDate />
-                <DueList />
                 <VisitFormForms />
                 <NextVisit />
                 <VisitFormFeedback />

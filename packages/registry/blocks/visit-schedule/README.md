@@ -1,6 +1,6 @@
 # DHIS2 Visit Schedule
 
-What a programme books and when, as plain data, plus the functions that read it. Types and functions only, with no React: `due-and-missed` and `next-visits` read the same `VisitSchedule`, and a host can build its own view from it. It builds on `dhis2-value-types` for date sums and `dhis2-value-display` for the calendar.
+What a programme books and when, as plain data, plus the functions that read it. Types and functions only, with no React: `next-visits` reads it, and a host can build its own view from it. It builds on `dhis2-value-types` for date sums and `dhis2-value-display` for the calendar.
 
 ```sh
 pnpm dlx shadcn@latest add devotta-labs/dhis2-blocks/visit-schedule

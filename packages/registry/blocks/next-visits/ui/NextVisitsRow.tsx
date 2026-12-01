@@ -10,7 +10,6 @@ import {
 } from '@/components/dhis2/ui/field'
 import { formatCalendarDate } from '@/components/dhis2-value-display'
 import { ValueInput } from '@/components/dhis2-value-input'
-import { DueLateness } from '@/components/due-and-missed'
 import { generateUid } from '@/components/event-form'
 import {
     useVisitFormContribution,
@@ -25,6 +24,7 @@ import { rowOf } from '../lib/row'
 import type { NextVisitRow } from '../lib/row'
 import { heldDate, rowDirty, rowSends } from '../lib/send'
 import type { RowEdit } from '../lib/send'
+import { BookingLateness } from './BookingLateness'
 import { useRowFacts } from './useRowFacts'
 
 const DATE = { valueType: 'DATE' }
@@ -185,7 +185,7 @@ export const NextVisitsRow = ({ program }: { program: ScheduleProgram }) => {
                 {row.kind === 'booked' && (
                     <>
                         <span>{i18n.t('Booked')}</span>
-                        <DueLateness
+                        <BookingLateness
                             scheduledAt={row.booking.scheduledAt}
                             calendar={visit.settings.calendar}
                             today={visit.date}

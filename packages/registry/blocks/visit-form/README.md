@@ -192,26 +192,22 @@ count, with `host` of the host's own entries, such as for a host that leaves the
     className="max-w-5xl"
 >
     <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-        <VisitFormOutline
-            before={[
-                {
-                    id: 'due',
-                    label: 'Due and overdue',
-                    targetId: 'due-heading',
-                    badge: '2',
-                },
-            ]}
-            after={[
-                { id: 'next', label: 'Next visits', targetId: 'next-heading' },
-            ]}
-            onJump={closeSheet}
-            className="md:sticky md:top-4 md:self-start"
-        />
+        <div className="flex flex-col gap-2 md:sticky md:top-4 md:self-start">
+            <VisitFormOutline
+                after={[
+                    {
+                        id: 'next',
+                        label: 'Next visits',
+                        targetId: 'next-heading',
+                    },
+                ]}
+                onJump={closeSheet}
+            />
+            <VisitFormAdd look="row" onAdd={closeSheet} />
+        </div>
         <div className="flex min-w-0 flex-col gap-6">
             <VisitFormDate />
-            <DueList headingId="due-heading" />
             <VisitFormForms />
-            <VisitFormAdd />
             <NextVisits headingId="next-heading" />
             <VisitFormFeedback />
             <VisitFormActions />

@@ -1202,111 +1202,6 @@
             ]
         },
         {
-            "name": "due-and-missed",
-            "type": "registry:block",
-            "title": "DHIS2 Due and Missed",
-            "description": "List a person's open bookings with how late each is, from her record and the page.",
-            "dependencies": [
-                "@dhis2/app-runtime@^3.15.1",
-                "@dhis2/d2-i18n@1.2.0",
-                "@tanstack/react-query@^5.101.4",
-                "better-result@^3.0.1",
-                "zod@^4.4.3"
-            ],
-            "registryDependencies": [
-                "devotta-labs/dhis2-blocks/badge",
-                "devotta-labs/dhis2-blocks/button",
-                "devotta-labs/dhis2-blocks/cn",
-                "devotta-labs/dhis2-blocks/dhis2-theme",
-                "devotta-labs/dhis2-blocks/dhis2-value-display",
-                "devotta-labs/dhis2-blocks/dhis2-value-types",
-                "devotta-labs/dhis2-blocks/skeleton",
-                "devotta-labs/dhis2-blocks/visit-schedule"
-            ],
-            "files": [
-                {
-                    "path": "packages/registry/blocks/due-and-missed/api/client.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/api/client.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/api/queries.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/api/queries.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/api/schemas.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/api/schemas.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/index.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/index.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/lib/items.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/lib/items.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/lib/types.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/lib/types.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/lib/words.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/lib/words.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissed.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueAndMissed.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedAction.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueAndMissedAction.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedEmpty.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueAndMissedEmpty.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedHeading.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueAndMissedHeading.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedList.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueAndMissedList.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueAndMissedNotice.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueAndMissedNotice.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/DueLateness.tsx",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/DueLateness.tsx"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/context.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/context.ts"
-                },
-                {
-                    "path": "packages/registry/blocks/due-and-missed/ui/useDueAndMissed.ts",
-                    "type": "registry:file",
-                    "target": "@components/due-and-missed/ui/useDueAndMissed.ts"
-                }
-            ]
-        },
-        {
             "name": "event-form",
             "type": "registry:block",
             "title": "Event Form",
@@ -1700,7 +1595,6 @@
                 "devotta-labs/dhis2-blocks/dhis2-theme",
                 "devotta-labs/dhis2-blocks/dhis2-value-display",
                 "devotta-labs/dhis2-blocks/dhis2-value-input",
-                "devotta-labs/dhis2-blocks/due-and-missed",
                 "devotta-labs/dhis2-blocks/event-form",
                 "devotta-labs/dhis2-blocks/field",
                 "devotta-labs/dhis2-blocks/visit-form",
@@ -1721,6 +1615,11 @@
                     "path": "packages/registry/blocks/next-visits/lib/send.ts",
                     "type": "registry:file",
                     "target": "@components/next-visits/lib/send.ts"
+                },
+                {
+                    "path": "packages/registry/blocks/next-visits/ui/BookingLateness.tsx",
+                    "type": "registry:file",
+                    "target": "@components/next-visits/ui/BookingLateness.tsx"
                 },
                 {
                     "path": "packages/registry/blocks/next-visits/ui/NextVisits.tsx",
@@ -3422,8 +3321,7 @@
                 "devotta-labs/dhis2-blocks/dhis2-value-types",
                 "devotta-labs/dhis2-blocks/dropdown-menu",
                 "devotta-labs/dhis2-blocks/event-form",
-                "devotta-labs/dhis2-blocks/field",
-                "devotta-labs/dhis2-blocks/input",
+                "devotta-labs/dhis2-blocks/popover",
                 "devotta-labs/dhis2-blocks/skeleton"
             ],
             "files": [
@@ -3533,6 +3431,11 @@
                     "target": "@components/visit-form/source/types.ts"
                 },
                 {
+                    "path": "packages/registry/blocks/visit-form/ui/FormName.tsx",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/FormName.tsx"
+                },
+                {
                     "path": "packages/registry/blocks/visit-form/ui/VisitForm.tsx",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/VisitForm.tsx"
@@ -3581,6 +3484,11 @@
                     "path": "packages/registry/blocks/visit-form/ui/VisitFormStatus.tsx",
                     "type": "registry:file",
                     "target": "@components/visit-form/ui/VisitFormStatus.tsx"
+                },
+                {
+                    "path": "packages/registry/blocks/visit-form/ui/badges.ts",
+                    "type": "registry:file",
+                    "target": "@components/visit-form/ui/badges.ts"
                 },
                 {
                     "path": "packages/registry/blocks/visit-form/ui/context.ts",

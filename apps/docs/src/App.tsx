@@ -142,10 +142,6 @@ const router = createBrowserRouter([
                         './pages/blocks/visit-schedule.mdx'
                     ),
                     docRoute(
-                        '/blocks/due-and-missed',
-                        './pages/blocks/due-and-missed.mdx'
-                    ),
-                    docRoute(
                         '/blocks/next-visits',
                         './pages/blocks/next-visits.mdx'
                     ),

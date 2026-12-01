@@ -94,7 +94,6 @@ export const docsNavigation: readonly NavigationSection[] = [
                         title: 'Visit Schedule',
                         href: '/blocks/visit-schedule',
                     },
-                    { title: 'Due and Missed', href: '/blocks/due-and-missed' },
                     { title: 'Next Visits', href: '/blocks/next-visits' },
                 ],
             },

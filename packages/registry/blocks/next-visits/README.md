@@ -81,5 +81,5 @@ bookings in the visit's one tracker import.
 - `useVisitFormValue(eventId, dataElementId)`: live values from forms on the page, for repeat steps.
 - `useVisitFormContribution(id, { dirty, collect, placeReport, markSaved })`: its part of the save.
 
-It also uses `visit-schedule` for the dates, `due-and-missed` for lateness, and `dhis2-value-input` and
+It also uses `visit-schedule` for the dates and lateness, and `dhis2-value-input` and
 `dhis2-value-display` for the field and the calendar. The text goes through `@dhis2/d2-i18n` as literal `i18n.t` calls.

@@ -34,7 +34,7 @@ const DATE = { valueType: 'DATE' }
 type VisitFormFormsLook = 'rules' | 'sheets'
 
 const STACKED =
-    'mb-1 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_0_-1px_var(--color-dhis2-background),0_4px_0_0_var(--color-dhis2-border)]'
+    'mb-1 shadow-[0_1px_2px_color-mix(in_srgb,var(--dhis2-foreground)_6%,transparent),0_4px_0_-1px_var(--dhis2-background),0_4px_0_0_var(--dhis2-border)]'
 
 const AskFields = ({ ask }: { ask: VisitAsk }) => {
     const { formId, settings, answer } = useVisitFormContext()
